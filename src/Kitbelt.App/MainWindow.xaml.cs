@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        AppWindow.SetIcon(IconFile);
         MatchWindowButtons();
         SetSize();
 
@@ -40,6 +41,8 @@ public sealed partial class MainWindow : Window
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));
     }
+
+    public static string IconFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Kitbelt.ico");
 
     private void BuildMenu()
     {

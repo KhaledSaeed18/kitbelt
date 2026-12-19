@@ -36,6 +36,9 @@
             IsBackButtonVisible="True"
             IsPaneToggleButtonVisible="True"
             PaneToggleRequested="AppTitleBar_PaneToggleRequested">
+            <TitleBar.IconSource>
+                <ImageIconSource ImageSource="ms-appx:///Assets/Kitbelt.ico" />
+            </TitleBar.IconSource>
             <Button
                 x:Name="SearchButton"
                 Padding="12,5"

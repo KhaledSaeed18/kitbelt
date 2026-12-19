@@ -8,6 +8,7 @@
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkRuntimeIdentifier)</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Kitbelt.ico</ApplicationIcon>
     <UseWinUI>true</UseWinUI>
     <!-- A normal program instead of a Windows package, so it runs without Developer Mode. -->
     <WindowsPackageType>None</WindowsPackageType>
@@ -18,6 +19,10 @@
     <!-- Only the interface parts of the Windows App SDK, without its AI and widget libraries. -->
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Kitbelt.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
