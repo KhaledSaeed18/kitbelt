@@ -102,12 +102,27 @@ public sealed partial class MainWindow : Window
         GoBack();
     }
 
+    /// <summary>The search box takes the free part of the title bar, next to the buttons on both sides.</summary>
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        SearchButton.Width = Math.Clamp(e.NewSize.Width - 360, 150, 400);
+        SearchShortcut.Visibility = SearchButton.Width < 220 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
     private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
         if (e.GetCurrentPoint(Root).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed)
         {
             GoBack();
         }
+    }
+
+    private void Search_Click(object sender, RoutedEventArgs e) => Search.Open();
+
+    private void Search_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        Search.Open();
     }
 
     /// <summary>Opens in the middle of the screen, at a size that shows the whole menu.</summary>
