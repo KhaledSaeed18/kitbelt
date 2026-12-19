@@ -15,6 +15,9 @@ public sealed record Settings
     /// <summary>The ids of the pinned tools, in the order of the home page.</summary>
     public IReadOnlyList<string> Pinned { get; set; } = [];
 
+    /// <summary>The options of each tool that aren't at their default, by tool id and option id.</summary>
+    public Dictionary<string, Dictionary<string, string>> Tools { get; set; } = [];
+
     /// <summary>Entries of a newer or older Kitbelt. They are kept when the file is saved.</summary>
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Others { get; set; }
