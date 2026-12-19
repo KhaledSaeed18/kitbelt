@@ -7,46 +7,50 @@ using Windows.System;
 
 namespace Kitbelt.Controls;
 
-/// <summary>Search on top of the page: type a few letters, press Enter, and the tool opens.</summary>
+/// <summary>Type a few letters, press Enter, and the tool opens. Used in the window and from anywhere.</summary>
 public sealed partial class SearchPanel : UserControl
 {
-    private Control? _focusedBefore;
+    // What the results are for. The text box reports a new letter a moment after it was typed.
+    private string? _searched;
 
     public SearchPanel()
     {
         InitializeComponent();
+
+        Loaded += (_, _) => FocusQuery();
     }
 
-    public void Open()
-    {
-        if (Visibility == Visibility.Collapsed)
-        {
-            _focusedBefore = FocusManager.GetFocusedElement(XamlRoot) as Control;
-            Visibility = Visibility.Visible;
-            Query.Text = "";
-            ShowResults();
-            UpdateLayout();
-        }
+    /// <summary>Raised when the user is done, with or without opening a tool.</summary>
+    public event Action? Closed;
 
+    /// <summary>Raised when the panel may need more or less room.</summary>
+    public event Action? ResultsChanged;
+
+    /// <summary>Begins a new search.</summary>
+    public void Start()
+    {
+        Query.Text = "";
+        ShowResults();
+        FocusQuery();
+    }
+
+    public void FocusQuery()
+    {
         Query.Focus(FocusState.Programmatic);
         Query.SelectAll();
     }
 
-    private void Close()
-    {
-        Visibility = Visibility.Collapsed;
-        _focusedBefore?.Focus(FocusState.Programmatic);
-    }
-
     private void OpenTool(Tool tool)
     {
-        Close();
+        Closed?.Invoke();
         App.Toolbox.Open(tool);
     }
 
     private void ShowResults()
     {
-        var typed = Query.Text.Trim();
+        _searched = Query.Text;
+
+        var typed = _searched.Trim();
         var home = App.Toolbox.Home;
 
         // Before anything is typed, the same tools as on the home page are the best guess.
@@ -62,6 +66,7 @@ public sealed partial class SearchPanel : UserControl
             : $"No tool found for \"{typed}\".";
 
         Select(0);
+        ResultsChanged?.Invoke();
     }
 
     private void Select(int index)
@@ -86,10 +91,21 @@ public sealed partial class SearchPanel : UserControl
             text,
             "SearchResult");
 
-    private void Query_TextChanged(object sender, TextChangedEventArgs e) => ShowResults();
+    private void Query_TextChanged(object sender, TextChangedEventArgs e) => CatchUp();
+
+    /// <summary>Searches again if the text is newer than the results.</summary>
+    private void CatchUp()
+    {
+        if (Query.Text != _searched)
+        {
+            ShowResults();
+        }
+    }
 
     private void Query_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        CatchUp();
+
         switch (e.Key)
         {
             case VirtualKey.Down:
@@ -102,7 +118,7 @@ public sealed partial class SearchPanel : UserControl
                 OpenTool(tool);
                 break;
             case VirtualKey.Escape:
-                Close();
+                Closed?.Invoke();
                 break;
             default:
                 return;
@@ -112,6 +128,4 @@ public sealed partial class SearchPanel : UserControl
     }
 
     private void Results_ItemClick(object sender, ItemClickEventArgs e) => OpenTool((Tool)e.ClickedItem);
-
-    private void Outside_Tapped(object sender, TappedRoutedEventArgs e) => Close();
 }

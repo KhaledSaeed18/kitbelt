@@ -90,6 +90,25 @@
             </Grid>
         </NavigationView>
 
-        <controls:SearchPanel x:Name="Search" Grid.Row="1" />
+        <Grid
+            x:Name="SearchLayer"
+            Grid.Row="1"
+            Visibility="Collapsed">
+            <Rectangle Fill="{ThemeResource SmokeFillColorDefaultBrush}" Tapped="OutsideSearch_Tapped" />
+            <Border
+                MaxWidth="600"
+                Margin="16,8,16,16"
+                VerticalAlignment="Top"
+                Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}"
+                BorderBrush="{ThemeResource SurfaceStrokeColorFlyoutBrush}"
+                BorderThickness="1"
+                CornerRadius="{ThemeResource OverlayCornerRadius}"
+                Translation="0,0,32">
+                <Border.Shadow>
+                    <ThemeShadow />
+                </Border.Shadow>
+                <controls:SearchPanel x:Name="Search" Closed="CloseSearch" />
+            </Border>
+        </Grid>
     </Grid>
 </Window>

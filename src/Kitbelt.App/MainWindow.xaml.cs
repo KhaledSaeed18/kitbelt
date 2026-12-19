@@ -15,6 +15,7 @@ public sealed partial class MainWindow : Window
 {
     // The group or tool on screen, or null on the home page.
     private object? _shown;
+    private Control? _focusedBeforeSearch;
 
     public MainWindow(string? problem)
     {
@@ -122,13 +123,35 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void Search_Click(object sender, RoutedEventArgs e) => Search.Open();
+    private void Search_Click(object sender, RoutedEventArgs e) => OpenSearch();
 
     private void Search_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
-        Search.Open();
+        OpenSearch();
     }
+
+    private void OpenSearch()
+    {
+        if (SearchLayer.Visibility == Visibility.Visible)
+        {
+            Search.FocusQuery();
+            return;
+        }
+
+        _focusedBeforeSearch = FocusManager.GetFocusedElement(Root.XamlRoot) as Control;
+        SearchLayer.Visibility = Visibility.Visible;
+        SearchLayer.UpdateLayout();
+        Search.Start();
+    }
+
+    private void CloseSearch()
+    {
+        SearchLayer.Visibility = Visibility.Collapsed;
+        _focusedBeforeSearch?.Focus(FocusState.Programmatic);
+    }
+
+    private void OutsideSearch_Tapped(object sender, TappedRoutedEventArgs e) => CloseSearch();
 
     /// <summary>Windows draws minimize, maximize and close, and has to know the theme of the app.</summary>
     private void MatchWindowButtons() =>
