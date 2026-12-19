@@ -39,7 +39,12 @@ public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type)
 
             Problem = null;
         }
-        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or JsonException)
+        catch (JsonException mistake)
+        {
+            Problem = $"There is a mistake on line {mistake.LineNumber + 1}. "
+                + "Until it is fixed, the last version is used and changes aren't saved.";
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
             Problem = problem.Message;
         }

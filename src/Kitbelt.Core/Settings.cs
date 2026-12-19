@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -37,4 +38,11 @@ public sealed record Memory
     WriteIndented = true)]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Memory))]
-public sealed partial class SettingsJson : JsonSerializerContext;
+public sealed partial class SettingsJson : JsonSerializerContext
+{
+    private static SettingsJson? _readable;
+
+    /// <summary>Writes "Ctrl+Alt+K" as it is. The default turns each plus into a code.</summary>
+    public static SettingsJson Readable => _readable ??=
+        new(new JsonSerializerOptions(Default.Options) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+}

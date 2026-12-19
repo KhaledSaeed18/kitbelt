@@ -41,6 +41,14 @@ public sealed class JsonFileTests : IDisposable
     }
 
     [Fact]
+    public void Writes_a_shortcut_the_way_people_read_it()
+    {
+        _file.Save(new Settings());
+
+        Assert.Contains("\"Ctrl+Alt+K\"", File.ReadAllText(_file.Path));
+    }
+
+    [Fact]
     public void Notices_an_edit_but_not_its_own_writing()
     {
         _file.Save(new Settings());
@@ -71,6 +79,15 @@ public sealed class JsonFileTests : IDisposable
     }
 
     [Fact]
+    public void Says_where_the_mistake_is()
+    {
+        Write("{\n  \"shortcut\": \"Ctrl+Alt+J\",\n  \"pinned\": 7\n}");
+        _file.Load();
+
+        Assert.Contains("line 3", _file.Problem);
+    }
+
+    [Fact]
     public void Works_again_once_the_file_is_repaired()
     {
         Write("oops");
@@ -93,7 +110,7 @@ public sealed class JsonFileTests : IDisposable
     }
 
     private JsonFile<Settings> NewFile() =>
-        new(Path.Combine(_folder, "settings.json"), SettingsJson.Default.Settings);
+        new(Path.Combine(_folder, "settings.json"), SettingsJson.Readable.Settings);
 
     private void Write(string text)
     {
