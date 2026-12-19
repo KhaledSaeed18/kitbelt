@@ -23,4 +23,11 @@ public record Tool
 
     /// <summary>Other words people search for. A word belongs to one tool only.</summary>
     public IReadOnlyList<string> OtherWords { get; init; } = [];
+
+    public IReadOnlyList<ToolOption> Options { get; init; } = [];
 }
+
+/// <summary>Something the user can choose for a tool. The first choice is the default.</summary>
+/// <param name="Id">Its name in the settings file.</param>
+/// <param name="Choices">They are shown and saved as they are written here.</param>
+public sealed record ToolOption(string Id, string Name, params IReadOnlyList<string> Choices);

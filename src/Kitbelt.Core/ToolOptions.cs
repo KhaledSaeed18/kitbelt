@@ -19,10 +19,10 @@ public sealed class ToolOptions
     }
 
     /// <summary>The choice for every option of a tool. A saved one that doesn't exist counts as the default.</summary>
-    public IReadOnlyDictionary<string, string> Of(TextTool tool) =>
+    public IReadOnlyDictionary<string, string> Of(Tool tool) =>
         tool.Options.ToDictionary(option => option.Id, option => Find(tool, option) ?? option.Choices[0]);
 
-    public void Choose(TextTool tool, ToolOption option, string choice)
+    public void Choose(Tool tool, ToolOption option, string choice)
     {
         // A copy, because the old one may be what the settings still hold.
         var saved = _saved.ToDictionary(entry => entry.Key, entry => new Dictionary<string, string>(entry.Value));
@@ -48,7 +48,7 @@ public sealed class ToolOptions
         Changed?.Invoke();
     }
 
-    private string? Find(TextTool tool, ToolOption option) =>
+    private string? Find(Tool tool, ToolOption option) =>
         _saved.GetValueOrDefault(tool.Id)?.GetValueOrDefault(option.Id) is { } saved
             ? option.Choices.FirstOrDefault(choice => choice.Equals(saved, StringComparison.OrdinalIgnoreCase))
             : null;

@@ -15,19 +15,12 @@ public sealed record TextTool : Tool
     /// <summary>A second input of one line, for tools that need one.</summary>
     public TextField? Field { get; init; }
 
-    public IReadOnlyList<ToolOption> Options { get; init; } = [];
-
     /// <summary>Whether long lines of the result scroll sideways instead of going on below.</summary>
     public bool KeepLines { get; init; }
 }
 
 /// <param name="Hint">What to put into it, shown while it is empty.</param>
 public sealed record TextField(string Name, string Hint);
-
-/// <summary>Something the user can choose for a tool. The first choice is the default.</summary>
-/// <param name="Id">Its name in the settings file.</param>
-/// <param name="Choices">They are shown and saved as they are written here.</param>
-public sealed record ToolOption(string Id, string Name, params IReadOnlyList<string> Choices);
 
 /// <param name="Options">The choice for every option of the tool, by option id.</param>
 public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<string, string> Options);
