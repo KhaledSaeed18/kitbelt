@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Json;
+using Kitbelt.Tools.Ports;
 
 namespace Kitbelt.Tools;
 
@@ -9,5 +10,6 @@ public static class ToolList
     public static IReadOnlyList<Tool> All { get; } =
     [
         JsonTool.Tool,
+        PortsTool.Tool,
     ];
 }
