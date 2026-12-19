@@ -1,0 +1,77 @@
+namespace Kitbelt.Core;
+
+/// <summary>
+/// A tool that shows things and lets you do something with each one. All of them share one page, so a
+/// new one only has to say where the rows come from.
+/// </summary>
+public sealed record ListTool : Tool
+{
+    /// <summary>
+    /// Called again and again while the page is open, and never on the thread of the window. It gets
+    /// the choice for every option of the tool, by option id.
+    /// </summary>
+    public required Func<IReadOnlyDictionary<string, string>, IReadOnlyList<ListSection>> Read { get; init; }
+
+    /// <summary>What to search for, shown while nothing is typed.</summary>
+    public required string SearchHint { get; init; }
+
+    /// <summary>What to say when nothing fits what was typed.</summary>
+    public required Func<string, string> NothingFound { get; init; }
+}
+
+/// <param name="Id">Stays the same when the list is read again.</param>
+public sealed record ListSection(string Id, string Name, IReadOnlyList<ListRow> Rows)
+{
+    /// <summary>A short line next to the name.</summary>
+    public string? Note { get; init; }
+}
+
+/// <param name="Id">Stays the same when the list is read again. No other row has it.</param>
+public sealed record ListRow(string Id, string Name)
+{
+    /// <summary>The one thing people look for, such as a port. It stands out.</summary>
+    public string? Mark { get; init; }
+
+    /// <summary>A second line.</summary>
+    public string? Detail { get; init; }
+
+    /// <summary>A short value at the end, such as a size.</summary>
+    public string? Value { get; init; }
+
+    /// <summary>Numbers that find the row as soon as their first digits are typed.</summary>
+    public IReadOnlyList<int> Numbers { get; init; } = [];
+
+    /// <summary>A number that finds the row only when all of it is typed.</summary>
+    public int? ExactNumber { get; init; }
+
+    /// <summary>What its button does.</summary>
+    public DoAction? Main { get; init; }
+
+    /// <summary>What its menu offers.</summary>
+    public IReadOnlyList<RowAction> More { get; init; } = [];
+}
+
+/// <summary>Something to do with a row.</summary>
+public abstract record RowAction(string Name);
+
+public sealed record CopyAction(string Name, string Text) : RowAction(Name);
+
+/// <param name="Target">A folder, a file or a web address.</param>
+public sealed record OpenAction(string Name, string Target) : RowAction(Name);
+
+/// <summary>Anything else.</summary>
+/// <param name="Run">Never called on the thread of the window.</param>
+public sealed record DoAction(string Name, Func<ActionResult> Run) : RowAction(Name)
+{
+    /// <summary>What to ask before. Anything that can't be undone needs it.</summary>
+    public ActionQuestion? Question { get; init; }
+}
+
+public sealed record ActionQuestion(string Title, string Message);
+
+/// <param name="Message">What happened, in one sentence.</param>
+public sealed record ActionResult(string Message, bool Worked)
+{
+    /// <summary>What can be done now instead. It is not asked about again.</summary>
+    public DoAction? Next { get; init; }
+}
