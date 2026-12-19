@@ -1,0 +1,40 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Kitbelt.Core;
+
+// The values have setters, because the JSON reader forgets the defaults of init-only ones.
+
+/// <summary>What the user chose. It is all in one file that can be read, edited and copied.</summary>
+public sealed record Settings
+{
+    /// <summary>Opens search from anywhere in Windows. Empty for none.</summary>
+    public string Shortcut { get; set; } = "Ctrl+Alt+K";
+
+    /// <summary>The ids of the pinned tools, in the order of the home page.</summary>
+    public IReadOnlyList<string> Pinned { get; set; } = [];
+
+    /// <summary>Entries of a newer or older Kitbelt. They are kept when the file is saved.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Others { get; set; }
+}
+
+/// <summary>What Kitbelt remembers by itself, apart from the settings.</summary>
+public sealed record Memory
+{
+    /// <summary>The ids of the tools used last, newest first.</summary>
+    public IReadOnlyList<string> Recent { get; set; } = [];
+
+    /// <summary>Whether the user was told that a closed Kitbelt keeps running.</summary>
+    public bool ToldItKeepsRunning { get; set; }
+}
+
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    ReadCommentHandling = JsonCommentHandling.Skip,
+    AllowTrailingCommas = true,
+    RespectNullableAnnotations = true,
+    WriteIndented = true)]
+[JsonSerializable(typeof(Settings))]
+[JsonSerializable(typeof(Memory))]
+public sealed partial class SettingsJson : JsonSerializerContext;
