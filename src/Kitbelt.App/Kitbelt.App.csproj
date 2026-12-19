@@ -29,5 +29,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Kitbelt.Core\Kitbelt.Core.csproj" />
+    <ProjectReference Include="..\Kitbelt.Tools\Kitbelt.Tools.csproj" />
   </ItemGroup>
 </Project>

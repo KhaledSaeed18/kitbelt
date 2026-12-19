@@ -1,6 +1,6 @@
 using Kitbelt.Core;
 
-namespace Kitbelt.Core.Tests;
+namespace Kitbelt.Tools.Tests;
 
 /// <summary>
 /// The limits that keep Kitbelt easy to find your way around, however many tools it holds.
