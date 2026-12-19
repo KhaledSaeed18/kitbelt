@@ -16,7 +16,7 @@ public sealed partial class MainWindow : Window
     // The group or tool on screen, or null on the home page.
     private object? _shown;
 
-    public MainWindow()
+    public MainWindow(string? problem)
     {
         InitializeComponent();
 
@@ -30,6 +30,9 @@ public sealed partial class MainWindow : Window
             new PointerEventHandler(Root_PointerPressed),
             handledEventsToo: true);
         App.Toolbox.ToolOpened += tool => Show(typeof(ToolPage), tool);
+
+        Problem.Message = problem;
+        Problem.IsOpen = problem is not null;
 
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));

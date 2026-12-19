@@ -72,7 +72,22 @@
             IsSettingsVisible="False"
             ItemInvoked="Menu_ItemInvoked"
             OpenPaneLength="260">
-            <Frame x:Name="PageFrame" Navigated="PageFrame_Navigated" />
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <InfoBar
+                    x:Name="Problem"
+                    Title="The tool list could not be read"
+                    Margin="16,16,16,0"
+                    Severity="Error"
+                    Visibility="{x:Bind Problem.IsOpen, Mode=OneWay}" />
+                <Frame
+                    x:Name="PageFrame"
+                    Grid.Row="1"
+                    Navigated="PageFrame_Navigated" />
+            </Grid>
         </NavigationView>
 
         <controls:SearchPanel x:Name="Search" Grid.Row="1" />
