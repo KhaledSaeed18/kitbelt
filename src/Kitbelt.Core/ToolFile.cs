@@ -56,7 +56,8 @@ internal sealed record ToolEntry
 
     public required string Icon { get; init; }
 
-    public IReadOnlyList<string> OtherWords { get; init; } = [];
+    // Not init-only, because the JSON reader would forget the default.
+    public IReadOnlyList<string> OtherWords { get; set; } = [];
 }
 
 [JsonSourceGenerationOptions(

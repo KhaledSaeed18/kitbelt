@@ -25,6 +25,16 @@ public sealed class ToolFileTests : IDisposable
         Assert.Equal(["roll"], tool.OtherWords);
     }
 
+    [Fact]
+    public void A_tool_can_do_without_other_words()
+    {
+        var tool = Assert.Single(Read("""
+            [{ "id": "dice", "name": "Dice", "description": "Roll some dice", "group": "everyday", "icon": "E8A5" }]
+            """));
+
+        Assert.Empty(tool.OtherWords);
+    }
+
     [Theory]
     [InlineData("not json")]
     [InlineData("""[{ "id": "dice" }]""")]
