@@ -4,7 +4,7 @@ namespace Kitbelt.Core.Tests;
 
 public class HomeToolsTests
 {
-    private readonly HomeTools _home = new();
+    private readonly HomeTools _home = new(SampleTools.All);
 
     [Fact]
     public void Shows_the_tool_used_last_first()
@@ -40,14 +40,34 @@ public class HomeToolsTests
     [Fact]
     public void Forgets_the_oldest_tools()
     {
-        var tools = Enumerable.Range(1, 30).Select(number => SampleTools.Make($"Lamp {number}", ToolGroups.Everyday));
+        var tools = Enumerable.Range(1, 30).Select(number => SampleTools.Make($"Lamp {number}", ToolGroups.Everyday)).ToArray();
+        var home = new HomeTools(tools);
 
         foreach (var tool in tools)
         {
-            _home.MarkUsed(tool);
+            home.MarkUsed(tool);
         }
 
-        Assert.Equal(12, _home.Recent.Count);
-        Assert.Equal("Lamp 30", _home.Recent[0].Name);
+        Assert.Equal(12, home.Recent.Count);
+        Assert.Equal("Lamp 30", home.Recent[0].Name);
+    }
+
+    [Fact]
+    public void Takes_over_what_was_saved()
+    {
+        _home.Restore(["tea-timer", "dice", "dice"], ["coin-flip", "dice"]);
+
+        Assert.Equal([SampleTools.TeaTimer, SampleTools.Dice], _home.Pinned);
+        Assert.Equal([SampleTools.CoinFlip], _home.Recent);
+    }
+
+    [Fact]
+    public void Keeps_the_pin_of_a_tool_it_does_not_have()
+    {
+        _home.Restore(["from-the-future", "dice"], []);
+        _home.SetPinned(SampleTools.CoinFlip, true);
+
+        Assert.Equal([SampleTools.Dice, SampleTools.CoinFlip], _home.Pinned);
+        Assert.Equal(["from-the-future", "dice", "coin-flip"], _home.PinnedIds);
     }
 }

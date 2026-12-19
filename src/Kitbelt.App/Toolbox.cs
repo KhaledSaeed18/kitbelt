@@ -9,7 +9,7 @@ public sealed class Toolbox(IReadOnlyList<Tool> tools)
 
     public ToolSearch Search { get; } = new(tools);
 
-    public HomeTools Home { get; } = new();
+    public HomeTools Home { get; } = new(tools);
 
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
