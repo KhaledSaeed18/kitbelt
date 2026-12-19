@@ -1,0 +1,38 @@
+namespace Kitbelt.Core.Tests;
+
+public class ListSearchTests
+{
+    private static readonly ListSection[] Sections =
+    [
+        new("shop", "shop",
+        [
+            new("1", "node") { Detail = "node server.js", Numbers = [3000, 9229], ExactNumber = 4120 },
+            new("2", "postgres") { Numbers = [5432] },
+        ]),
+        new("other", "Other programs", [new("3", "Code") { Detail = "Code.exe", ExactNumber = 30004 }]),
+    ];
+
+    [Theory]
+    [InlineData("", "1 2 3")]
+    [InlineData("  ", "1 2 3")]
+    [InlineData("3000", "1")]
+    [InlineData("30", "1")]
+    [InlineData("000", "")]
+    [InlineData("4120", "1")]
+    [InlineData("412", "")]
+    [InlineData("30004", "3")]
+    [InlineData("SERVER", "1")]
+    [InlineData("shop", "1 2")]
+    [InlineData("shop 54", "2")]
+    [InlineData("code shop", "")]
+    public void Finds_rows_with_every_word(string typed, string expected)
+    {
+        var found = ListSearch.Find(Sections, typed).SelectMany(section => section.Rows).Select(row => row.Id);
+
+        Assert.Equal(expected, string.Join(' ', found));
+    }
+
+    [Fact]
+    public void Leaves_out_empty_sections() =>
+        Assert.Equal("shop", Assert.Single(ListSearch.Find(Sections, "node")).Name);
+}
