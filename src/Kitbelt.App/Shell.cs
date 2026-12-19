@@ -165,6 +165,7 @@ internal sealed class Shell
 
         args.Handled = true;
         _window.AppWindow.Hide();
+        FreeMemory();
 
         if (!_storage.Memory.Value.ToldItKeepsRunning)
         {
@@ -173,6 +174,12 @@ internal sealed class Shell
             _storage.Memory.Save(_storage.Memory.Value with { ToldItKeepsRunning = true });
         }
     }
+
+    /// <summary>
+    /// Nobody waits for a hidden window, so it is a good moment to give back what large texts took.
+    /// </summary>
+    private static void FreeMemory() =>
+        Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
 
     private void OpenSettings()
     {
