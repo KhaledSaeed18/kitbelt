@@ -6,7 +6,7 @@ public sealed class ToolSearch
     /// <summary>As many results as the search panel shows without scrolling.</summary>
     public const int MaxResults = 7;
 
-    // Words that only connect others, as in "json to yaml".
+    // Words that only connect others, as in "miles to kilometers".
     private static readonly HashSet<string> Fillers =
         ["a", "an", "and", "as", "for", "from", "in", "into", "of", "or", "the", "to", "with"];
 
