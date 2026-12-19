@@ -23,8 +23,8 @@ It is made to hold a lot of tools and still feel like a small app. One shortcut 
 letters find the tool, and Enter opens it.
 
 > [!NOTE]
-> Kitbelt is in early development. The window, the menu and search work, and the first tools are next.
-> This page describes where it is heading.
+> Kitbelt is in early development. The window, the menu, search and the shortcut work, and the first
+> tools are next. This page describes where it is heading.
 
 ## What it is built around
 
@@ -43,11 +43,29 @@ letters find the tool, and Enter opens it.
 
 | Key | What it does |
 |---|---|
-| Ctrl+K | opens search; type a few letters, then press Enter |
+| Ctrl+Alt+K | opens search from any app; type a few letters, then press Enter |
+| Ctrl+K | opens search inside Kitbelt |
 | Alt+Left | goes back |
 | Arrow keys | move between tools on a page |
 
 Right-click a tool to pin it to the home page.
+
+Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
+clock opens it again, and a right-click on the icon quits it.
+
+## Settings
+
+Everything you choose is in `%APPDATA%\Kitbelt\settings.json`. Edit the file and the change applies
+as soon as you save it.
+
+```json
+{
+  "shortcut": "Ctrl+Alt+K",
+  "pinned": []
+}
+```
+
+Leave `shortcut` empty to turn it off.
 
 ## Build it yourself
 
@@ -82,7 +100,7 @@ C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
 A tool is described once, in `ToolList.cs`. The menu, the pages and search all read it from there.
 
 To try the app with another tool list or theme, start it with `--tools <file.json>` or
-`--theme light`.
+`--theme light`. With `--settings <folder>` it uses another settings folder and leaves yours alone.
 
 ## License
 
