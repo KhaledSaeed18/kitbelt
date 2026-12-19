@@ -8,6 +8,9 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- The same space around every page. -->
+            <Thickness x:Key="PagePadding">32,24,32,32</Thickness>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
