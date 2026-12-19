@@ -125,19 +125,7 @@
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{ThemeResource CaptionTextBlockStyle}"
                         TextTrimming="CharacterEllipsis" />
-                    <Button
-                        x:Name="OptionsButton"
-                        Grid.Column="2"
-                        Content="Options">
-                        <Button.Flyout>
-                            <Flyout Opening="Options_Opening" Placement="BottomEdgeAlignedRight">
-                                <StackPanel
-                                    x:Name="Options"
-                                    MinWidth="200"
-                                    Spacing="16" />
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
+                    <controls:OptionsButton x:Name="Options" Grid.Column="2" />
                     <Button
                         x:Name="CopyButton"
                         Grid.Column="3"

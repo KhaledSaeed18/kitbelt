@@ -43,7 +43,7 @@ public sealed partial class TextPage : Page
 
         Header.Show(_tool);
         Input.PlaceholderText = _tool.InputHint;
-        OptionsButton.Visibility = _tool.Options.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Options.Show(_tool);
         Field.Visibility = _tool.Field is null ? Visibility.Collapsed : Visibility.Visible;
         Field.PlaceholderText = _tool.Field?.Hint ?? "";
         AutomationProperties.SetName(Field, _tool.Field?.Name ?? "");
@@ -277,26 +277,6 @@ public sealed partial class TextPage : Page
 
         await Task.Delay(1500);
         CopyButton.Content = "Copy";
-    }
-
-    private void Options_Opening(object sender, object e)
-    {
-        var chosen = App.Toolbox.Options.Of(_tool);
-        Options.Children.Clear();
-
-        foreach (var option in _tool.Options)
-        {
-            var choices = new ComboBox
-            {
-                Header = option.Name,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                ItemsSource = option.Choices.ToArray(),
-                SelectedItem = chosen[option.Id],
-            };
-            choices.SelectionChanged += (_, _) =>
-                App.Toolbox.Options.Choose(_tool, option, (string)choices.SelectedItem);
-            Options.Children.Add(choices);
-        }
     }
 
     private void Boxes_SizeChanged(object sender, SizeChangedEventArgs e)
