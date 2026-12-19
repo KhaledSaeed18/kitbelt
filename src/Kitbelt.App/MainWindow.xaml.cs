@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
             UIElement.PointerPressedEvent,
             new PointerEventHandler(Root_PointerPressed),
             handledEventsToo: true);
-        App.Toolbox.ToolOpened += tool => Show(typeof(ToolPage), tool);
+        App.Toolbox.ToolOpened += tool => Show(tool is TextTool ? typeof(TextPage) : typeof(ToolPage), tool);
 
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));

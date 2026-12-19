@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.TextPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    Loaded="Page_Loaded"
+    PreviewKeyDown="Page_PreviewKeyDown"
+    Unloaded="Page_Unloaded">
+    <Page.Resources>
+        <Style
+            x:Key="TextStyle"
+            BasedOn="{StaticResource DefaultTextBoxStyle}"
+            TargetType="TextBox">
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="IsSpellCheckEnabled" Value="False" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:ToolHeader x:Name="Header" />
+
+        <TextBox
+            x:Name="Field"
+            Grid.Row="1"
+            FontFamily="Cascadia Mono, Consolas"
+            FontSize="13"
+            IsSpellCheckEnabled="False"
+            TextChanged="Field_TextChanged" />
+
+        <!-- Side by side, or below each other when the window is narrow. -->
+        <Grid
+            x:Name="Boxes"
+            Grid.Row="2"
+            ColumnSpacing="16"
+            RowSpacing="16"
+            SizeChanged="Boxes_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="SecondColumn" Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition x:Name="SecondRow" Height="0" />
+            </Grid.RowDefinitions>
+
+            <Grid RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Name="InputLabel"
+                        VerticalAlignment="Center"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="Input" />
+                    <TextBlock
+                        x:Name="InputNote"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        TextTrimming="CharacterEllipsis" />
+                    <Button
+                        x:Name="ClearButton"
+                        Grid.Column="2"
+                        Click="Clear_Click"
+                        Content="Clear"
+                        IsEnabled="False" />
+                    <Button
+                        Grid.Column="3"
+                        Click="Paste_Click"
+                        Content="Paste"
+                        ToolTipService.ToolTip="Replace the input with what you copied" />
+                </Grid>
+                <TextBox
+                    x:Name="Input"
+                    Grid.Row="1"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.LabeledBy="{x:Bind InputLabel}"
+                    Paste="Input_Paste"
+                    Style="{StaticResource TextStyle}"
+                    TextChanged="Input_TextChanged" />
+            </Grid>
+
+            <Grid x:Name="ResultPart" RowSpacing="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        x:Name="ResultLabel"
+                        VerticalAlignment="Center"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="Result" />
+                    <TextBlock
+                        x:Name="Note"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        TextTrimming="CharacterEllipsis" />
+                    <Button
+                        x:Name="OptionsButton"
+                        Grid.Column="2"
+                        Content="Options">
+                        <Button.Flyout>
+                            <Flyout Opening="Options_Opening" Placement="BottomEdgeAlignedRight">
+                                <StackPanel
+                                    x:Name="Options"
+                                    MinWidth="200"
+                                    Spacing="16" />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button
+                        x:Name="CopyButton"
+                        Grid.Column="3"
+                        MinWidth="76"
+                        Click="Copy_Click"
+                        Content="Copy"
+                        IsEnabled="False"
+                        ToolTipService.ToolTip="Copy the result (Ctrl+Shift+C)" />
+                </Grid>
+                <TextBox
+                    x:Name="Result"
+                    Grid.Row="1"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.LabeledBy="{x:Bind ResultLabel}"
+                    IsReadOnly="True"
+                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                    Style="{StaticResource TextStyle}" />
+                <StackPanel
+                    x:Name="Problem"
+                    Grid.Row="1"
+                    Margin="16"
+                    VerticalAlignment="Top"
+                    Spacing="12"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        x:Name="ProblemPlace"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                    <TextBlock
+                        x:Name="ProblemMessage"
+                        AutomationProperties.LiveSetting="Polite"
+                        TextWrapping="Wrap" />
+                    <Button Click="ShowProblem_Click" Content="Show the place" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

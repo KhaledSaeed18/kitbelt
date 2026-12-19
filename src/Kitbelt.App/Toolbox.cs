@@ -11,6 +11,8 @@ public sealed class Toolbox(IReadOnlyList<Tool> tools)
 
     public HomeTools Home { get; } = new(tools);
 
+    public ToolOptions Options { get; } = new();
+
     /// <summary>Opens search from any app. Null when there is none that works.</summary>
     public Shortcut? Shortcut { get; set; }
 
