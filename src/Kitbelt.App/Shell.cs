@@ -28,7 +28,7 @@ internal sealed class Shell
 
         try
         {
-            App.Toolbox = new Toolbox(options.ToolsFile is { } file ? ToolFile.Read(file) : ToolList.All);
+            App.Toolbox = new Toolbox(options.ToolsFile is { } file ? ReadTools(file) : ToolList.All);
         }
         catch (Exception wrong) when (wrong is ToolFileException or ArgumentException)
         {
@@ -76,6 +76,10 @@ internal sealed class Shell
         _shortcutProblem is null ? Core.Shortcut.Parse(_storage.Settings.Value.Shortcut) : null;
 
     public void ShowWindow() => _window.Present();
+
+    /// <summary>The tools of a file. Those that are built in already work there too.</summary>
+    private static IReadOnlyList<Tool> ReadTools(string file) =>
+        [.. ToolFile.Read(file).Select(tool => ToolList.All.FirstOrDefault(built => built.Id == tool.Id) ?? tool)];
 
     private void Search()
     {
