@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    SizeChanged="Page_SizeChanged">
+    <Grid>
+        <ScrollViewer x:Name="Filled">
+            <StackPanel
+                x:Name="Parts"
+                Padding="{StaticResource PagePadding}"
+                XYFocusKeyboardNavigation="Enabled">
+                <TextBlock
+                    AutomationProperties.HeadingLevel="Level1"
+                    Style="{ThemeResource TitleTextBlockStyle}"
+                    Text="Home" />
+
+                <StackPanel x:Name="PinnedPart" Margin="0,16,0,0" Spacing="8">
+                    <TextBlock
+                        AutomationProperties.HeadingLevel="Level2"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="Pinned" />
+                    <controls:ToolTiles x:Name="PinnedTiles" />
+                </StackPanel>
+
+                <StackPanel x:Name="RecentPart" Margin="0,16,0,0" Spacing="8">
+                    <TextBlock
+                        AutomationProperties.HeadingLevel="Level2"
+                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Text="Last used" />
+                    <controls:ToolTiles x:Name="RecentTiles" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel
+            x:Name="Empty"
+            MaxWidth="360"
+            Margin="24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            Spacing="8">
+            <FontIcon
+                Margin="0,0,0,8"
+                FontSize="40"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Glyph="&#xE718;" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Text="Your tools will show up here" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Press Ctrl+K and type a few letters to open a tool, or pick a group from the menu. The tools you pin and the ones you used last stay on this page."
+                TextAlignment="Center"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </Grid>
+</Page>
