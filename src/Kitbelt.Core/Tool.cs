@@ -3,7 +3,7 @@ namespace Kitbelt.Core;
 /// <summary>
 /// Everything the menu, the group pages, the home page and search need to know about a tool.
 /// </summary>
-public sealed record Tool
+public record Tool
 {
     /// <summary>A short name that never changes, so pins survive a rename.</summary>
     public required string Id { get; init; }
