@@ -8,6 +8,9 @@ public sealed class HomeTools
     private readonly List<Tool> _pinned = [];
     private readonly List<Tool> _recent = [];
 
+    /// <summary>Raised when a tool is pinned, unpinned or used.</summary>
+    public event Action? Changed;
+
     /// <summary>The pinned tools, in the order they were pinned.</summary>
     public IReadOnlyList<Tool> Pinned => _pinned;
 
@@ -24,6 +27,8 @@ public sealed class HomeTools
         {
             _pinned.Add(tool);
         }
+
+        Changed?.Invoke();
     }
 
     public void MarkUsed(Tool tool)
@@ -35,5 +40,7 @@ public sealed class HomeTools
         {
             _recent.RemoveAt(MaxRecent);
         }
+
+        Changed?.Invoke();
     }
 }
