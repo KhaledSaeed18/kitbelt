@@ -82,10 +82,16 @@
                 </Grid.RowDefinitions>
                 <InfoBar
                     x:Name="Problem"
-                    Title="The tool list could not be read"
                     Margin="16,16,16,0"
                     Severity="Error"
-                    Visibility="{x:Bind Problem.IsOpen, Mode=OneWay}" />
+                    Visibility="{x:Bind Problem.IsOpen, Mode=OneWay}">
+                    <InfoBar.ActionButton>
+                        <Button
+                            x:Name="SettingsButton"
+                            Click="Settings_Click"
+                            Content="Edit settings file" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
                 <Frame
                     x:Name="PageFrame"
                     Grid.Row="1"

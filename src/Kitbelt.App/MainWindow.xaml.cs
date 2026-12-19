@@ -17,7 +17,7 @@ public sealed partial class MainWindow : Window
     private object? _shown;
     private Control? _focusedBeforeSearch;
 
-    public MainWindow(string? problem)
+    public MainWindow()
     {
         InitializeComponent();
 
@@ -35,14 +35,35 @@ public sealed partial class MainWindow : Window
             handledEventsToo: true);
         App.Toolbox.ToolOpened += tool => Show(typeof(ToolPage), tool);
 
-        Problem.Message = problem;
-        Problem.IsOpen = problem is not null;
-
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));
     }
 
+    /// <summary>Raised when the user wants to edit the settings.</summary>
+    public event Action? SettingsRequested;
+
     public static string IconFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Kitbelt.ico");
+
+    /// <summary>Brings the window to the front, wherever it is now.</summary>
+    public void Present()
+    {
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+        {
+            presenter.Restore();
+        }
+
+        Activate();
+        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+    }
+
+    /// <summary>Shows what is wrong above the page, or nothing when there is no message.</summary>
+    public void ShowProblem(string title, string? message, bool aboutSettings)
+    {
+        Problem.Title = title;
+        Problem.Message = message;
+        Problem.IsOpen = message is not null;
+        SettingsButton.Visibility = aboutSettings ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private void BuildMenu()
     {
@@ -126,6 +147,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private void Settings_Click(object sender, RoutedEventArgs e) => SettingsRequested?.Invoke();
+
     private void Search_Click(object sender, RoutedEventArgs e) => OpenSearch();
 
     private void Search_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -181,6 +204,9 @@ public sealed partial class MainWindow : Window
             presenter.PreferredMinimumHeight = (int)(400 * scale);
         }
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(nint window);
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);

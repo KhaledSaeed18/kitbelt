@@ -1,0 +1,171 @@
+using System.Diagnostics;
+using Kitbelt.Core;
+using Kitbelt.Native;
+using Microsoft.UI.Xaml;
+
+namespace Kitbelt;
+
+/// <summary>
+/// Keeps Kitbelt at hand: the window, search from anywhere, the tray icon and the saved settings.
+/// </summary>
+internal sealed class Shell
+{
+    private readonly Storage _storage;
+    private readonly GlobalShortcut _shortcut;
+    private readonly TrayIcon _tray;
+    private readonly MainWindow _window;
+    private readonly string? _toolsProblem;
+    private SearchWindow? _search;
+    private string? _shortcutProblem;
+    private bool _quitting;
+
+    /// <param name="name">How a second start of the app finds this one.</param>
+    public Shell(StartOptions options, string name)
+    {
+        _storage = new Storage(options.SettingsFolder);
+        _storage.SettingsEdited += UseSettings;
+
+        try
+        {
+            App.Toolbox = new Toolbox(options.ToolsFile is { } file ? ToolFile.Read(file) : ToolList.All);
+        }
+        catch (Exception wrong) when (wrong is ToolFileException or ArgumentException)
+        {
+            App.Toolbox = new Toolbox(ToolList.All);
+            _toolsProblem = wrong.Message;
+        }
+
+        _window = new MainWindow();
+        _window.Closed += Window_Closed;
+        _window.SettingsRequested += OpenSettings;
+
+        var messages = new MessageWindow(name);
+
+        _shortcut = new GlobalShortcut(messages);
+        _shortcut.Pressed += Search;
+
+        _tray = new TrayIcon(messages, MainWindow.IconFile)
+        {
+            Menu = () =>
+            [
+                ("Open Kitbelt", ShowWindow),
+                (Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
+                (null, null),
+                ("Edit settings file", OpenSettings),
+                ("Quit Kitbelt", Quit),
+            ],
+        };
+        _tray.Clicked += ShowWindow;
+
+        UseSettings();
+        App.Toolbox.Home.Changed += SaveHome;
+        App.Toolbox.ToolOpened += _ => ShowWindow();
+    }
+
+    /// <summary>The shortcut that works right now, if any.</summary>
+    private Shortcut? Shortcut =>
+        _shortcutProblem is null ? Core.Shortcut.Parse(_storage.Settings.Value.Shortcut) : null;
+
+    public void ShowWindow() => _window.Present();
+
+    private void Search()
+    {
+        _search ??= new SearchWindow();
+        _search.Toggle();
+    }
+
+    /// <summary>Applies the settings, at the start and whenever the file was edited.</summary>
+    private void UseSettings()
+    {
+        var settings = _storage.Settings.Value;
+        var shortcut = Core.Shortcut.Parse(settings.Shortcut);
+
+        if (shortcut is null && settings.Shortcut.Length > 0)
+        {
+            _shortcut.Use(null);
+            _shortcutProblem = $"\"{settings.Shortcut}\" can't be a shortcut. Use one like Ctrl+Alt+K.";
+        }
+        else
+        {
+            _shortcutProblem = _shortcut.Use(shortcut)
+                ? null
+                : $"Windows or another app already uses {shortcut}. Choose a different one in the settings file.";
+        }
+
+        App.Toolbox.Shortcut = Shortcut;
+        App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
+        _tray.SetTip(Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt");
+        ShowProblem();
+    }
+
+    private void SaveHome()
+    {
+        var home = App.Toolbox.Home;
+
+        if (!home.PinnedIds.SequenceEqual(_storage.Settings.Value.Pinned))
+        {
+            _storage.Settings.Save(_storage.Settings.Value with { Pinned = home.PinnedIds.ToArray() });
+        }
+
+        if (!home.RecentIds.SequenceEqual(_storage.Memory.Value.Recent))
+        {
+            _storage.Memory.Save(_storage.Memory.Value with { Recent = home.RecentIds.ToArray() });
+        }
+
+        ShowProblem();
+    }
+
+    private void ShowProblem()
+    {
+        if (_storage.Settings.Problem is { } settings)
+        {
+            _window.ShowProblem("The settings file can't be used", settings, aboutSettings: true);
+        }
+        else if (_shortcutProblem is not null)
+        {
+            _window.ShowProblem("The shortcut for search doesn't work", _shortcutProblem, aboutSettings: true);
+        }
+        else
+        {
+            _window.ShowProblem("The tool list can't be read", _toolsProblem, aboutSettings: false);
+        }
+    }
+
+    private void Window_Closed(object sender, WindowEventArgs args)
+    {
+        if (_quitting)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        _window.AppWindow.Hide();
+
+        if (!_storage.Memory.Value.ToldItKeepsRunning)
+        {
+            var search = Shortcut is { } keys ? $"Press {keys} to search from anywhere. " : "";
+            _tray.Tell("Kitbelt keeps running", $"{search}To quit, right-click its icon next to the clock.");
+            _storage.Memory.Save(_storage.Memory.Value with { ToldItKeepsRunning = true });
+        }
+    }
+
+    private void OpenSettings()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(_storage.Settings.Path) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // No app opens JSON files here, so show where the file is.
+            Process.Start("explorer.exe", $"/select,\"{_storage.Settings.Path}\"");
+        }
+    }
+
+    private void Quit()
+    {
+        _quitting = true;
+        _tray.Remove();
+        Application.Current.Exit();
+    }
+}
