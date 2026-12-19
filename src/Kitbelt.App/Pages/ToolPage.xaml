@@ -3,35 +3,11 @@
     x:Class="Kitbelt.Pages.ToolPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
     IsTabStop="True"
     Loaded="Page_Loaded"
     UseSystemFocusVisuals="False">
-    <Grid Padding="{StaticResource PagePadding}" ColumnSpacing="16">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-
-        <StackPanel Spacing="4">
-            <TextBlock
-                x:Name="ToolName"
-                AutomationProperties.HeadingLevel="Level1"
-                Style="{ThemeResource TitleTextBlockStyle}" />
-            <TextBlock
-                x:Name="Description"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                TextWrapping="Wrap" />
-        </StackPanel>
-
-        <Button
-            x:Name="Pin"
-            Grid.Column="1"
-            VerticalAlignment="Top"
-            Click="Pin_Click">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <FontIcon x:Name="PinIcon" FontSize="16" />
-                <TextBlock x:Name="PinText" />
-            </StackPanel>
-        </Button>
+    <Grid Padding="{StaticResource PagePadding}">
+        <controls:ToolHeader x:Name="Header" />
     </Grid>
 </Page>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Kitbelt.Controls.ToolHeader"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Spacing="4">
+            <TextBlock
+                x:Name="ToolName"
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource TitleTextBlockStyle}" />
+            <TextBlock
+                x:Name="Description"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Button
+            x:Name="Pin"
+            Grid.Column="1"
+            VerticalAlignment="Top"
+            Click="Pin_Click">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon x:Name="PinIcon" FontSize="16" />
+                <TextBlock x:Name="PinText" />
+            </StackPanel>
+        </Button>
+    </Grid>
+</UserControl>
