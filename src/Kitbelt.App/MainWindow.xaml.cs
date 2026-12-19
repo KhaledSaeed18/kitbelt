@@ -23,8 +23,10 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        MatchWindowButtons();
         SetSize();
 
+        Root.ActualThemeChanged += (_, _) => MatchWindowButtons();
         Root.AddHandler(
             UIElement.PointerPressedEvent,
             new PointerEventHandler(Root_PointerPressed),
@@ -127,6 +129,11 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
         Search.Open();
     }
+
+    /// <summary>Windows draws minimize, maximize and close, and has to know the theme of the app.</summary>
+    private void MatchWindowButtons() =>
+        AppWindow.TitleBar.PreferredTheme =
+            Root.ActualTheme == ElementTheme.Light ? TitleBarTheme.Light : TitleBarTheme.Dark;
 
     /// <summary>Opens in the middle of the screen, at a size that shows the whole menu.</summary>
     private void SetSize()

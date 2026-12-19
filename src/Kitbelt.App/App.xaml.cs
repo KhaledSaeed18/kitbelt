@@ -11,6 +11,11 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+
+        if (_options.Theme is { } theme)
+        {
+            RequestedTheme = theme;
+        }
     }
 
     public static Toolbox Toolbox { get; private set; } = null!;
