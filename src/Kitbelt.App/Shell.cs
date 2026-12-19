@@ -67,6 +67,7 @@ internal sealed class Shell
 
         UseSettings();
         App.Toolbox.Home.Changed += SaveHome;
+        App.Toolbox.Options.Changed += SaveOptions;
         App.Toolbox.ToolOpened += _ => ShowWindow();
     }
 
@@ -101,6 +102,7 @@ internal sealed class Shell
         }
 
         App.Toolbox.Shortcut = Shortcut;
+        App.Toolbox.Options.Restore(settings.Tools);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
         _tray.SetTip(Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt");
         ShowProblem();
@@ -121,6 +123,17 @@ internal sealed class Shell
         }
 
         ShowProblem();
+    }
+
+    private void SaveOptions()
+    {
+        var chosen = App.Toolbox.Options.Saved;
+
+        if (chosen != _storage.Settings.Value.Tools)
+        {
+            _storage.Settings.Save(_storage.Settings.Value with { Tools = chosen });
+            ShowProblem();
+        }
     }
 
     private void ShowProblem()
