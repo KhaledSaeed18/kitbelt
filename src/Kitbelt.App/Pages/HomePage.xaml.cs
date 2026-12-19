@@ -40,9 +40,9 @@ public sealed partial class HomePage : Page
         }
 
         var freeRows = (int)((free - HeadingHeight + ToolTiles.Gap) / (ToolTiles.TileHeight + ToolTiles.Gap));
-        recent = [.. recent.Take(Math.Max(0, freeRows) * columns)];
+        recent = recent.Take(Math.Max(0, freeRows) * columns).ToArray();
 
-        PinnedTiles.Tools = [.. pinned];
+        PinnedTiles.Tools = pinned.ToArray();
         RecentTiles.Tools = recent;
 
         Show(Empty, !any);

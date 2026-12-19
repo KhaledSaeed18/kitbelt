@@ -50,8 +50,8 @@ public sealed partial class SearchPanel : UserControl
         var home = App.Toolbox.Home;
 
         // Before anything is typed, the same tools as on the home page are the best guess.
-        IReadOnlyList<Tool> tools = typed.Length == 0
-            ? [.. home.Pinned.Concat(home.Recent).Take(ToolSearch.MaxResults)]
+        var tools = typed.Length == 0
+            ? home.Pinned.Concat(home.Recent).Take(ToolSearch.MaxResults).ToArray()
             : App.Toolbox.Search.Find(typed);
 
         Results.ItemsSource = tools;
