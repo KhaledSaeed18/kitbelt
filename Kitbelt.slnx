@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Kitbelt.Core/Kitbelt.Core.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kitbelt.Core.Tests/Kitbelt.Core.Tests.csproj" />
+  </Folder>
 </Solution>
