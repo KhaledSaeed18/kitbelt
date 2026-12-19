@@ -33,7 +33,7 @@ public sealed partial class MainWindow : Window
             UIElement.PointerPressedEvent,
             new PointerEventHandler(Root_PointerPressed),
             handledEventsToo: true);
-        App.Toolbox.ToolOpened += tool => Show(tool is TextTool ? typeof(TextPage) : typeof(ToolPage), tool);
+        App.Toolbox.ToolOpened += tool => Show(PageOf(tool), tool);
 
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));
@@ -79,6 +79,13 @@ public sealed partial class MainWindow : Window
             Menu.MenuItems.Add(MenuItem(group.Name, group.Icon, group));
         }
     }
+
+    private static Type PageOf(Tool tool) => tool switch
+    {
+        TextTool => typeof(TextPage),
+        ListTool => typeof(ListPage),
+        _ => typeof(ToolPage),
+    };
 
     private static NavigationViewItem MenuItem(string name, string icon, ToolGroup? group) =>
         new() { Content = name, Icon = new FontIcon { Glyph = icon }, Tag = group };

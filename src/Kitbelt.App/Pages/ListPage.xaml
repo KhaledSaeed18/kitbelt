@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.ListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    xmlns:core="using:Kitbelt.Core"
+    xmlns:local="using:Kitbelt.Pages"
+    Loaded="Page_Loaded"
+    Unloaded="Page_Unloaded">
+    <Page.Resources>
+        <DataTemplate x:Key="SectionTemplate" x:DataType="core:ListLine">
+            <Grid Padding="0,16,0,6" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    AutomationProperties.HeadingLevel="Level2"
+                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind Section.Name, Mode=OneWay}" />
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="0,0,0,1"
+                    VerticalAlignment="Bottom"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind Section.Note, Mode=OneWay}"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="NoWrap" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="RowTemplate" x:DataType="core:ListLine">
+            <Grid MinHeight="52" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{x:Bind Row.Name, Mode=OneWay}" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind Row.Mark, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                    </Grid>
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Text="{x:Bind Row.Detail, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"
+                        Visibility="{x:Bind local:ListPage.ShownIfAny(Row.Detail), Mode=OneWay}" />
+                </StackPanel>
+
+                <TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind Row.Value, Mode=OneWay}" />
+
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        AutomationProperties.Name="{x:Bind local:ListPage.NameOfMain(Row), Mode=OneWay}"
+                        Click="Main_Click"
+                        Content="{x:Bind Row.Main.Name, Mode=OneWay}"
+                        Visibility="{x:Bind local:ListPage.ShownIfAny(Row.Main), Mode=OneWay}" />
+                    <Button
+                        Padding="8"
+                        AutomationProperties.Name="{x:Bind local:ListPage.NameOfMore(Row), Mode=OneWay}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Click="More_Click"
+                        ToolTipService.ToolTip="More">
+                        <FontIcon FontSize="16" Glyph="&#xE712;" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <local:ListTemplates
+            x:Key="Templates"
+            Row="{StaticResource RowTemplate}"
+            Section="{StaticResource SectionTemplate}" />
+    </Page.Resources>
+
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:ToolHeader x:Name="Header" />
+
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox
+                x:Name="Search"
+                AutomationProperties.Name="Search this list"
+                IsSpellCheckEnabled="False"
+                PreviewKeyDown="Search_PreviewKeyDown"
+                TextChanged="Search_TextChanged" />
+            <controls:OptionsButton x:Name="Options" Grid.Column="1" />
+        </Grid>
+
+        <!-- The negative margin puts the text of the rows in line with everything else on the page. -->
+        <ListView
+            x:Name="List"
+            Grid.Row="2"
+            Margin="-12,-16,-12,0"
+            AutomationProperties.Name="Results"
+            ContainerContentChanging="List_ContainerContentChanging"
+            ContextRequested="List_ContextRequested"
+            ItemTemplateSelector="{StaticResource Templates}"
+            PreviewKeyDown="List_PreviewKeyDown"
+            SelectionMode="None">
+            <ListView.Resources>
+                <!-- Headings are switched off, so the arrow keys skip them. They shouldn't look like it. -->
+                <x:Double x:Key="ListViewItemDisabledThemeOpacity">1</x:Double>
+            </ListView.Resources>
+            <ListView.ItemContainerStyle>
+                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="MinHeight" Value="0" />
+                    <Setter Property="Padding" Value="12,0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+        </ListView>
+
+        <TextBlock
+            x:Name="Nothing"
+            Grid.Row="2"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            TextWrapping="Wrap" />
+
+        <InfoBar
+            x:Name="Outcome"
+            Grid.Row="3"
+            IsOpen="False">
+            <InfoBar.ActionButton>
+                <Button x:Name="NextButton" Click="Next_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+    </Grid>
+</Page>

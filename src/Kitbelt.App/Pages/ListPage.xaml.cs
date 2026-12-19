@@ -1,0 +1,387 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Kitbelt.Core;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.System;
+
+namespace Kitbelt.Pages;
+
+/// <summary>The page of every tool that shows a list. It stays up to date while it is on screen.</summary>
+public sealed partial class ListPage : Page
+{
+    private static readonly TimeSpan ReadEvery = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan ShowSuccessFor = TimeSpan.FromSeconds(5);
+
+    private readonly ListLines _lines = [];
+    private readonly DispatcherTimer _readAgain = new() { Interval = ReadEvery };
+    private readonly DispatcherTimer _hideOutcome = new() { Interval = ShowSuccessFor };
+    private ListTool _tool = null!;
+    private IReadOnlyList<ListSection>? _sections;
+    private DoAction? _next;
+    private XamlRoot? _root;
+    private bool _reading;
+    private bool _outdated;
+
+    public ListPage()
+    {
+        InitializeComponent();
+        List.ItemsSource = _lines;
+
+        _readAgain.Tick += (_, _) => Read();
+        _hideOutcome.Tick += (_, _) =>
+        {
+            _hideOutcome.Stop();
+            Outcome.IsOpen = false;
+        };
+    }
+
+    public static Visibility ShownIfAny(object? value) =>
+        value is null ? Visibility.Collapsed : Visibility.Visible;
+
+    public static string NameOfMain(ListRow? row) => $"{row?.Main?.Name} {row?.Name}";
+
+    public static string NameOfMore(ListRow? row) => $"More for {row?.Name}";
+
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        _tool = (ListTool)e.Parameter;
+        Header.Show(_tool);
+        Options.Show(_tool);
+        Search.PlaceholderText = _tool.SearchHint;
+    }
+
+    private void Page_Loaded(object sender, RoutedEventArgs e)
+    {
+        App.Toolbox.Options.Changed += Read;
+        _root = XamlRoot;
+        _root.Changed += Root_Changed;
+        Search.Focus(FocusState.Programmatic);
+        Read();
+        _readAgain.Start();
+    }
+
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        App.Toolbox.Options.Changed -= Read;
+        _root!.Changed -= Root_Changed;
+        _readAgain.Stop();
+        _hideOutcome.Stop();
+    }
+
+    /// <summary>Rests while the window is hidden, because nobody looks at the list then.</summary>
+    private void Root_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
+    {
+        if (sender.IsHostVisible == _readAgain.IsEnabled)
+        {
+            return;
+        }
+
+        if (sender.IsHostVisible)
+        {
+            Read();
+            _readAgain.Start();
+        }
+        else
+        {
+            _readAgain.Stop();
+        }
+    }
+
+    /// <summary>Reads in the background, and once more when something changed in the meantime.</summary>
+    private async void Read()
+    {
+        _outdated = true;
+
+        if (_reading)
+        {
+            return;
+        }
+
+        _reading = true;
+
+        while (_outdated)
+        {
+            _outdated = false;
+
+            var options = App.Toolbox.Options.Of(_tool);
+            _sections = await Task.Run(() => _tool.Read(options));
+            Show();
+        }
+
+        _reading = false;
+    }
+
+    private void Show()
+    {
+        if (_sections is null)
+        {
+            return;
+        }
+
+        // The list would hold on to the row that was first, and hide new ones above it.
+        var isAtTop = List.ItemsPanelRoot is not ItemsStackPanel { FirstVisibleIndex: > 0 };
+        var found = ListSearch.Find(_sections, Search.Text);
+        _lines.Show(found);
+
+        if (isAtTop)
+        {
+            ScrollToTop();
+        }
+
+        Nothing.Text = found.Count == 0 ? _tool.NothingFound(Search.Text.Trim()) : "";
+    }
+
+    private void Search_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        Show();
+        ScrollToTop();
+    }
+
+    private void ScrollToTop()
+    {
+        if (_lines.Count > 0)
+        {
+            List.ScrollIntoView(_lines[0]);
+        }
+    }
+
+    private void Search_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Escape && Search.Text.Length > 0)
+        {
+            Search.Text = "";
+            e.Handled = true;
+        }
+        else if (e.Key == VirtualKey.Down && _lines.FirstOrDefault(line => line.Row is not null) is { } first)
+        {
+            (List.ContainerFromItem(first) as Control)?.Focus(FocusState.Keyboard);
+            e.Handled = true;
+        }
+    }
+
+    private void List_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (!args.InRecycleQueue)
+        {
+            args.ItemContainer.IsEnabled = ((ListLine)args.Item).Row is not null;
+        }
+    }
+
+    /// <summary>Delete does the same as the button of the row.</summary>
+    private void List_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Delete
+            && e.OriginalSource is ListViewItem item
+            && List.ItemFromContainer(item) is ListLine { Row.Main: { } action })
+        {
+            e.Handled = true;
+            Ask(action, item);
+        }
+    }
+
+    private void Main_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender)?.Main is { } action)
+        {
+            Ask(action, (FrameworkElement)sender);
+        }
+    }
+
+    private void More_Click(object sender, RoutedEventArgs e)
+    {
+        if (RowOf(sender) is { } row)
+        {
+            Menu(row).ShowAt((FrameworkElement)sender);
+        }
+    }
+
+    private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e)
+    {
+        if (RowOf(e.OriginalSource) is not { } row)
+        {
+            return;
+        }
+
+        var options = new FlyoutShowOptions();
+        if (e.TryGetPosition((UIElement)e.OriginalSource, out var position))
+        {
+            options.Position = position;
+        }
+
+        Menu(row).ShowAt((FrameworkElement)e.OriginalSource, options);
+        e.Handled = true;
+    }
+
+    private ListRow? RowOf(object element) =>
+        element switch
+        {
+            ListViewItem item => (List.ItemFromContainer(item) as ListLine)?.Row,
+            FrameworkElement part => (part.DataContext as ListLine)?.Row,
+            _ => null,
+        };
+
+    private MenuFlyout Menu(ListRow row)
+    {
+        var menu = new MenuFlyout();
+
+        foreach (var action in row.More)
+        {
+            var item = new MenuFlyoutItem { Text = action.Name };
+            item.Click += (_, _) => Do(action);
+            menu.Items.Add(item);
+        }
+
+        return menu;
+    }
+
+    /// <summary>
+    /// Asks first when the action wants that. The question keeps its row, even when the list moves on.
+    /// </summary>
+    private void Ask(DoAction action, FrameworkElement place)
+    {
+        if (action.Question is not { } question)
+        {
+            Do(action);
+            return;
+        }
+
+        var yes = new Button
+        {
+            Content = action.Name,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Style = (Style)Application.Current.Resources["AccentButtonStyle"],
+        };
+        var flyout = new Flyout
+        {
+            Placement = FlyoutPlacementMode.BottomEdgeAlignedRight,
+            Content = new StackPanel
+            {
+                MaxWidth = 280,
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+                        Text = question.Title,
+                        TextWrapping = TextWrapping.Wrap,
+                    },
+                    new TextBlock { Text = question.Message, TextWrapping = TextWrapping.Wrap },
+                    yes,
+                },
+            },
+        };
+        var agreed = false;
+        yes.Click += (_, _) =>
+        {
+            agreed = true;
+            flyout.Hide();
+        };
+        flyout.Closed += (_, _) =>
+        {
+            if (agreed)
+            {
+                // The row may be gone in a moment, and the focus with it.
+                Search.Focus(FocusState.Programmatic);
+                Do(action);
+            }
+        };
+        flyout.ShowAt(place);
+    }
+
+    private async void Do(RowAction action)
+    {
+        Outcome.IsOpen = false;
+
+        var result = action switch
+        {
+            CopyAction copy => Copy(copy.Text),
+            OpenAction open => Open(open.Target),
+            DoAction other => await Task.Run(other.Run),
+            _ => null,
+        };
+
+        if (result is not null)
+        {
+            Tell(result);
+        }
+
+        Read();
+    }
+
+    private void Tell(ActionResult result)
+    {
+        _next = result.Next;
+        _hideOutcome.Stop();
+
+        NextButton.Content = _next?.Name;
+        NextButton.Visibility = ShownIfAny(_next);
+        Outcome.Message = result.Message;
+        Outcome.Severity = result.Worked ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
+        Outcome.IsOpen = true;
+
+        if (result.Worked)
+        {
+            _hideOutcome.Start();
+        }
+    }
+
+    private void Next_Click(object sender, RoutedEventArgs e)
+    {
+        if (_next is { } next)
+        {
+            Do(next);
+        }
+    }
+
+    private static ActionResult Copy(string text)
+    {
+        var copy = new DataPackage();
+        copy.SetText(text);
+
+        try
+        {
+            Clipboard.SetContent(copy);
+            // Keeps it on the clipboard after Kitbelt is closed.
+            Clipboard.Flush();
+            return new ActionResult("Copied.", Worked: true);
+        }
+        catch (COMException)
+        {
+            return new ActionResult("Another app is using the clipboard right now. Try again.", Worked: false);
+        }
+    }
+
+    private static ActionResult? Open(string target)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            return null;
+        }
+        catch (Win32Exception problem)
+        {
+            return new ActionResult($"{target} can't be opened. {problem.Message}", Worked: false);
+        }
+    }
+}
+
+/// <summary>Shows headings and rows differently.</summary>
+public sealed partial class ListTemplates : DataTemplateSelector
+{
+    public DataTemplate? Section { get; set; }
+
+    public DataTemplate? Row { get; set; }
+
+    protected override DataTemplate? SelectTemplateCore(object item) =>
+        ((ListLine)item).Row is null ? Section : Row;
+
+    protected override DataTemplate? SelectTemplateCore(object item, DependencyObject container) =>
+        SelectTemplateCore(item);
+}
