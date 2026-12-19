@@ -1,0 +1,157 @@
+using System.Text;
+using System.Text.Json;
+
+namespace Kitbelt.Tools.Json;
+
+/// <summary>JSON that was read from a text, together with what strict JSON wouldn't allow in it.</summary>
+/// <param name="Document">An array with the JSON as its only entry, so comments around it have a place.</param>
+internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasExtraComma)
+{
+    private const int MaxDepth = 1000;
+
+    public JsonItem Root => Document.Entries[0].Value;
+
+    /// <exception cref="JsonMistake">The text isn't JSON.</exception>
+    public static JsonSource Read(string text)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text);
+        var reader = new Utf8JsonReader(bytes, Options);
+
+        // The containers that are open, and where each one starts.
+        var open = new Stack<(JsonItem Item, int Start)>();
+        open.Push((new JsonItem(JsonKind.Array), 0));
+
+        var comments = new List<string>();
+        var (writtenName, name) = ((string?)null, (string?)null);
+        JsonEntry? last = null;
+        var end = 0;
+        var (hasComments, hasExtraComma) = (false, false);
+
+        try
+        {
+            while (reader.Read())
+            {
+                var start = (int)reader.TokenStartIndex;
+
+                switch (reader.TokenType)
+                {
+                    case JsonTokenType.Comment:
+                        var comment = Encoding.UTF8.GetString(bytes.AsSpan(start, (int)reader.BytesConsumed - start));
+                        var behind = last is not null && !bytes.AsSpan(end, start - end).Contains((byte)'\n');
+                        (behind ? last!.After : comments).Add(comment.TrimEnd());
+                        hasComments = true;
+                        continue;
+
+                    case JsonTokenType.PropertyName:
+                        writtenName = Encoding.UTF8.GetString(reader.ValueSpan);
+                        name = Unescape(reader, writtenName);
+                        last = null;
+                        break;
+
+                    case JsonTokenType.EndObject or JsonTokenType.EndArray:
+                        var (closed, _) = open.Pop();
+                        closed.EndComments.AddRange(comments);
+                        comments.Clear();
+                        hasExtraComma |= closed.Entries.Count > 0
+                            && !hasComments
+                            && bytes.AsSpan(end, start - end).Contains((byte)',');
+                        last = open.Peek().Item.Entries[^1];
+                        break;
+
+                    default:
+                        var item = ToItem(reader);
+                        last = new JsonEntry(writtenName, name, item) { Before = [.. comments] };
+                        open.Peek().Item.Entries.Add(last);
+                        comments.Clear();
+                        (writtenName, name) = (null, null);
+
+                        if (item.IsContainer)
+                        {
+                            open.Push((item, start));
+                            last = null;
+                        }
+
+                        break;
+                }
+
+                end = (int)reader.BytesConsumed;
+            }
+        }
+        catch (JsonException problem)
+        {
+            throw JsonMistake.From(text, bytes, problem, end, open);
+        }
+
+        var document = open.Pop().Item;
+        document.EndComments.AddRange(comments);
+
+        return new JsonSource(document, hasComments, hasExtraComma);
+    }
+
+    /// <summary>Whether the text is fine as far as it goes, but stops too early.</summary>
+    public static bool IsCutOff(byte[] bytes)
+    {
+        var reader = new Utf8JsonReader(bytes, isFinalBlock: false, new JsonReaderState(Options));
+
+        try
+        {
+            while (reader.Read())
+            {
+            }
+
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static JsonReaderOptions Options { get; } = new()
+    {
+        CommentHandling = JsonCommentHandling.Allow,
+        AllowTrailingCommas = true,
+        MaxDepth = MaxDepth,
+    };
+
+    private static JsonItem ToItem(in Utf8JsonReader reader)
+    {
+        var kind = reader.TokenType switch
+        {
+            JsonTokenType.StartObject => JsonKind.Object,
+            JsonTokenType.StartArray => JsonKind.Array,
+            JsonTokenType.String => JsonKind.Text,
+            JsonTokenType.Number => JsonKind.Number,
+            JsonTokenType.True => JsonKind.True,
+            JsonTokenType.False => JsonKind.False,
+            _ => JsonKind.Null,
+        };
+
+        if (kind is not (JsonKind.Text or JsonKind.Number))
+        {
+            return new JsonItem(kind);
+        }
+
+        var written = Encoding.UTF8.GetString(reader.ValueSpan);
+
+        return new JsonItem(kind, written) { Text = Unescape(reader, written) };
+    }
+
+    private static string Unescape(in Utf8JsonReader reader, string written)
+    {
+        if (!reader.ValueIsEscaped)
+        {
+            return written;
+        }
+
+        try
+        {
+            return reader.GetString()!;
+        }
+        catch (InvalidOperationException)
+        {
+            // Half an emoji, such as \ud83d alone. JSON allows it, but it stands for no character.
+            return written;
+        }
+    }
+}
