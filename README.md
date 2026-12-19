@@ -7,6 +7,7 @@
   <img src="https://shieldcn.dev/badge/.NET-10-purple.svg?variant=secondary&logo=dotnet&logoColor=ffffff" alt=".NET 10" />
   <img src="https://shieldcn.dev/badge/interface-WinUI%203-blue.svg?variant=secondary" alt="Interface: WinUI 3" />
   <img src="https://shieldcn.dev/badge/status-in%20development-orange.svg?variant=secondary" alt="Status: in development" />
+  <a href="https://github.com/KhaledSaeed18/kitbelt/actions/workflows/ci.yml"><img src="https://shieldcn.dev/github/ci/KhaledSaeed18/kitbelt.svg?workflow=ci.yml&branch=main&variant=secondary" alt="CI status" /></a>
   <a href="LICENSE"><img src="https://shieldcn.dev/badge/license-MIT-green.svg?variant=secondary" alt="License: MIT" /></a>
 </p>
 
@@ -22,8 +23,8 @@ It is made to hold a lot of tools and still feel like a small app. One shortcut 
 letters find the tool, and Enter opens it.
 
 > [!NOTE]
-> Kitbelt is in early development. There is nothing to install yet, and this page describes where it
-> is heading.
+> Kitbelt is in early development. The window, the menu and search work, and the first tools are next.
+> This page describes where it is heading.
 
 ## What it is built around
 
@@ -38,10 +39,50 @@ letters find the tool, and Enter opens it.
   belong to.
 - **Private.** No account and no telemetry.
 
-## Built with
+## Getting around
 
-C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface. Build instructions will be
-here as soon as there is something to build.
+| Key | What it does |
+|---|---|
+| Ctrl+K | opens search; type a few letters, then press Enter |
+| Alt+Left | goes back |
+| Arrow keys | move between tools on a page |
+
+Right-click a tool to pin it to the home page.
+
+## Build it yourself
+
+You need Windows 10 (version 2004) or later and the
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Visual Studio and Developer Mode
+aren't needed.
+
+```powershell
+git clone https://github.com/KhaledSaeed18/kitbelt
+cd kitbelt
+dotnet run -c Release --project src/Kitbelt.App
+```
+
+The first start takes longer than the next ones.
+
+Run the tests with:
+
+```powershell
+dotnet test -c Release
+```
+
+## How it is built
+
+C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
+
+- **`src/Kitbelt.Core`** holds the tool list, the catalog behind the menu, and search. It has no
+  interface code.
+- **`src/Kitbelt.App`** is the window, the pages and the search panel.
+- **`tests`** covers the core, and checks the limits that keep the app simple: a short menu, short
+  sections, and a search that puts the right tool first.
+
+A tool is described once, in `ToolList.cs`. The menu, the pages and search all read it from there.
+
+To try the app with another tool list or theme, start it with `--tools <file.json>` or
+`--theme light`.
 
 ## License
 
