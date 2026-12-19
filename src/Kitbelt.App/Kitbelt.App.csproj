@@ -10,6 +10,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\Kitbelt.ico</ApplicationIcon>
     <UseWinUI>true</UseWinUI>
+    <!-- Program.cs starts the app, so a second start can show the one that already runs. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- A normal program instead of a Windows package, so it runs without Developer Mode. -->
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>

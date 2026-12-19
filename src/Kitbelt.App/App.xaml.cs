@@ -4,14 +4,17 @@ namespace Kitbelt;
 
 public partial class App : Application
 {
-    private readonly StartOptions _options = StartOptions.From(Environment.GetCommandLineArgs());
+    private readonly StartOptions _options;
+    private readonly string _name;
     private Shell? _shell;
 
-    public App()
+    public App(StartOptions options, string name)
     {
+        _options = options;
+        _name = name;
         InitializeComponent();
 
-        if (_options.Theme is { } theme)
+        if (options.Theme is { } theme)
         {
             RequestedTheme = theme;
         }
@@ -21,7 +24,7 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _shell = new Shell(_options, "Kitbelt");
+        _shell = new Shell(_options, _name);
         _shell.ShowWindow();
     }
 }

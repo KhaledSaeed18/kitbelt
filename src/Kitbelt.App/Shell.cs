@@ -40,6 +40,13 @@ internal sealed class Shell
         _window.SettingsRequested += OpenSettings;
 
         var messages = new MessageWindow(name);
+        messages.Received += (message, _, _) =>
+        {
+            if (message == RunningKitbelt.ShowMessage)
+            {
+                ShowWindow();
+            }
+        };
 
         _shortcut = new GlobalShortcut(messages);
         _shortcut.Pressed += Search;
