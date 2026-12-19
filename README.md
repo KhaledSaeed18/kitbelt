@@ -23,8 +23,8 @@ It is made to hold a lot of tools and still feel like a small app. One shortcut 
 letters find the tool, and Enter opens it.
 
 > [!NOTE]
-> Kitbelt is in early development. The window, the menu, search and the shortcut work, and the first
-> tools are next. This page describes where it is heading.
+> Kitbelt is in early development. The window, the menu, search and the shortcut work, and JSON is
+> the first tool. This page describes where it is heading.
 
 ## What it is built around
 
@@ -47,11 +47,24 @@ letters find the tool, and Enter opens it.
 | Ctrl+K | opens search inside Kitbelt |
 | Alt+Left | goes back |
 | Arrow keys | move between tools on a page |
+| Ctrl+Shift+C | copies the result of a text tool |
 
 Right-click a tool to pin it to the home page.
 
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
 clock opens it again, and a right-click on the icon quits it.
+
+## Tools
+
+Text tools all work the same way: paste on the left, and the result is on the right. It follows while
+you type. What you paste stays on your PC and is never saved.
+
+**JSON** formats, checks and searches.
+
+- Numbers and texts stay exactly as they were written, and comments stay where they are.
+- A mistake is explained in plain words, with a button that shows the place.
+- Search with [JSONPath](https://www.rfc-editor.org/rfc/rfc9535), such as `$.items[?@.price < 10].name`.
+- Under Options you choose the indent, or everything on one line, and whether to sort the names.
 
 ## Settings
 
@@ -61,7 +74,10 @@ as soon as you save it.
 ```json
 {
   "shortcut": "Ctrl+Alt+K",
-  "pinned": []
+  "pinned": ["json"],
+  "tools": {
+    "json": { "indent": "4 spaces" }
+  }
 }
 ```
 
@@ -91,10 +107,12 @@ dotnet test -c Release
 
 C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
 
-- **`src/Kitbelt.Core`** holds the tool list, the catalog behind the menu, and search. It has no
+- **`src/Kitbelt.Core`** holds the catalog behind the menu, search and the settings. It has no
   interface code.
+- **`src/Kitbelt.Tools`** holds the tools, one folder for each. A text tool is a function that gets a
+  text and returns one. The page comes with it.
 - **`src/Kitbelt.App`** is the window, the pages and the search panel.
-- **`tests`** covers the core, and checks the limits that keep the app simple: a short menu, short
+- **`tests`** covers the core and the tools, and checks the limits that keep the app simple: a short menu, short
   sections, and a search that puts the right tool first.
 
 A tool is described once, in `ToolList.cs`. The menu, the pages and search all read it from there.
