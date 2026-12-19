@@ -45,6 +45,10 @@ public sealed partial class HomePage : Page
         PinnedTiles.Tools = pinned.ToArray();
         RecentTiles.Tools = recent;
 
+        var keys = App.Toolbox.Shortcut is { } shortcut ? $"{shortcut} in any app" : "Ctrl+K";
+        EmptyText.Text = $"Press {keys} and type a few letters to open a tool, or pick a group from the menu. "
+            + "The tools you pin and the ones you used last stay on this page.";
+
         Show(Empty, !any);
         Show(Filled, any);
         Show(PinnedPart, pinned.Count > 0);

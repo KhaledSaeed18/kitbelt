@@ -51,8 +51,8 @@
                 Style="{ThemeResource SubtitleTextBlockStyle}"
                 Text="Your tools will show up here" />
             <TextBlock
+                x:Name="EmptyText"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Text="Press Ctrl+K and type a few letters to open a tool, or pick a group from the menu. The tools you pin and the ones you used last stay on this page."
                 TextAlignment="Center"
                 TextWrapping="Wrap" />
         </StackPanel>
