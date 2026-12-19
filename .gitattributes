@@ -1,0 +1,2 @@
+# Store every text file with the same line endings, whatever the editor uses
+* text=auto

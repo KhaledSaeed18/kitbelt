@@ -1,0 +1,33 @@
+# Internal notes, plans and decisions
+/docs/
+CLAUDE.local.md
+
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+AppPackages/
+BundleArtifacts/
+TestResults/
+*.binlog
+
+# Editors and agents
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.claude/settings.local.json
+.claude/worktrees/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pfx
+*.snk
+
+# Windows
+Thumbs.db
+Desktop.ini
