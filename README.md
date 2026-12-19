@@ -23,8 +23,8 @@ It is made to hold a lot of tools and still feel like a small app. One shortcut 
 letters find the tool, and Enter opens it.
 
 > [!NOTE]
-> Kitbelt is in early development. The window, the menu, search and the shortcut work, and JSON is
-> the first tool. This page describes where it is heading.
+> Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
+> the first two tools. This page describes where it is heading.
 
 ## What it is built around
 
@@ -48,6 +48,7 @@ letters find the tool, and Enter opens it.
 | Alt+Left | goes back |
 | Arrow keys | move between tools on a page |
 | Ctrl+Shift+C | copies the result of a text tool |
+| Delete | ends the selected process, after asking |
 
 Right-click a tool to pin it to the home page.
 
@@ -65,6 +66,14 @@ you type. What you paste stays on your PC and is never saved.
 - A mistake is explained in plain words, with a button that shows the place.
 - Search with [JSONPath](https://www.rfc-editor.org/rfc/rfc9535), such as `$.items[?@.price < 10].name`.
 - Under Options you choose the indent, or everything on one line, and whether to sort the names.
+
+**Ports and processes** shows what runs on your PC, grouped by project, and ends it.
+
+- Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
+- **End** asks first. A program with a window gets the chance to save, as if you closed it yourself.
+- The menu of a row opens its address in the browser or its folder, and copies its command.
+- What belongs to Windows or runs as administrator is listed, but Kitbelt can't end it.
+- A project is the closest folder with a Git repository.
 
 ## Settings
 
@@ -110,7 +119,7 @@ C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
 - **`src/Kitbelt.Core`** holds the catalog behind the menu, search and the settings. It has no
   interface code.
 - **`src/Kitbelt.Tools`** holds the tools, one folder for each. A text tool is a function that gets a
-  text and returns one. The page comes with it.
+  text and returns one, and a list tool is a function that returns rows. The page comes with it.
 - **`src/Kitbelt.App`** is the window, the pages and the search panel.
 - **`tests`** covers the core and the tools, and checks the limits that keep the app simple: a short menu, short
   sections, and a search that puts the right tool first.
