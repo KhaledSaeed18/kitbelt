@@ -1,10 +1,21 @@
+using System.Runtime.InteropServices;
+using Kitbelt.Core;
+using Kitbelt.Pages;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
+using Windows.Graphics;
 
 namespace Kitbelt;
 
 public sealed partial class MainWindow : Window
 {
+    // The group or tool on screen, or null on the home page.
+    private object? _shown;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -12,5 +23,114 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        SetSize();
+
+        Root.AddHandler(
+            UIElement.PointerPressedEvent,
+            new PointerEventHandler(Root_PointerPressed),
+            handledEventsToo: true);
+        App.Toolbox.ToolOpened += tool => Show(typeof(ToolPage), tool);
+
+        BuildMenu();
+        PageFrame.Navigate(typeof(HomePage));
     }
+
+    private void BuildMenu()
+    {
+        Menu.MenuItems.Add(MenuItem("Home", "\uE80F", null));
+
+        foreach (var group in App.Toolbox.Catalog.Groups)
+        {
+            if (group == ToolGroups.Mine)
+            {
+                Menu.MenuItems.Add(new NavigationViewItemSeparator());
+            }
+
+            Menu.MenuItems.Add(MenuItem(group.Name, group.Icon, group));
+        }
+    }
+
+    private static NavigationViewItem MenuItem(string name, string icon, ToolGroup? group) =>
+        new() { Content = name, Icon = new FontIcon { Glyph = icon }, Tag = group };
+
+    private void Show(Type page, object? content)
+    {
+        if (!Equals(_shown, content))
+        {
+            PageFrame.Navigate(page, content);
+        }
+    }
+
+    private void GoBack()
+    {
+        if (PageFrame.CanGoBack)
+        {
+            PageFrame.GoBack();
+        }
+    }
+
+    private void PageFrame_Navigated(object sender, NavigationEventArgs e)
+    {
+        _shown = e.Parameter;
+
+        // A tool belongs to a group, so the menu always shows where you are.
+        var group = _shown as ToolGroup ?? (_shown as Tool)?.Group;
+        Menu.SelectedItem = Menu.MenuItems
+            .OfType<NavigationViewItem>()
+            .First(item => Equals(item.Tag, group));
+    }
+
+    private void Menu_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
+    {
+        if (args.InvokedItemContainer.Tag is ToolGroup group)
+        {
+            Show(typeof(GroupPage), group);
+        }
+        else
+        {
+            Show(typeof(HomePage), null);
+        }
+    }
+
+    private void AppTitleBar_PaneToggleRequested(TitleBar sender, object args) => Menu.IsPaneOpen = !Menu.IsPaneOpen;
+
+    private void AppTitleBar_BackRequested(TitleBar sender, object args) => GoBack();
+
+    private void Back_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        GoBack();
+    }
+
+    private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (e.GetCurrentPoint(Root).Properties.PointerUpdateKind == PointerUpdateKind.XButton1Pressed)
+        {
+            GoBack();
+        }
+    }
+
+    /// <summary>Opens in the middle of the screen, at a size that shows the whole menu.</summary>
+    private void SetSize()
+    {
+        var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        var screen = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
+        var width = Math.Min((int)(1100 * scale), screen.Width);
+        var height = Math.Min((int)(720 * scale), screen.Height);
+
+        AppWindow.MoveAndResize(new RectInt32(
+            screen.X + ((screen.Width - width) / 2),
+            screen.Y + ((screen.Height - height) / 2),
+            width,
+            height));
+
+        if (AppWindow.Presenter is OverlappedPresenter presenter)
+        {
+            presenter.PreferredMinimumWidth = (int)(480 * scale);
+            presenter.PreferredMinimumHeight = (int)(400 * scale);
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(nint window);
 }

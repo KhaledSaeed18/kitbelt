@@ -8,12 +8,36 @@
         <MicaBackdrop />
     </Window.SystemBackdrop>
 
-    <Grid>
+    <Grid x:Name="Root" KeyboardAcceleratorPlacementMode="Hidden">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator
+                Key="Left"
+                Invoked="Back_Invoked"
+                Modifiers="Menu" />
+        </Grid.KeyboardAccelerators>
 
-        <TitleBar x:Name="AppTitleBar" Title="Kitbelt" />
+        <TitleBar
+            x:Name="AppTitleBar"
+            Title="Kitbelt"
+            BackRequested="AppTitleBar_BackRequested"
+            IsBackButtonEnabled="{x:Bind PageFrame.CanGoBack, Mode=OneWay}"
+            IsBackButtonVisible="True"
+            IsPaneToggleButtonVisible="True"
+            PaneToggleRequested="AppTitleBar_PaneToggleRequested" />
+
+        <NavigationView
+            x:Name="Menu"
+            Grid.Row="1"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            ItemInvoked="Menu_ItemInvoked"
+            OpenPaneLength="260">
+            <Frame x:Name="PageFrame" Navigated="PageFrame_Navigated" />
+        </NavigationView>
     </Grid>
 </Window>
