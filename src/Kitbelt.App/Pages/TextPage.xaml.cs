@@ -190,6 +190,18 @@ public sealed partial class TextPage : Page
         await Paste();
     }
 
+    /// <summary>A box of one line would keep only the first line of a key, so the others go behind it.</summary>
+    private async void Field_Paste(object sender, TextControlPasteEventArgs e)
+    {
+        e.Handled = true;
+
+        if (await ReadClipboard() is { } copied)
+        {
+            Field.SelectedText = copied.Trim().ReplaceLineEndings(" ");
+            Field.Select(Field.SelectionStart + Field.SelectionLength, 0);
+        }
+    }
+
     /// <summary>Puts the copied text in place of what is selected.</summary>
     private async Task Paste()
     {

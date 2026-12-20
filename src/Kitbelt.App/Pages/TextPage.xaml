@@ -35,6 +35,7 @@
             FontFamily="Cascadia Mono, Consolas"
             FontSize="13"
             IsSpellCheckEnabled="False"
+            Paste="Field_Paste"
             TextChanged="Field_TextChanged" />
 
         <!-- Side by side, or below each other when the window is narrow. -->
