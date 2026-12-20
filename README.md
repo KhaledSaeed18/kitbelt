@@ -24,7 +24,7 @@ letters find the tool, and Enter opens it.
 
 > [!NOTE]
 > Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the first three tools. This page describes where it is heading.
+> the first four tools. This page describes where it is heading.
 
 ## What it is built around
 
@@ -87,6 +87,17 @@ where it is.
 - The arrow keys move the pointer by one pixel, and Enter does the same as a click.
 - Kitbelt's own window isn't in the picture, so you can pick what is behind it.
 
+Background tools keep working while the window is closed. The icon next to the clock tells what is on,
+and its menu turns it off.
+
+**Keep awake** stops your PC from going to sleep.
+
+- Choose a time, or type a port or a program to stay awake for as long as it runs. A short restart of
+  a server doesn't end it.
+- Kitbelt tells you when it ends by itself.
+- Under Options you choose whether the screen stays on too.
+- Closing the lid or choosing Sleep still works, and quitting Kitbelt ends it.
+
 ## Settings
 
 Everything you choose is in `%APPDATA%\Kitbelt\settings.json`. Edit the file and the change applies
@@ -131,8 +142,9 @@ C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
 - **`src/Kitbelt.Core`** holds the catalog behind the menu, search and the settings. It has no
   interface code.
 - **`src/Kitbelt.Tools`** holds the tools, one folder for each. A text tool is a function that gets a
-  text and returns one, a list tool is a function that returns rows, and a screen tool is a function
-  that says what is at a pixel. The page comes with it.
+  text and returns one, a list tool is a function that returns rows, a screen tool is a function that
+  says what is at a pixel, and a background tool says how to start and when to stop. The page comes
+  with it.
 - **`src/Kitbelt.App`** is the window, the pages, the search panel and the overlay of the screen tools.
 - **`tests`** covers the core and the tools, and checks the limits that keep the app simple: a short menu, short
   sections, and a search that puts the right tool first.
