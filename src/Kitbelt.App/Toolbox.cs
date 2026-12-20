@@ -15,6 +15,8 @@ public sealed class Toolbox(IReadOnlyList<Tool> tools)
 
     public ScreenPicker Screen => field ??= new ScreenPicker(Options);
 
+    public BackgroundRunner Background => field ??= new BackgroundRunner(Options);
+
     /// <summary>Opens search from any app. Null when there is none that works.</summary>
     public Shortcut? Shortcut { get; set; }
 
