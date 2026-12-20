@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.ScreenPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    xmlns:core="using:Kitbelt.Core"
+    xmlns:local="using:Kitbelt.Pages"
+    Loaded="Page_Loaded"
+    Unloaded="Page_Unloaded">
+    <ScrollViewer>
+        <StackPanel Padding="{StaticResource PagePadding}" Spacing="16">
+            <controls:ToolHeader x:Name="Header" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="StartButton"
+                    Click="Start_Click"
+                    Style="{ThemeResource AccentButtonStyle}" />
+                <controls:OptionsButton x:Name="Options" />
+            </StackPanel>
+
+            <TextBlock
+                x:Name="Note"
+                AutomationProperties.LiveSetting="Polite"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
+            <!-- Not wider than it is easy to read across. -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="560" />
+                </Grid.ColumnDefinitions>
+                <StackPanel
+                    x:Name="Result"
+                    Spacing="16">
+                    <Border
+                        x:Name="Swatch"
+                        Height="96"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{ThemeResource ControlCornerRadius}" />
+                    <ItemsControl x:Name="Values" IsTabStop="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:ScreenValue">
+                                <Grid Height="44" ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind Name}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Cascadia Mono, Consolas"
+                                        FontSize="13"
+                                        IsTextSelectionEnabled="True"
+                                        Text="{x:Bind Text}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Button
+                                        Grid.Column="2"
+                                        MinWidth="76"
+                                        AutomationProperties.Name="{x:Bind local:ScreenPage.NameOfCopy(Name)}"
+                                        Click="Copy_Click"
+                                        Content="Copy"
+                                        Tag="{x:Bind Text}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

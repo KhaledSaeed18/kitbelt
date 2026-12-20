@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Kitbelt.Core;
 using Kitbelt.Native;
 using Kitbelt.Tools;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
 namespace Kitbelt;
@@ -68,7 +69,7 @@ internal sealed class Shell
         UseSettings();
         App.Toolbox.Home.Changed += SaveHome;
         App.Toolbox.Options.Changed += SaveOptions;
-        App.Toolbox.ToolOpened += _ => ShowWindow();
+        App.Toolbox.ToolOpened += Open;
     }
 
     /// <summary>The shortcut that works right now, if any.</summary>
@@ -80,6 +81,30 @@ internal sealed class Shell
     /// <summary>The tools of a file. Those that are built in already work there too.</summary>
     private static IReadOnlyList<Tool> ReadTools(string file) =>
         [.. ToolFile.Read(file).Select(tool => ToolList.All.FirstOrDefault(built => built.Id == tool.Id) ?? tool)];
+
+    /// <summary>
+    /// A screen tool starts at once and needs no window. When it was opened from another app, that app
+    /// stays in front.
+    /// </summary>
+    private void Open(Tool tool)
+    {
+        if (tool is not ScreenTool screen)
+        {
+            ShowWindow();
+            return;
+        }
+
+        // First the page gets ready, because it would take the focus away from the screen.
+        DispatcherQueue.GetForCurrentThread().TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            App.Toolbox.Screen.Start(screen);
+
+            if (App.Toolbox.Screen.Problem is not null)
+            {
+                ShowWindow();
+            }
+        });
+    }
 
     private void Search()
     {
