@@ -1,4 +1,5 @@
 using Kitbelt.Core;
+using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Ports;
 
@@ -10,6 +11,7 @@ public static class ToolList
     public static IReadOnlyList<Tool> All { get; } =
     [
         JsonTool.Tool,
+        ColorPickerTool.Tool,
         PortsTool.Tool,
     ];
 }
