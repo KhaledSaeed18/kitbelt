@@ -4,6 +4,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Reads YAML. Its license is in THIRD-PARTY-NOTICES.md. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Kitbelt.Core\Kitbelt.Core.csproj" />
     <InternalsVisibleTo Include="Kitbelt.Tools.Tests" />
   </ItemGroup>

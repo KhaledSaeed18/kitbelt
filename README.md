@@ -156,4 +156,5 @@ To try the app with another tool list or theme, start it with `--tools <file.jso
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). The licenses of the libraries in it are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
