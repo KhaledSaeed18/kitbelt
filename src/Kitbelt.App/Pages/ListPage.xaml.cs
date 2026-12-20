@@ -1,13 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using Kitbelt.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 
 namespace Kitbelt.Pages;
@@ -340,23 +338,10 @@ public sealed partial class ListPage : Page
         }
     }
 
-    private static ActionResult Copy(string text)
-    {
-        var copy = new DataPackage();
-        copy.SetText(text);
-
-        try
-        {
-            Clipboard.SetContent(copy);
-            // Keeps it on the clipboard after Kitbelt is closed.
-            Clipboard.Flush();
-            return new ActionResult("Copied.", Worked: true);
-        }
-        catch (COMException)
-        {
-            return new ActionResult("Another app is using the clipboard right now. Try again.", Worked: false);
-        }
-    }
+    private static ActionResult Copy(string text) =>
+        ClipboardText.TrySet(text)
+            ? new ActionResult("Copied.", Worked: true)
+            : new ActionResult("Another app is using the clipboard right now. Try again.", Worked: false);
 
     private static ActionResult? Open(string target)
     {

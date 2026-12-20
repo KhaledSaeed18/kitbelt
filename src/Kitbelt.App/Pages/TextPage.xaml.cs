@@ -259,21 +259,8 @@ public sealed partial class TextPage : Page
             return;
         }
 
-        var copy = new DataPackage();
-        copy.SetText(_result.Text.Replace("\r\n", "\n").Replace("\n", "\r\n"));
-
-        try
-        {
-            Clipboard.SetContent(copy);
-            // Keeps it on the clipboard after Kitbelt is closed.
-            Clipboard.Flush();
-            CopyButton.Content = "Copied";
-        }
-        catch (COMException)
-        {
-            // Another app is using the clipboard right now.
-            CopyButton.Content = "Try again";
-        }
+        var text = _result.Text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+        CopyButton.Content = ClipboardText.TrySet(text) ? "Copied" : "Try again";
 
         await Task.Delay(1500);
         CopyButton.Content = "Copy";
