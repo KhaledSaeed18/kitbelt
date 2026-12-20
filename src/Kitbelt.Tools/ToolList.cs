@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Json;
+using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Ports;
 
 namespace Kitbelt.Tools;
@@ -13,5 +14,6 @@ public static class ToolList
         JsonTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
+        KeepAwakeTool.Tool,
     ];
 }
