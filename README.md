@@ -24,7 +24,7 @@ letters find the tool, and Enter opens it.
 
 > [!NOTE]
 > Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the first two tools. This page describes where it is heading.
+> the first three tools. This page describes where it is heading.
 
 ## What it is built around
 
@@ -49,6 +49,7 @@ letters find the tool, and Enter opens it.
 | Arrow keys | move between tools on a page |
 | Ctrl+Shift+C | copies the result of a text tool |
 | Delete | ends the selected process, after asking |
+| Esc | stops aiming at the screen |
 
 Right-click a tool to pin it to the home page.
 
@@ -74,6 +75,17 @@ you type. What you paste stays on your PC and is never saved.
 - The menu of a row opens its address in the browser or its folder, and copies its command.
 - What belongs to Windows or runs as administrator is listed, but Kitbelt can't end it.
 - A project is the closest folder with a Git repository.
+
+Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
+pointer. Click to copy, or press Esc to cancel. Opened with Ctrl+Alt+K, they leave the app you are in
+where it is.
+
+**Color picker** copies the color of any pixel.
+
+- Under Options you choose what a click copies: HEX, RGB, HSL or OKLCH. The page shows the last color
+  in all of them.
+- The arrow keys move the pointer by one pixel, and Enter does the same as a click.
+- Kitbelt's own window isn't in the picture, so you can pick what is behind it.
 
 ## Settings
 
@@ -119,8 +131,9 @@ C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
 - **`src/Kitbelt.Core`** holds the catalog behind the menu, search and the settings. It has no
   interface code.
 - **`src/Kitbelt.Tools`** holds the tools, one folder for each. A text tool is a function that gets a
-  text and returns one, and a list tool is a function that returns rows. The page comes with it.
-- **`src/Kitbelt.App`** is the window, the pages and the search panel.
+  text and returns one, a list tool is a function that returns rows, and a screen tool is a function
+  that says what is at a pixel. The page comes with it.
+- **`src/Kitbelt.App`** is the window, the pages, the search panel and the overlay of the screen tools.
 - **`tests`** covers the core and the tools, and checks the limits that keep the app simple: a short menu, short
   sections, and a search that puts the right tool first.
 
