@@ -19,6 +19,7 @@ internal sealed class Shell
     private readonly string? _toolsProblem;
     private SearchWindow? _search;
     private string? _shortcutProblem;
+    private string? _tip;
     private bool _quitting;
 
     /// <param name="name">How a second start of the app finds this one.</param>
@@ -60,6 +61,8 @@ internal sealed class Shell
                 ("Open Kitbelt", ShowWindow),
                 (Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
                 (null, null),
+                .. App.Toolbox.Background.On.Select(tool =>
+                    ($"Turn off {tool.Name}", (Action)(() => App.Toolbox.Background.Stop(tool)))),
                 ("Edit settings file", OpenSettings),
                 ("Quit Kitbelt", Quit),
             ],
@@ -70,6 +73,8 @@ internal sealed class Shell
         App.Toolbox.Home.Changed += SaveHome;
         App.Toolbox.Options.Changed += SaveOptions;
         App.Toolbox.ToolOpened += Open;
+        App.Toolbox.Background.Changed += ShowTip;
+        App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{tool.Name} is off", reason);
     }
 
     /// <summary>The shortcut that works right now, if any.</summary>
@@ -133,8 +138,23 @@ internal sealed class Shell
         App.Toolbox.Shortcut = Shortcut;
         App.Toolbox.Options.Restore(settings.Tools);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
-        _tray.SetTip(Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt");
+        ShowTip();
         ShowProblem();
+    }
+
+    /// <summary>The icon next to the clock tells what is on, or else how to search.</summary>
+    private void ShowTip()
+    {
+        var background = App.Toolbox.Background;
+        var tip = background.On.FirstOrDefault() is { } tool
+            ? $"{tool.Name}: {background.Describe(tool)}"
+            : Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt";
+
+        if (tip != _tip)
+        {
+            _tip = tip;
+            _tray.SetTip(tip);
+        }
     }
 
     private void SaveHome()
