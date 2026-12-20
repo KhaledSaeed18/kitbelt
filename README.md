@@ -24,7 +24,7 @@ letters find the tool, and Enter opens it.
 
 > [!NOTE]
 > Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the first four tools. This page describes where it is heading.
+> the first five tools. This page describes where it is heading.
 
 ## What it is built around
 
@@ -67,6 +67,12 @@ you type. What you paste stays on your PC and is never saved.
 - A mistake is explained in plain words, with a button that shows the place.
 - Search with [JSONPath](https://www.rfc-editor.org/rfc/rfc9535), such as `$.items[?@.price < 10].name`.
 - Under Options you choose the indent, or everything on one line, and whether to sort the names.
+
+**JSON and YAML** turns one into the other. It sees by itself which one you pasted.
+
+- Numbers keep their digits, and a text gets quotes only where YAML would misread it.
+- Values that YAML repeats with `&`, `*` and `<<` are written out in JSON.
+- Comments are left out, and it says so.
 
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
