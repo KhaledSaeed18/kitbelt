@@ -45,6 +45,12 @@ public class JsonToolTests
         """{"a":[{"x":2,"y":1}],"B":1,"c":2}""",
         Format("""{"c":2,"B":1,"a":[{"y":1,"x":2}]}""", indent: "One line", order: "Sort from A to Z"));
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("$.a")]
+    public void Explains_that_a_comment_alone_is_no_json(string path) =>
+        Assert.Contains("only a comment", Run("// nothing yet", path).Problem?.Message);
+
     [Fact]
     public void Keeps_comments_where_they_are()
     {

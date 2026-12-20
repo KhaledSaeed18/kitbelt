@@ -83,6 +83,12 @@ internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasE
         }
 
         var document = open.Pop().Item;
+
+        if (document.Entries.Count == 0)
+        {
+            throw new JsonMistake("There is only a comment here, and no JSON.", text.Length);
+        }
+
         document.EndComments.AddRange(comments);
 
         return new JsonSource(document, hasComments, hasExtraComma);
