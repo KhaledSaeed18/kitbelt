@@ -24,7 +24,7 @@ letters find the tool, and Enter opens it.
 
 > [!NOTE]
 > Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the first six tools. This page describes where it is heading.
+> the first seven tools. This page describes where it is heading.
 
 ## What it is built around
 
@@ -81,6 +81,13 @@ you type. What you paste stays on your PC and is never saved.
 - Type a city above the boxes to see the same moment there.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - The time zones come from Windows, so they are as up to date as your PC.
+
+**JWT** shows what is in a JSON web token, with the times in a form you can read.
+
+- It says when a token has expired or isn't valid yet.
+- Put the secret or the public key above the boxes to check the signature. A PEM text, a certificate
+  and a JWK all work.
+- Like everything you paste, the token and the key stay on your PC and are never saved.
 
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
