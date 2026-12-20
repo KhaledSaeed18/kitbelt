@@ -3,6 +3,7 @@ using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Ports;
+using Kitbelt.Tools.Yaml;
 
 namespace Kitbelt.Tools;
 
@@ -12,6 +13,7 @@ public static class ToolList
     public static IReadOnlyList<Tool> All { get; } =
     [
         JsonTool.Tool,
+        JsonYamlTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

@@ -1,0 +1,214 @@
+using Kitbelt.Core;
+using Kitbelt.Tools.Json;
+using Kitbelt.Tools.Yaml;
+
+namespace Kitbelt.Tools.Tests;
+
+public class JsonYamlToolTests
+{
+    [Theory]
+    [InlineData("""{"a": 1.0, "b": [true, null, 12345678901234567890.10]}""", "a: 1.0\nb:\n  - true\n  - null\n  - 12345678901234567890.10")]
+    [InlineData("""[[1, 2], {"a": 1, "b": {"c": 2}}]""", "- - 1\n  - 2\n- a: 1\n  b:\n    c: 2")]
+    [InlineData("""{"empty": {}, "none": []}""", "empty: {}\nnone: []")]
+    [InlineData("""{"text": "one\ntwo\n\nthree\n"}""", "text: |\n  one\n  two\n\n  three\n")]
+    [InlineData("""{"text": "one\ntwo"}""", "text: |-\n  one\n  two")]
+    [InlineData("""{"a": 1, "b": 2, "a": 3}""", "b: 2\na: 3")]
+    [InlineData("\"hello\"", "hello")]
+    public void Turns_json_into_yaml(string json, string yaml) => Assert.Equal(yaml, Convert(json).Text);
+
+    [Theory]
+    [InlineData("yes")]
+    [InlineData("No")]
+    [InlineData("null")]
+    [InlineData("1.0")]
+    [InlineData("0x1F")]
+    [InlineData("2026-12-20")]
+    [InlineData("12:30:45")]
+    [InlineData("1_000")]
+    [InlineData("- item")]
+    [InlineData("key: value")]
+    [InlineData("a #comment")]
+    [InlineData("ends:")]
+    [InlineData(" space")]
+    [InlineData("")]
+    [InlineData("<<")]
+    [InlineData(".inf")]
+    public void Quotes_a_text_that_yaml_would_misread(string text) =>
+        Assert.Equal($"a: \"{text}\"", Convert($$"""{"a": "{{text}}"}""").Text);
+
+    [Theory]
+    [InlineData("hello world")]
+    [InlineData("https://example.com/a?b=c#d")]
+    [InlineData("C:/code/shop")]
+    [InlineData("it's 5 o'clock")]
+    [InlineData("v1.2.3")]
+    [InlineData("grüße 😀")]
+    public void Leaves_an_ordinary_text_without_quotes(string text) =>
+        Assert.Equal($"a: {text}", Convert($$"""{"a": "{{text}}"}""").Text);
+
+    [Theory]
+    [InlineData("a: 1\nb: [x, 2.50]", """{"a":1,"b":["x",2.50]}""")]
+    [InlineData("- yes\n- True\n- ~\n-\n- 0x1F\n- 0o17\n- +7\n- .5\n- 1e3\n- .inf", """["yes",true,null,null,31,15,7,0.5,1e3,".inf"]""")]
+    [InlineData("a: '1'\nb: !!str 2\nc: 2026-12-20", """{"a":"1","b":"2","c":"2026-12-20"}""")]
+    [InlineData("text: >\n  one\n  two\nmore: |\n  one\n  two", """{"text":"one two\n","more":"one\ntwo"}""")]
+    [InlineData("1: a\ntrue: b", """{"1":"a","true":"b"}""")]
+    [InlineData("{a: 1, 'b': 2}", """{"a":1,"b":2}""")]
+    [InlineData("a: \"tab\\t \\\" \\\\\"", """{"a":"tab\t \" \\"}""")]
+    [InlineData("a: &x {b: 1}\nc: *x", """{"a":{"b":1},"c":{"b":1}}""")]
+    [InlineData("\uFEFFa: 1\nb: 2", """{"a":1,"b":2}""")]
+    public void Turns_yaml_into_json(string yaml, string json) => Assert.Equal(json, OneLine(Convert(yaml).Text));
+
+    [Fact]
+    public void Takes_over_what_is_merged()
+    {
+        const string yaml = """
+            base: &base {image: node, port: 1}
+            other: &other {port: 2, tag: x}
+            web:
+              <<: [*base, *other]
+              image: own
+            """;
+
+        Assert.EndsWith(""""web":{"port":1,"tag":"x","image":"own"}}"""", OneLine(Convert(yaml).Text));
+    }
+
+    [Fact]
+    public void Gives_a_list_for_several_documents()
+    {
+        var result = Convert("a: 1\n---\nb: 2\n");
+
+        Assert.Equal("""[{"a":1},{"b":2}]""", OneLine(result.Text));
+        Assert.Equal("2 documents, as a list", result.Note);
+    }
+
+    [Theory]
+    [InlineData("{\"a\": 1}", "JSON to YAML")]
+    [InlineData("// hi\n{\"a\": 1}", "Comments left out")]
+    [InlineData("a: 1", "YAML to JSON")]
+    [InlineData("a: 1 # hi", "Comments left out")]
+    [InlineData("a: !Ref x", "Tags left out")]
+    [InlineData("a: !Ref x # hi", "Comments, tags left out")]
+    [InlineData("a: 'b # c'", "YAML to JSON")]
+    public void Says_what_it_did(string input, string note) => Assert.Equal(note, Convert(input).Note);
+
+    [Theory]
+    [InlineData("{\"a\": 1 \"b\": 2}", 8, "A comma is missing before this.")]
+    [InlineData("[1, 2", null, null)]
+    [InlineData("a: 1\n\tb: 2", 5, "YAML doesn't allow tabs at the start of a line. Use spaces.")]
+    [InlineData("a: 1\na: 2", 5, "The name \"a\" is already there in the same object.")]
+    [InlineData("a: *x", 3, "Nothing above is named &x, or it isn't finished yet.")]
+    [InlineData("a: &x [*x]", 7, "Nothing above is named &x, or it isn't finished yet.")]
+    [InlineData("? [1, 2]\n: 3", 2, "Names in JSON can only be a text, not a list or an object.")]
+    [InlineData("a: b: c", 4, "This colon doesn't fit here. Check the spaces at the start of the line, or put the value in quotes.")]
+    [InlineData("a: @x", 3, "A value can't start with @. Put it in quotes.")]
+    [InlineData("a: - b", 3, "This can't start here. Put it on a line of its own.")]
+    [InlineData("a: ]", 3, "A value is missing before this.")]
+    [InlineData("a: | b", null, "After | or >, the text has to start on the next line.")]
+    [InlineData("a: [1, 2", 8, "A [ is never closed.")]
+    [InlineData("a:\n  - 1\nb", 9, "A colon is missing after the name.")]
+    [InlineData("a:\n    b: 1\n  c: 2", 14, "This doesn't fit what is above it. Check the quotes, and the spaces at the start of the line.")]
+    [InlineData("\uFEFFa: *x", 4, "Nothing above is named &x, or it isn't finished yet.")]
+    public void Explains_a_mistake(string input, int? position, string? message)
+    {
+        var problem = Convert(input).Problem;
+
+        Assert.NotNull(problem);
+        Assert.Equal(position ?? problem.Position, problem.Position);
+        Assert.Equal(message ?? problem.Message, problem.Message);
+    }
+
+    [Fact]
+    public void Refuses_a_few_lines_that_stand_for_billions()
+    {
+        var yaml = "a0: &a0 [1,1,1,1,1,1,1,1,1,1]\n" + string.Join('\n', Enumerable.Range(1, 12)
+            .Select(i => $"a{i}: &a{i} [{string.Join(',', Enumerable.Repeat($"*a{i - 1}", 10))}]"));
+
+        Assert.Contains("far too large", Convert(yaml).Problem?.Message);
+    }
+
+    [Fact]
+    public void Refuses_endless_levels_without_crashing()
+    {
+        var repeated = "a0: &a0 [1]\n"
+            + string.Join('\n', Enumerable.Range(1, 5000).Select(i => $"a{i}: &a{i} [*a{i - 1}]"));
+        var nested = string.Concat(Enumerable.Repeat("[a, ", 5000)) + new string(']', 5000);
+
+        Assert.NotNull(Convert(repeated).Problem);
+        Assert.NotNull(Convert(nested).Problem);
+    }
+
+    [Fact]
+    public void Uses_the_chosen_indent()
+    {
+        Assert.Equal(
+            "a:\n    b:\n        - c: 1\n          d: 2",
+            Convert("""{"a":{"b":[{"c":1,"d":2}]}}""", "4 spaces").Text);
+        Assert.Equal("{\n    \"a\": 1\n}", Convert("a: 1", "4 spaces").Text);
+    }
+
+    [Fact]
+    public void Writes_very_long_names()
+    {
+        var json = $$$"""{"{{{new string('a', 3000)}}}":{"b":1}}""";
+
+        Assert.Equal(json, OneLine(Convert(Convert(json).Text).Text));
+    }
+
+    /// <summary>Random JSON has to survive the way to YAML and back, with the same digits and letters.</summary>
+    [Fact]
+    public void Gives_the_same_json_back()
+    {
+        var random = new Random(7);
+
+        for (var round = 0; round < 5000; round++)
+        {
+            var json = Value(JsonSource.Read("[" + RandomJson(random, 3) + "]").Root);
+            var yaml = Convert(json, round % 2 == 0 ? "2 spaces" : "4 spaces").Text;
+            var back = Convert(yaml);
+
+            Assert.True(back.Problem is null, $"{json}\n{yaml}\n{back.Problem?.Message}");
+            Assert.True(json == Value(JsonSource.Read(back.Text).Root), $"{json}\n{yaml}\n{back.Text}");
+        }
+    }
+
+    private static string RandomJson(Random random, int depth) =>
+        random.Next(depth > 0 ? 6 : 4) switch
+        {
+            0 or 1 => RandomText(random),
+            2 => new[] { "true", "false", "null", "{}", "[]" }[random.Next(5)],
+            3 => new[] { "0", "-0", "1.50", "-12.0e+5", "1E400", "98765432109876543210" }[random.Next(6)],
+            4 => "[" + string.Join(',', Some(random).Select(_ => RandomJson(random, depth - 1))) + "]",
+            _ => "{" + string.Join(',', Some(random).Select(
+                i => RandomText(random)[..^1] + new string('k', i) + "\":" + RandomJson(random, depth - 1))) + "}",
+        };
+
+    private static IEnumerable<int> Some(Random random) => Enumerable.Range(1, random.Next(1, 4));
+
+    private static string RandomText(Random random)
+    {
+        string[] parts =
+        [
+            "a", "b c", " ", "  ", ":", ": ", "#", " #", "-", "- ", "?", "'", "\\\"", "\\\\", "\\n", "\\n\\n", "\\t",
+            "\\r", "\\u0001", "{", "}", "[", "]", ",", "&", "*", "!", "|", ">", "%", "@", "`", "1", "0", ".", "+", "e",
+            "yes", "null", "~", "---", "...", "<<", "=", "😀", "é", "\u2028", "\u0085", "\uFEFF", "/",
+        ];
+
+        return $"\"{string.Concat(Some(random).Skip(1).Append(0).Select(_ => parts[random.Next(parts.Length)]))}\"";
+    }
+
+    /// <summary>JSON in which every text is escaped the same way, with one value for each name.</summary>
+    private static string Value(JsonItem item) => item.Kind switch
+    {
+        JsonKind.Text => $"\"{YamlScalar.Escape(item.Text)}\"",
+        JsonKind.Array => $"[{string.Join(',', item.Entries.Select(entry => Value(entry.Value)))}]",
+        JsonKind.Object => "{" + string.Join(',', item.Entries.AsEnumerable().Reverse().DistinctBy(entry => entry.Name)
+            .Reverse().Select(entry => $"\"{YamlScalar.Escape(entry.Name!)}\":{Value(entry.Value)}")) + "}",
+        _ => new JsonWriter(indent: null, sort: false).Write(item),
+    };
+
+    private static TextResult Convert(string text, string indent = "2 spaces") =>
+        JsonYamlTool.Tool.Run(new TextInput(text, "", new Dictionary<string, string> { ["indent"] = indent }));
+
+    private static string OneLine(string json) =>
+        new JsonWriter(indent: null, sort: false).Write(JsonSource.Read(json));
+}
