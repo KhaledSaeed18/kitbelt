@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/KhaledSaeed18/kitbelt/security/policy
+    about: Please don't open an issue for it. This page says how to report it in private.
+  - name: Read how Kitbelt works
+    url: https://github.com/KhaledSaeed18/kitbelt#readme
+    about: Every tool, the keys, and the settings file.

@@ -1,0 +1,33 @@
+name: Accessibility barrier
+description: Something is hard or impossible to use with the way you work.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [ACCESSIBILITY.md](https://github.com/KhaledSaeed18/kitbelt/blob/main/ACCESSIBILITY.md) says what Kitbelt aims for, and what is known to be missing. Share only what you like to.
+
+  - type: textarea
+    id: barrier
+    attributes:
+      label: The barrier
+      description: What you wanted to do, and what got in the way.
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: What you use
+      description: Such as a screen reader and its version, a magnifier, only the keyboard, or a high contrast theme.
+
+  - type: textarea
+    id: better
+    attributes:
+      label: What would work better
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: What `git log -1 --format=%h` shows in the folder of Kitbelt.

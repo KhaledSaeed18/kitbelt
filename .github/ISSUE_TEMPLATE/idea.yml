@@ -1,0 +1,38 @@
+name: Idea
+description: A new tool, or a change to something that exists.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of idea
+      options:
+        - A new tool
+        - A change to a tool
+        - Search, the menu or the home page
+        - Settings, shortcuts or the look
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need it for
+      description: What you were doing when you missed it, and how often that happens.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: For a tool, what goes in and what comes out, with an example.
+    validations:
+      required: true
+
+  - type: textarea
+    id: today
+    attributes:
+      label: What you use for it today
+      description: A website, a command or another app, and what is good or bad about it.

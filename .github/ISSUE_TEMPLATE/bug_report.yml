@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in Kitbelt doesn't work, or gives a wrong result.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste real tokens, keys or passwords. Made-up ones show the problem just as well. For a security problem, follow the [security policy](https://github.com/KhaledSaeed18/kitbelt/security/policy) instead.
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Search, the menu or the home page
+        - Settings, shortcuts or the look
+        - Starting, the tray icon or Start with Windows
+        - Building from source
+        - JSON
+        - JSON and YAML
+        - Dates and Unix time
+        - JWT
+        - Base64 text
+        - URL encoding
+        - UUID and ULID
+        - Hashes
+        - Regex
+        - Compare texts
+        - Projects
+        - Ports and processes
+        - Color picker
+        - Keep awake
+        - Somewhere else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Also the exact text of a message, if there was one. A picture helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      description: The steps, with the text you pasted and the options you chose.
+      placeholder: |
+        1. Open Regex
+        2. Type the pattern ...
+        3. Paste ...
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: What `git log -1 --format=%h` shows in the folder of Kitbelt.
+      placeholder: 31ccf1e
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows
+      description: What the command `winver` shows.
+      placeholder: Windows 11, version 25H2
+    validations:
+      required: true
+
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: If it may matter, what is in `%APPDATA%\Kitbelt\settings.json`.
+      render: json
