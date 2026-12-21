@@ -28,6 +28,9 @@ public sealed class ToolCatalog
 
     public IReadOnlyList<ToolGroup> Groups { get; }
 
+    /// <summary>The groups for the menu. One that is still empty would only be in the way.</summary>
+    public IReadOnlyList<ToolGroup> GroupsWithTools => [.. Groups.Where(group => _sections[group.Id].Count > 0)];
+
     public IReadOnlyList<Tool> Tools { get; }
 
     /// <summary>The sections of a group, in the order the tool list first names them.</summary>

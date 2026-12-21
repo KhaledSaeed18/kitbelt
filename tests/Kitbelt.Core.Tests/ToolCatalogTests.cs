@@ -28,6 +28,10 @@ public class ToolCatalogTests
     public void A_group_can_be_empty() => Assert.Empty(_catalog.SectionsIn(ToolGroups.Mine));
 
     [Fact]
+    public void The_menu_leaves_out_empty_groups() =>
+        Assert.Equal([ToolGroups.Text, ToolGroups.Everyday], _catalog.GroupsWithTools);
+
+    [Fact]
     public void Two_tools_cannot_share_an_id() =>
         Assert.Throws<ArgumentException>(() => new ToolCatalog(ToolGroups.All, [SampleTools.Dice, SampleTools.Dice]));
 

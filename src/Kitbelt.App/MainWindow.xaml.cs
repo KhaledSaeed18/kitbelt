@@ -69,7 +69,7 @@ public sealed partial class MainWindow : Window
     {
         Menu.MenuItems.Add(MenuItem("Home", "\uE80F", null));
 
-        foreach (var group in App.Toolbox.Catalog.Groups)
+        foreach (var group in App.Toolbox.Catalog.GroupsWithTools)
         {
             if (group == ToolGroups.Mine)
             {
