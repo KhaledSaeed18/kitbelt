@@ -11,6 +11,7 @@ public sealed class Storage
     private readonly FileSystemWatcher _watcher;
     private readonly DispatcherQueueTimer _pause;
     private int _tries;
+    private bool _isDifferent;
 
     public Storage(string folder)
     {
@@ -34,7 +35,7 @@ public sealed class Storage
         _pause.IsRepeating = false;
         _pause.Tick += (_, _) =>
         {
-            var isDifferent = Settings.Load();
+            _isDifferent |= Settings.Load();
 
             // Another program, such as a virus scanner, only needs a moment.
             if (Settings.IsInUse && _tries++ < MaxTries)
@@ -45,8 +46,9 @@ public sealed class Storage
 
             _tries = 0;
 
-            if (isDifferent)
+            if (_isDifferent)
             {
+                _isDifferent = false;
                 SettingsEdited?.Invoke();
             }
         };

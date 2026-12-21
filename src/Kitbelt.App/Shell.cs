@@ -235,6 +235,11 @@ internal sealed class Shell
 
     private void OpenSettings()
     {
+        if (!File.Exists(_storage.Settings.Path))
+        {
+            _storage.Settings.Save(_storage.Settings.Value);
+        }
+
         try
         {
             Process.Start(new ProcessStartInfo(_storage.Settings.Path) { UseShellExecute = true });
