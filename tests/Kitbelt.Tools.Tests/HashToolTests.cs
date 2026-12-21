@@ -179,6 +179,31 @@ public class HashToolTests
     public void Does_not_look_for_a_pc_with_that_name(string text) =>
         Assert.Equal("Of the text, as UTF-8", Run(text).Note);
 
+    [Fact]
+    public void Hashes_bytes_that_are_no_text()
+    {
+        var options = new Dictionary<string, string>
+        {
+            ["show"] = "SHA-256",
+            ["box"] = "Decide by itself",
+            ["form"] = "Hex in small letters",
+        };
+        byte[] bytes = [0xFF, 0x00, (byte)'\r', (byte)'\n'];
+        var result = HashTool.Tool.Run(new TextInput("", "", options) { Data = new MemoryStream(bytes) });
+
+        Assert.Equal(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)), result.Text);
+        Assert.Equal("Of the input, 4 bytes", result.Note);
+    }
+
+    [Fact]
+    public void Even_no_bytes_have_a_hash()
+    {
+        var options = HashTool.Tool.Options.ToDictionary(option => option.Id, option => option.Choices[0]);
+        var result = HashTool.Tool.Run(new TextInput("", "", options) { Data = new MemoryStream() });
+
+        Assert.Contains("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", result.Text);
+    }
+
     private static TextResult Run(
         string text,
         string field = "",

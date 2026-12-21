@@ -28,8 +28,11 @@ internal static class Digests
 
     /// <param name="names">The hashes wanted. Unsupported ones are left out.</param>
     /// <param name="key">With a key, they are HMACs, which only the owner of the key can make. CRC-32 has none.</param>
-    public static List<Digest> Of(Stream data, IEnumerable<string> names, byte[]? key)
+    /// <param name="size">How many bytes there were. A pipe only tells at its end.</param>
+    public static List<Digest> Of(Stream data, IEnumerable<string> names, byte[]? key, out long size)
     {
+        size = 0;
+
         var wanted = names.Where(IsSupported).Where(name => key is null || name != Crc).ToList();
         var hashes = wanted.Where(name => name != Crc)
             .Select(name => (Name: name, Hash: key is null
@@ -46,6 +49,7 @@ internal static class Digests
             {
                 // Each hash has its own work, so for a large file they share the processors.
                 var length = read;
+                size += length;
                 var work = hashes.Select(hash => (Action)(() => hash.Hash.AppendData(buffer, 0, length)))
                     .Append(() => crc?.Append(buffer.AsSpan(0, length)));
 

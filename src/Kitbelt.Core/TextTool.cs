@@ -18,6 +18,9 @@ public sealed record TextTool : Tool
     /// <summary>An extra input of one line, for tools that need one.</summary>
     public TextField? Field { get; init; }
 
+    /// <summary>Whether it can take the bytes of a file as they are, which don't have to be text.</summary>
+    public bool TakesBytes { get; init; }
+
     /// <summary>Whether long lines of the result scroll sideways instead of going on below.</summary>
     public bool KeepLines { get; init; }
 
@@ -45,6 +48,9 @@ public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<st
 {
     /// <summary>What is in the second input, for tools that have one.</summary>
     public string Second { get; init; } = "";
+
+    /// <summary>The input as it came, in place of the text, for tools that take bytes.</summary>
+    public Stream? Data { get; init; }
 }
 
 public sealed record TextResult(string Text)

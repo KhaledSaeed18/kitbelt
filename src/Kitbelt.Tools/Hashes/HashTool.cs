@@ -41,6 +41,7 @@ public static partial class HashTool
             new(Box, "The hash or key is", ByItself, Compare, Key),
             new(Form, "Write hashes in", SmallHex, CapitalHex, Base64),
         ],
+        TakesBytes = true,
         KeepLines = true,
         Fits = text => LooksLikePath().IsMatch(text),
         Run = Run,
@@ -52,7 +53,7 @@ public static partial class HashTool
 
     private static TextResult Run(TextInput input)
     {
-        if (input.Text.Length == 0)
+        if (input.Text.Length == 0 && input.Data is null)
         {
             return TextResult.Empty;
         }
@@ -86,15 +87,17 @@ public static partial class HashTool
             return AboutAll("CRC-32 doesn't take a key. Leave out the key, or show another hash.");
         }
 
-        var file = TypedFile.In(input.Text);
+        var file = input.Data is null ? TypedFile.In(input.Text) : null;
         List<Digest> digests;
+        long size;
 
         try
         {
-            using var data = file is null ? (Stream)new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : TypedFile.OpenShared(file);
+            using var data = input.Data
+                ?? (file is null ? new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : TypedFile.OpenShared(file));
 
             // A hash to compare with is looked for among all of them, whichever is shown.
-            digests = Digests.Of(data, expected is null && show != All ? [show] : Digests.Names, key);
+            digests = Digests.Of(data, expected is null && show != All ? [show] : Digests.Names, key, out size);
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
@@ -112,7 +115,8 @@ public static partial class HashTool
             // Behind a long hash, a mark would be out of sight, so the note says which one matches.
             Note = expected is not null ? match is null ? "Matches none" : $"Matches {match.Name}"
                 : key is not null ? "HMAC with the key"
-                : file is not null ? $"Of the file, {Size(file.Length)}"
+                : file is not null ? $"Of the file, {Size(size)}"
+                : input.Data is not null ? $"Of the input, {Size(size)}"
                 : "Of the text, as UTF-8",
         };
     }
