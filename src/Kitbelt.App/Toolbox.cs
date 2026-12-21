@@ -43,6 +43,17 @@ public sealed class Toolbox
         }
     }
 
+    /// <summary>How Kitbelt looks now.</summary>
+    public LookSettings Look
+    {
+        get;
+        set
+        {
+            field = value;
+            LookChanged?.Invoke();
+        }
+    } = new();
+
     internal GlobalShortcuts? Shortcuts { get; set; }
 
     /// <summary>Raised when another shortcut opens search, or none.</summary>
@@ -50,6 +61,12 @@ public sealed class Toolbox
 
     /// <summary>Raised when the user wants another shortcut for search, or none.</summary>
     public event Action<Shortcut?>? ShortcutChosen;
+
+    /// <summary>Raised when Kitbelt looks different.</summary>
+    public event Action? LookChanged;
+
+    /// <summary>Raised when the user wants another look.</summary>
+    public event Action<LookSettings>? LookChosen;
 
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
@@ -64,6 +81,8 @@ public sealed class Toolbox
     }
 
     public void ChooseShortcut(Shortcut? shortcut) => ShortcutChosen?.Invoke(shortcut);
+
+    public void ChooseLook(LookSettings look) => LookChosen?.Invoke(look);
 
     /// <summary>Why a tool, or search when there is none, can't have this shortcut. Null when it can.</summary>
     public string? ObjectionTo(Shortcut shortcut, Tool? owner) =>

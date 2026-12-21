@@ -21,6 +21,7 @@ internal sealed class Shell
     private SearchWindow? _search;
     private ShortcutPlan _plan = new(new Dictionary<Shortcut, Tool?>(), []);
     private string? _shortcutProblem;
+    private string? _lookProblem;
     private string? _tip;
     private bool _quitting;
 
@@ -79,6 +80,7 @@ internal sealed class Shell
         App.Toolbox.Options.Changed += SaveOptions;
         App.Toolbox.Arrangement.Changed += SaveArrangement;
         App.Toolbox.ShortcutChosen += SaveShortcut;
+        App.Toolbox.LookChosen += SaveLook;
         App.Toolbox.ToolOpened += Open;
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
@@ -165,6 +167,7 @@ internal sealed class Shell
             _start.Use(settings.StartWithWindows);
         }
 
+        UseLook();
         App.Toolbox.Options.Restore(settings.Tools);
         App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups, settings.Shortcuts);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
@@ -195,6 +198,21 @@ internal sealed class Shell
     {
         _storage.Settings.Save(_storage.Settings.Value with { Shortcut = shortcut?.ToString() ?? "" });
         UseShortcuts();
+    }
+
+    private void UseLook()
+    {
+        var look = _storage.Settings.Value.Look;
+        var problems = App.Appearance.Use(look);
+        _lookProblem = problems.Count == 0 ? null : string.Join('\n', problems);
+        App.Toolbox.Look = look;
+    }
+
+    private void SaveLook(LookSettings look)
+    {
+        _storage.Settings.Save(_storage.Settings.Value with { Look = look });
+        UseLook();
+        ShowProblem();
     }
 
     /// <summary>The icon next to the clock tells what is on, or else how to search.</summary>
@@ -268,6 +286,10 @@ internal sealed class Shell
         else if (_shortcutProblem is not null)
         {
             _window.ShowProblem("A shortcut doesn't work", _shortcutProblem, aboutSettings: true);
+        }
+        else if (_lookProblem is not null)
+        {
+            _window.ShowProblem("A part of the look can't be used", _lookProblem, aboutSettings: true);
         }
         else if (_start.Problem is not null)
         {
