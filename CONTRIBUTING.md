@@ -1,0 +1,87 @@
+# Contributing to Kitbelt
+
+Thanks for helping. Kitbelt is in early development and changes every few days, so small and careful
+changes are the most useful.
+
+By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## What to do for what
+
+| You want to | Do this |
+|---|---|
+| Report something that doesn't work | open a [bug report](https://github.com/KhaledSaeed18/kitbelt/issues/new?template=bug_report.yml) |
+| Suggest a tool, or a change to one | open an [idea](https://github.com/KhaledSaeed18/kitbelt/issues/new?template=idea.yml) before you write code |
+| Report something you can't use the way you work | open an [accessibility issue](https://github.com/KhaledSaeed18/kitbelt/issues/new?template=accessibility.yml), and see [ACCESSIBILITY.md](ACCESSIBILITY.md) |
+| Report a security problem | don't open an issue, follow [SECURITY.md](SECURITY.md) |
+| Fix a mistake in the text or a small bug | open a pull request |
+
+For anything larger, open an issue first. It would be a pity to turn down something you spent a weekend on.
+
+## Set it up
+
+You need Windows 10 (version 2004) or later and the
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Visual Studio and Developer Mode aren't
+needed.
+
+```powershell
+dotnet build -c Release
+```
+
+```powershell
+dotnet test -c Release
+```
+
+To try your change without touching your own settings, give the app another settings folder:
+
+```powershell
+dotnet run -c Release --project src/Kitbelt.App -- --settings $env:TEMP\kitbelt-try
+```
+
+A running Kitbelt locks its own files, so quit it before you build. The other options are in the README under
+[Work on it](README.md#work-on-it).
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/Kitbelt.Core` | the catalog behind the menu, search, settings, shortcuts and the look, without any interface code |
+| `src/Kitbelt.Tools` | the tools, one folder for each |
+| `src/Kitbelt.App` | the windows, the pages, the tray icon and what talks to Windows |
+| `tests` | tests for the core and the tools |
+| `design` | scripts that draw the icon and the pictures of the README |
+
+## What Kitbelt holds on to
+
+- **Simple first.** Easy to use and easy to find comes before any feature. The tests in
+  `SimplicityTests.cs` keep the menu and the sections short, and make sure that search finds the right tool.
+- **Tools of the same kind look and work the same.** A new tool uses one of the pages that exist.
+- **What someone pastes stays theirs.** It is never saved, never logged and never sent anywhere. Kitbelt makes
+  no network requests.
+- **Settings are never lost.** A settings file with a mistake in it is explained, and not overwritten.
+- **Nothing runs forever.** A tool copes with very large texts and with ones made to be slow.
+- **Mistakes are explained in plain words**, and say what to do.
+- **No new libraries without talking about it first.** Each one makes the app bigger and has to be kept up to
+  date.
+
+## Add a tool
+
+1. Make a folder in `src/Kitbelt.Tools`, and describe the tool there: its name, its group, other words
+   people search for, its options, and the function that does the work. `Url/UrlTool.cs` is a short example.
+2. Add it to `ToolList.cs`. The menu, its page and search then show it by themselves.
+3. If it clearly recognizes a text, set `Fits`, so that pasting the text into search suggests it.
+4. Test the function: normal texts, empty ones, broken ones, and very large ones.
+5. Describe it in the README.
+
+## Style
+
+- The code says what it does, and comments only say why. Warnings are errors, so the build shows them.
+- Texts in the app and in the documentation are in US spelling and sentence case, in short and plain sentences.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org), such as
+  `feat(search): find a tool by its old name`. Each one is a single step that builds by itself.
+
+## Pull requests
+
+Keep one to a single change. Say what it does and why, and how you tried it. For anything that is on screen, add
+a picture in light and in dark. The build and the tests run by themselves, and both have to pass.
+
+What you contribute is under the [MIT license](LICENSE) of the project.
