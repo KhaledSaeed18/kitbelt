@@ -35,7 +35,8 @@
                 BorderThickness="0"
                 FontSize="16"
                 IsSpellCheckEnabled="False"
-                PlaceholderText="Search tools"
+                Paste="Query_Paste"
+                PlaceholderText="Search tools, or paste something"
                 PreviewKeyDown="Query_PreviewKeyDown"
                 TextChanged="Query_TextChanged" />
         </Grid>
