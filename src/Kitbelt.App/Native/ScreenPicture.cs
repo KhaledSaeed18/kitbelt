@@ -42,9 +42,17 @@ internal sealed class ScreenPicture : IScreenPicture, IDisposable
 
         const uint copy = 0x00CC0020;
         _before = SelectObject(Context, _bitmap);
-        BitBlt(Context, 0, 0, Area.Width, Area.Height, screen, Area.Left, Area.Top, copy);
+        var isCopied = BitBlt(Context, 0, 0, Area.Width, Area.Height, screen, Area.Left, Area.Top, copy);
+        var error = Marshal.GetLastPInvokeError();
         GdiFlush();
         ReleaseDC(0, screen);
+
+        if (!isCopied)
+        {
+            // Otherwise every color would be black.
+            Dispose();
+            throw new Win32Exception(error);
+        }
     }
 
     /// <summary>Where the picture is on the desktop. The main screen starts at 0, 0.</summary>
@@ -99,7 +107,7 @@ internal sealed class ScreenPicture : IScreenPicture, IDisposable
     [DllImport("gdi32.dll")]
     private static extern bool DeleteObject(nint item);
 
-    [DllImport("gdi32.dll")]
+    [DllImport("gdi32.dll", SetLastError = true)]
     private static extern bool BitBlt(
         nint to, int x, int y, int width, int height, nint from, int fromX, int fromY, uint operation);
 
