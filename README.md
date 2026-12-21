@@ -106,6 +106,14 @@ text.
 - When decoding, `+` becomes a space, except in the path of an address, as in `/c++/`.
 - Addresses from older pages that aren't UTF-8 are read as Latin-1.
 
+**UUID and ULID** makes unique ids, and reads the ones you paste.
+
+- It shows a new random UUID as soon as it opens. **New** makes another, and a number makes that many.
+- The options make UUIDs of version 7 or ULIDs instead, which sort by the time they were made, and
+  write UUIDs in capital letters, without hyphens or in braces.
+- Paste ids, one on each line, to see what kind they are and when they were made. A ULID is shown as a
+  UUID too, and a UUID of version 7 as a ULID.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
