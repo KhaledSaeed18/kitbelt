@@ -1,0 +1,140 @@
+using Kitbelt.Core;
+using Kitbelt.Tools.Hashes;
+
+namespace Kitbelt.Tools.Tests;
+
+public class HashToolTests
+{
+    private const string HelloSha256 = "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+    private const string Fox = "The quick brown fox jumps over the lazy dog";
+
+    [Fact]
+    public void Shows_all_hashes_of_a_text()
+    {
+        var result = Run("hello");
+        var lines = result.Text.Split('\n');
+
+        // The column is as wide as the longest name, and SHA-3 is there only on newer Windows.
+        Assert.Matches("^MD5 +5d41402abc4b2a76b9719d911017c592$", lines[0]);
+        Assert.Matches("^SHA-1 +aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d$", lines[1]);
+        Assert.Matches($"^SHA-256 +{HelloSha256}$", lines[2]);
+        Assert.Matches("^CRC-32 +3610a686$", lines[^1]);
+        Assert.Single(lines.Select(line => line.IndexOf(line.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1], StringComparison.Ordinal)).Distinct());
+        Assert.Equal("Of the text, as UTF-8", result.Note);
+
+        if (System.Security.Cryptography.SHA3_256.IsSupported)
+        {
+            Assert.Contains("SHA3-256  3338be694f50c5f338814986cdf0686453a888b84f424d792af4b9202398f392", lines);
+        }
+    }
+
+    [Fact]
+    public void Shows_one_hash_alone_ready_to_copy()
+    {
+        Assert.Equal(HelloSha256, Run("hello", show: "SHA-256").Text);
+        Assert.Equal("cbf43926", Run("123456789", show: "CRC-32").Text);
+    }
+
+    [Theory]
+    [InlineData("Hex in capital letters", "2CF24DBA5FB0A30E26E83B2AC5B9E29E1B161E5C1FA7425E73043362938B9824")]
+    [InlineData("Base64", "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=")]
+    public void Writes_hashes_in_the_form_chosen(string form, string hash) =>
+        Assert.Equal(hash, Run("hello", show: "SHA-256", form: form).Text);
+
+    [Fact]
+    public void Hashes_the_text_exactly_as_typed() =>
+        Assert.NotEqual(Run("hello", show: "SHA-256").Text, Run("hello\n", show: "SHA-256").Text);
+
+    [Fact]
+    public void Makes_hmacs_with_a_key()
+    {
+        var result = Run(Fox, field: "key");
+
+        Assert.Matches("(?m)^HMAC-MD5 +80070713463e7749b90c2dc24911e275$", result.Text);
+        Assert.Matches("(?m)^HMAC-SHA-256 +f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8$", result.Text);
+        Assert.DoesNotContain("CRC", result.Text);
+        Assert.Equal("HMAC with the key", result.Note);
+        Assert.Equal("f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8", Run(Fox, field: "key", show: "SHA-256").Text);
+    }
+
+    [Theory]
+    [InlineData(HelloSha256)]
+    [InlineData("2CF24DBA5FB0A30E26E83B2AC5B9E29E1B161E5C1FA7425E73043362938B9824")]
+    [InlineData("LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=")]
+    [InlineData("sha256-LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=")]
+    [InlineData($"{HelloSha256}  hello.txt")]
+    [InlineData($"SHA256 (a-long-name-of-a-file-that-was-downloaded-from-somewhere.iso) = {HelloSha256}")]
+    public void Compares_with_a_pasted_hash(string expected)
+    {
+        var result = Run("hello", field: expected);
+
+        Assert.Equal("Matches SHA-256", result.Note);
+        Assert.Matches($"(?m)^SHA-256 +{HelloSha256}  \\(matches\\)$", result.Text);
+    }
+
+    [Fact]
+    public void Finds_a_match_that_is_not_shown() =>
+        Assert.Equal("Matches MD5", Run("hello", field: "5d41402abc4b2a76b9719d911017c592", show: "SHA-256").Note);
+
+    [Fact]
+    public void Says_when_nothing_matches()
+    {
+        var result = Run("hello!", field: HelloSha256);
+
+        Assert.Equal("Matches none", result.Note);
+        Assert.DoesNotContain("(matches)", result.Text);
+    }
+
+    [Fact]
+    public void Can_be_told_what_the_box_holds()
+    {
+        Assert.Equal("HMAC with the key", Run("hello", field: HelloSha256, box: "A key for HMAC").Note);
+        Assert.Equal(
+            "This isn't a hash. Paste one in hex or Base64.",
+            Run("hello", field: "secret", box: "A hash to compare with").Problem?.Message);
+        Assert.True(Run("hello", field: "secret", box: "A hash to compare with").Problem?.InField);
+    }
+
+    [Fact]
+    public void Hashes_a_file_from_its_path()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"kitbelt-hash-{Guid.NewGuid():N}.txt");
+        File.WriteAllText(path, "hello");
+
+        try
+        {
+            var result = Run($"\"{path}\"\n", show: "SHA-256");
+
+            Assert.Equal(HelloSha256, result.Text);
+            Assert.Equal("Of the file, 5 bytes", result.Note);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Hashes_a_path_that_is_no_file_as_text() =>
+        Assert.Equal("Of the text, as UTF-8", Run(@"C:\no\such\file.txt").Note);
+
+    [Fact]
+    public void Explains_a_crc_with_a_key() =>
+        Assert.True(Run("hello", field: "key", show: "CRC-32").Problem?.IsAboutAll);
+
+    [Fact]
+    public void Gives_nothing_for_nothing() => Assert.Equal("", Run("").Text);
+
+    private static TextResult Run(
+        string text,
+        string field = "",
+        string show = "All",
+        string box = "Decide by itself",
+        string form = "Hex in small letters") =>
+        HashTool.Tool.Run(new TextInput(text, field, new Dictionary<string, string>
+        {
+            ["show"] = show,
+            ["box"] = box,
+            ["form"] = form,
+        }));
+}
