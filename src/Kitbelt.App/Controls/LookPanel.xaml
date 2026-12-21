@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Kitbelt.Controls.LookPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style
+            x:Key="ChoiceStyle"
+            BasedOn="{StaticResource DefaultComboBoxStyle}"
+            TargetType="ComboBox">
+            <Setter Property="DisplayMemberPath" Value="Name" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel Spacing="12">
+        <VariableSizedWrapGrid
+            Margin="0,0,-16,0"
+            ItemHeight="72"
+            ItemWidth="216"
+            Orientation="Horizontal">
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="Mode"
+                    Header="Light or dark"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="Colors"
+                    Header="Colors"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="Corners"
+                    Header="Corners"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="Spacing"
+                    Header="Spacing"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="TextFont"
+                    Header="Font"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="CodeFont"
+                    Header="Font of inputs and results"
+                    SelectionChanged="Choice_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border Padding="0,0,16,0">
+                <ComboBox
+                    x:Name="Accent"
+                    DropDownClosed="Accent_DropDownClosed"
+                    Header="Accent"
+                    SelectionChanged="Accent_Changed"
+                    Style="{StaticResource ChoiceStyle}" />
+            </Border>
+            <Border x:Name="OwnAccentPlace" Padding="0,0,16,0">
+                <TextBox
+                    x:Name="OwnAccent"
+                    VerticalAlignment="Top"
+                    Header="Your accent"
+                    IsSpellCheckEnabled="False"
+                    PlaceholderText="#d9634a"
+                    TextChanged="OwnAccent_TextChanged" />
+            </Border>
+        </VariableSizedWrapGrid>
+        <Button x:Name="ResetButton" Click="Reset_Click" Content="Reset the look" />
+    </StackPanel>
+</UserControl>

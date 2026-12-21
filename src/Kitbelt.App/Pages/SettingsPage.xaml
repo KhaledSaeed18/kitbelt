@@ -6,10 +6,10 @@
     xmlns:controls="using:Kitbelt.Controls"
     xmlns:local="using:Kitbelt.Pages">
     <ScrollViewer>
-        <StackPanel Padding="{StaticResource PagePadding}">
+        <StackPanel Padding="{ThemeResource PagePadding}">
             <TextBlock
                 AutomationProperties.HeadingLevel="Level1"
-                Style="{ThemeResource TitleTextBlockStyle}"
+                Style="{StaticResource PageTitleStyle}"
                 Text="Settings" />
             <controls:ShortcutBox
                 x:Name="SearchKeys"
@@ -17,7 +17,17 @@
                 Margin="0,16,0,0"
                 HorizontalAlignment="Left" />
             <TextBlock
-                Margin="0,24,0,0"
+                Margin="0,24,0,8"
+                AutomationProperties.HeadingLevel="Level2"
+                Style="{StaticResource StrongStyle}"
+                Text="Look" />
+            <controls:LookPanel />
+            <TextBlock
+                Margin="0,24,0,8"
+                AutomationProperties.HeadingLevel="Level2"
+                Style="{StaticResource StrongStyle}"
+                Text="Tools" />
+            <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Text="Turn off the tools you don't need. They leave the menu, the home page and search."
                 TextWrapping="Wrap" />
@@ -28,15 +38,15 @@
                         <StackPanel Margin="0,24,0,0" Spacing="4">
                             <TextBlock
                                 Margin="0,0,0,4"
-                                AutomationProperties.HeadingLevel="Level2"
-                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                AutomationProperties.HeadingLevel="Level3"
+                                Style="{StaticResource StrongStyle}"
                                 Text="{x:Bind Name}" />
                             <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Rows}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="local:SettingsRow">
                                         <Grid
                                             Margin="0,0,0,4"
-                                            Padding="16,8"
+                                            Padding="{ThemeResource RowPadding}"
                                             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
@@ -53,7 +63,7 @@
                                                 <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
                                                 <TextBlock
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                    Style="{StaticResource CaptionStyle}"
                                                     Text="{x:Bind Note, Mode=OneWay}"
                                                     TextTrimming="CharacterEllipsis"
                                                     TextWrapping="NoWrap"
