@@ -7,10 +7,54 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+
+                <!-- What the look can change. Here, and not below, so that Appearance can put its own after it. -->
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Default">
+                            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="Transparent" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="Transparent" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="HighContrast">
+                            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="Transparent" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+
+                    <!-- The same space around every page, and in every row of the settings. -->
+                    <Thickness x:Key="PagePadding">32,24,32,32</Thickness>
+                    <Thickness x:Key="RowPadding">16,8</Thickness>
+
+                    <FontFamily x:Key="CodeFontFamily">Cascadia Mono, Consolas</FontFamily>
+                </ResourceDictionary>
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- The same space around every page. -->
-            <Thickness x:Key="PagePadding">32,24,32,32</Thickness>
+            <!-- The texts of WinUI, in the font of the look. -->
+            <Style
+                x:Key="PageTitleStyle"
+                BasedOn="{StaticResource TitleTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            </Style>
+            <Style
+                x:Key="SubtitleStyle"
+                BasedOn="{StaticResource SubtitleTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            </Style>
+            <Style
+                x:Key="StrongStyle"
+                BasedOn="{StaticResource BodyStrongTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            </Style>
+            <Style
+                x:Key="CaptionStyle"
+                BasedOn="{StaticResource CaptionTextBlockStyle}"
+                TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            </Style>
 
             <!-- Boxes for texts of many lines. -->
             <Style
@@ -18,7 +62,7 @@
                 BasedOn="{StaticResource DefaultTextBoxStyle}"
                 TargetType="TextBox">
                 <Setter Property="AcceptsReturn" Value="True" />
-                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+                <Setter Property="FontFamily" Value="{ThemeResource CodeFontFamily}" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="IsSpellCheckEnabled" Value="False" />
                 <Setter Property="TextWrapping" Value="Wrap" />
