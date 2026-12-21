@@ -39,6 +39,24 @@ public class ListSearchTests
         Assert.Equal(expected, string.Join(' ', found));
     }
 
+    [Theory]
+    [InlineData("", "1 2 3")]
+    [InlineData("3000", "1")]
+    [InlineData("300", "")]
+    [InlineData("port 300", "")]
+    [InlineData("localhost:3000", "1")]
+    [InlineData("5432", "2")]
+    [InlineData("4120", "1")]
+    [InlineData(":4120", "")]
+    [InlineData("shop 5432", "2")]
+    [InlineData("serv", "1")]
+    public void A_whole_search_needs_whole_numbers(string typed, string expected)
+    {
+        var found = ListSearch.FindWhole(Sections, typed).SelectMany(section => section.Rows).Select(row => row.Id);
+
+        Assert.Equal(expected, string.Join(' ', found));
+    }
+
     [Fact]
     public void Leaves_out_empty_sections() =>
         Assert.Equal("shop", Assert.Single(ListSearch.Find(Sections, "node")).Name);

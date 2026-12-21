@@ -5,14 +5,24 @@ namespace Kitbelt.Core;
 /// <summary>Finds the rows that contain every typed word. Sections without one are left out.</summary>
 public static class ListSearch
 {
-    public static IReadOnlyList<ListSection> Find(IReadOnlyList<ListSection> sections, string typed)
-    {
-        var words = Words(typed);
+    /// <summary>For a search that is still being typed, so 30 finds port 3000 too.</summary>
+    public static IReadOnlyList<ListSection> Find(IReadOnlyList<ListSection> sections, string typed) =>
+        Find(sections, Words(typed), isWhole: false);
 
+    /// <summary>
+    /// For a search that was typed to its end. A number has to be a whole port or process then, because 80
+    /// isn't 8080, and the same digits in a command mean nothing.
+    /// </summary>
+    public static IReadOnlyList<ListSection> FindWhole(IReadOnlyList<ListSection> sections, string typed) =>
+        Find(sections, Words(typed), isWhole: true);
+
+    private static IReadOnlyList<ListSection> Find(
+        IReadOnlyList<ListSection> sections, List<(string Text, bool IsPort)> words, bool isWhole)
+    {
         return
         [
             .. sections
-                .Select(section => section with { Rows = [.. section.Rows.Where(row => Fits(section, row, words))] })
+                .Select(section => section with { Rows = [.. section.Rows.Where(row => Fits(section, row, words, isWhole))] })
                 .Where(section => section.Rows.Count > 0),
         ];
     }
@@ -42,18 +52,22 @@ public static class ListSearch
         return words;
     }
 
-    private static bool Fits(ListSection section, ListRow row, List<(string Text, bool IsPort)> words) =>
-        words.All(word => HasNumber(row, word.Text) || (!word.IsPort && Fits(section, row, word.Text)));
+    private static bool Fits(ListSection section, ListRow row, List<(string Text, bool IsPort)> words, bool isWhole) =>
+        words.All(word => HasNumber(row, word.Text, isWhole)
+            || (!word.IsPort
+                && (isWhole && word.Text.All(char.IsAsciiDigit) ? HasExactNumber(row, word.Text) : Fits(section, row, word.Text))));
 
-    private static bool HasNumber(ListRow row, string word) =>
-        row.Numbers.Any(number => Text(number).StartsWith(word, StringComparison.Ordinal));
+    private static bool HasNumber(ListRow row, string word, bool isWhole) =>
+        row.Numbers.Any(number => isWhole ? Text(number) == word : Text(number).StartsWith(word, StringComparison.Ordinal));
+
+    private static bool HasExactNumber(ListRow row, string word) => row.ExactNumber is { } exact && Text(exact) == word;
 
     private static bool Fits(ListSection section, ListRow row, string word) =>
         Contains(row.Name, word)
         || Contains(row.Detail, word)
         || Contains(section.Name, word)
         || (row.Mark?.Split(' ').Any(part => part.StartsWith(word, StringComparison.CurrentCultureIgnoreCase)) ?? false)
-        || (row.ExactNumber is { } exact && Text(exact) == word);
+        || HasExactNumber(row, word);
 
     private static bool Contains(string? text, string word) =>
         text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) ?? false;
