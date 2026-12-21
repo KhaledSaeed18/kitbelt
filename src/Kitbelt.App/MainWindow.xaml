@@ -12,6 +12,7 @@
     <Grid
         x:Name="Root"
         KeyboardAcceleratorPlacementMode="Hidden"
+        PreviewKeyDown="Root_PreviewKeyDown"
         SizeChanged="Root_SizeChanged">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -22,10 +23,6 @@
                 Key="K"
                 Invoked="Search_Invoked"
                 Modifiers="Control" />
-            <KeyboardAccelerator
-                Key="Left"
-                Invoked="Back_Invoked"
-                Modifiers="Menu" />
         </Grid.KeyboardAccelerators>
 
         <TitleBar

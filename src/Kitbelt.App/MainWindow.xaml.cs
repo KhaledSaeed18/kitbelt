@@ -8,6 +8,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
+using Windows.System;
+using Windows.UI.Core;
 
 namespace Kitbelt;
 
@@ -140,10 +142,16 @@ public sealed partial class MainWindow : Window
 
     private void AppTitleBar_BackRequested(TitleBar sender, object args) => GoBack();
 
-    private void Back_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    /// <summary>Alt+Left goes back. A text box would take the keys before a shortcut, to move its cursor.</summary>
+    private void Root_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        args.Handled = true;
-        GoBack();
+        var control = InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control);
+
+        if (e.Key == VirtualKey.Left && e.KeyStatus.IsMenuKeyDown && !control.HasFlag(CoreVirtualKeyStates.Down))
+        {
+            e.Handled = true;
+            GoBack();
+        }
     }
 
     /// <summary>The search box takes the free part of the title bar, next to the buttons on both sides.</summary>
