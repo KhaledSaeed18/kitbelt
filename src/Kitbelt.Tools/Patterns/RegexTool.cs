@@ -40,7 +40,7 @@ public static class RegexTool
         Icon = "\uE721",
         OtherWords = ["regular expression", "pattern", "regexp", "match text"],
         InputHint = "Paste or type the text to look through",
-        Field = new("Pattern", @"A pattern, such as \d+ or /error/i, or s/old/new/ to replace"),
+        Field = new("pattern", "Pattern", @"A pattern, such as \d+ or /error/i, or s/old/new/ to replace"),
         Options =
         [
             new(Show, "Show", Everything, OnlyMatches),

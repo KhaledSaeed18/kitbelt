@@ -26,7 +26,7 @@ public static class DateTool
         Icon = "\uE787",
         OtherWords = ["timestamp", "epoch", "time zone", "iso 8601", "utc", "unix time"],
         InputHint = "Type now, a date or a Unix time, or several below each other",
-        Field = new(OtherZone, "Another time zone, such as Tokyo or America/New_York"),
+        Field = new("zone", OtherZone, "Another time zone, such as Tokyo or America/New_York"),
         Options =
         [
             new(Form, "Show", AllForms, UnixTime, Milliseconds, Utc, YourTime, OtherZone),

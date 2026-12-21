@@ -27,7 +27,7 @@ public static partial class JwtTool
         Icon = "\uE8D7",
         OtherWords = ["json web token", "bearer", "claims", "decode token"],
         InputHint = "Paste a token",
-        Field = new("Key", "To check the signature: the secret, or the public key"),
+        Field = new("key", "Key", "To check the signature: the secret, or the public key"),
         Fits = text => LooksLikeToken().IsMatch(text),
         Options = [new(Part, "Show", Everything, OnlyPayload, OnlyHeader)],
         Run = input =>

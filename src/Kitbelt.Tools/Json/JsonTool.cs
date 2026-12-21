@@ -22,7 +22,7 @@ public static class JsonTool
             "beautify", "prettify", "pretty print", "minify", "validate json", "jsonpath", "json formatter",
         ],
         InputHint = "Paste or type JSON",
-        Field = new("JSONPath", "Search with JSONPath, such as $.items[*].name"),
+        Field = new("path", "JSONPath", "Search with JSONPath, such as $.items[*].name"),
         Options =
         [
             new(Indent, "Indent", "2 spaces", "4 spaces", "Tabs", "One line"),
