@@ -44,6 +44,8 @@ public sealed partial class TextPage : Page
         Header.Show(_tool);
         Input.PlaceholderText = _tool.InputHint;
         Options.Show(_tool);
+        AgainButton.Content = _tool.Again;
+        AgainButton.Visibility = _tool.Again is null ? Visibility.Collapsed : Visibility.Visible;
         Field.Visibility = _tool.Field is null ? Visibility.Collapsed : Visibility.Visible;
         Field.PlaceholderText = _tool.Field?.Hint ?? "";
         AutomationProperties.SetName(Field, _tool.Field?.Name ?? "");
@@ -252,6 +254,8 @@ public sealed partial class TextPage : Page
     }
 
     private void Copy_Click(object sender, RoutedEventArgs e) => Copy();
+
+    private void Again_Click(object sender, RoutedEventArgs e) => Update();
 
     /// <summary>Ctrl+Shift+C copies the result. A text box would take the keys before any other way.</summary>
     private void Page_PreviewKeyDown(object sender, KeyRoutedEventArgs e)

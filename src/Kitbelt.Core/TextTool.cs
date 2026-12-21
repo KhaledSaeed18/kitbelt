@@ -17,6 +17,11 @@ public sealed record TextTool : Tool
 
     /// <summary>Whether long lines of the result scroll sideways instead of going on below.</summary>
     public bool KeepLines { get; init; }
+
+    /// <summary>
+    /// For tools that make something new each time, such as ids: the name of a button that runs it again.
+    /// </summary>
+    public string? Again { get; init; }
 }
 
 /// <param name="Hint">What to put into it, shown while it is empty.</param>

@@ -112,6 +112,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock
                         x:Name="ResultLabel"
@@ -126,10 +127,15 @@
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{ThemeResource CaptionTextBlockStyle}"
                         TextTrimming="CharacterEllipsis" />
-                    <controls:OptionsButton x:Name="Options" Grid.Column="2" />
+                    <Button
+                        x:Name="AgainButton"
+                        Grid.Column="2"
+                        Click="Again_Click"
+                        Visibility="Collapsed" />
+                    <controls:OptionsButton x:Name="Options" Grid.Column="3" />
                     <Button
                         x:Name="CopyButton"
-                        Grid.Column="3"
+                        Grid.Column="4"
                         MinWidth="76"
                         Click="Copy_Click"
                         Content="Copy"
