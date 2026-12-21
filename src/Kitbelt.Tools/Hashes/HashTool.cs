@@ -38,7 +38,7 @@ public static partial class HashTool
         Options =
         [
             new(Show, "Show", [All, .. Digests.Names]),
-            new(Box, "The box above holds", ByItself, Compare, Key),
+            new(Box, "The hash or key is", ByItself, Compare, Key),
             new(Form, "Write hashes in", SmallHex, CapitalHex, Base64),
         ],
         KeepLines = true,
@@ -83,7 +83,7 @@ public static partial class HashTool
 
         if (key is not null && show == Digests.Crc)
         {
-            return AboutAll("CRC-32 doesn't take a key. Empty the box above, or show another hash.");
+            return AboutAll("CRC-32 doesn't take a key. Leave out the key, or show another hash.");
         }
 
         var file = TypedFile.In(input.Text);

@@ -115,7 +115,7 @@ public static partial class JwtTool
 
         if (string.IsNullOrWhiteSpace(key))
         {
-            return (null, $"Not checked. Put the {(token.Algorithm[..2] == "HS" ? "secret" : "public key")} in the box above.");
+            return (null, $"Not checked. That needs the {(token.Algorithm[..2] == "HS" ? "secret" : "public key")}.");
         }
 
         return SignatureCheck.IsValid(token, key)

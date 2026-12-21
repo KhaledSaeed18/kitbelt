@@ -89,7 +89,7 @@ public static class DateTool
             {
                 Problem = new(
                     string.IsNullOrWhiteSpace(input.Field)
-                        ? "Type the time zone here, such as Tokyo."
+                        ? "Name the time zone, such as Tokyo."
                         : "No time zone has this name. Try a big city nearby, or an offset such as +09:00.",
                     0,
                     InField: true),

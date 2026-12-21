@@ -37,7 +37,7 @@ public class JwtToolTests
         }
 
         // Signature
-        Not checked. Put the secret in the box above.
+        Not checked. That needs the secret.
         """.ReplaceLineEndings("\n"),
         Run(Example).Text);
 

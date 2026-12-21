@@ -192,7 +192,7 @@ public class RegexToolTests
     {
         Assert.Equal(TextResult.Empty, Run("", ""));
         Assert.Equal(TextResult.Empty, Run("a", ""));
-        Assert.Equal("Type a pattern above", Run("", "a").Note);
+        Assert.Equal("Needs a pattern", Run("", "a").Note);
     }
 
     /// <summary>Pieces that mean something in a pattern, in any order.</summary>

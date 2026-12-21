@@ -57,7 +57,7 @@ public static class RegexTool
     {
         if (input.Field.Length == 0)
         {
-            return input.Text.Length == 0 ? TextResult.Empty : new TextResult("") { Note = "Type a pattern above" };
+            return input.Text.Length == 0 ? TextResult.Empty : new TextResult("") { Note = "Needs a pattern" };
         }
 
         if (input.Field.Length > MaxPattern)
@@ -97,7 +97,7 @@ public static class RegexTool
         catch (TooMuchException)
         {
             return AboutAll(
-                $"This finds too much to show. Kitbelt stops at {Number(MaxMatches)} matches, or when the result gets too long. Under Options, Only the matches needs less room.");
+                $"This finds too much to show. Kitbelt stops at {Number(MaxMatches)} matches, or when the result gets too long. Showing only the matches needs less room.");
         }
     }
 
