@@ -7,19 +7,6 @@
     Loaded="Page_Loaded"
     PreviewKeyDown="Page_PreviewKeyDown"
     Unloaded="Page_Unloaded">
-    <Page.Resources>
-        <Style
-            x:Key="TextStyle"
-            BasedOn="{StaticResource DefaultTextBoxStyle}"
-            TargetType="TextBox">
-            <Setter Property="AcceptsReturn" Value="True" />
-            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="IsSpellCheckEnabled" Value="False" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-    </Page.Resources>
-
     <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -50,55 +37,20 @@
                 <ColumnDefinition x:Name="SecondColumn" Width="*" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
+                <RowDefinition x:Name="FirstRow" Height="*" />
                 <RowDefinition x:Name="SecondRow" Height="0" />
             </Grid.RowDefinitions>
 
-            <Grid RowSpacing="8">
+            <Grid x:Name="Inputs">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
+                    <RowDefinition x:Name="SecondInputRow" Height="0" />
                 </Grid.RowDefinitions>
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock
-                        x:Name="InputLabel"
-                        VerticalAlignment="Center"
-                        Style="{ThemeResource BodyStrongTextBlockStyle}"
-                        Text="Input" />
-                    <TextBlock
-                        x:Name="InputNote"
-                        Grid.Column="1"
-                        VerticalAlignment="Center"
-                        AutomationProperties.LiveSetting="Polite"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{ThemeResource CaptionTextBlockStyle}"
-                        TextTrimming="CharacterEllipsis" />
-                    <Button
-                        x:Name="ClearButton"
-                        Grid.Column="2"
-                        Click="Clear_Click"
-                        Content="Clear"
-                        IsEnabled="False" />
-                    <Button
-                        Grid.Column="3"
-                        Click="Paste_Click"
-                        Content="Paste"
-                        ToolTipService.ToolTip="Replace the input with what you copied" />
-                </Grid>
-                <TextBox
-                    x:Name="Input"
+                <controls:InputBox x:Name="Input" />
+                <controls:InputBox
+                    x:Name="Second"
                     Grid.Row="1"
-                    VerticalAlignment="Stretch"
-                    AutomationProperties.LabeledBy="{x:Bind InputLabel}"
-                    Paste="Input_Paste"
-                    Style="{StaticResource TextStyle}"
-                    TextChanged="Input_TextChanged" />
+                    Visibility="Collapsed" />
             </Grid>
 
             <Grid x:Name="ResultPart" RowSpacing="8">
@@ -149,7 +101,7 @@
                     AutomationProperties.LabeledBy="{x:Bind ResultLabel}"
                     IsReadOnly="True"
                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                    Style="{StaticResource TextStyle}" />
+                    Style="{StaticResource LongTextStyle}" />
                 <StackPanel
                     x:Name="Problem"
                     Grid.Row="1"

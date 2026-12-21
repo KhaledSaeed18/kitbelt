@@ -1,3 +1,4 @@
+using Kitbelt.Controls;
 using Kitbelt.Core;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -17,17 +18,10 @@ public sealed partial class TextPage : Page
 
     // What was typed into each tool, so it is still there after a look at another one. It is never
     // saved, because it can contain secrets.
-    private static readonly Dictionary<string, (string Input, string Field)> Typed = [];
+    private static readonly Dictionary<string, (string Input, string Second, string Field)> Typed = [];
 
     private TextTool _tool = null!;
     private TextResult _result = TextResult.Empty;
-
-    // The whole input, with \n at the end of each line. The box shows only the start of a huge one.
-    private string _input = "";
-    private bool _isInputCut;
-
-    // What the box made of the input. It turns rare line ends into usual ones, which would change a hash.
-    private string? _shownInput;
 
     private bool _running;
     private bool _outdated;
@@ -35,6 +29,9 @@ public sealed partial class TextPage : Page
     public TextPage()
     {
         InitializeComponent();
+
+        Input.TextChanged += InputChanged;
+        Second.TextChanged += InputChanged;
     }
 
     /// <summary>Raised when a text was handed to a tool, which may be on screen already.</summary>
@@ -43,12 +40,12 @@ public sealed partial class TextPage : Page
     /// <summary>Puts a text where a tool wants it, before or after its page is shown.</summary>
     public static void Hand(TextTool tool, string text)
     {
-        var (input, field) = Typed.GetValueOrDefault(tool.Id, ("", ""));
-        Typed[tool.Id] = tool.FitsInField ? (input, text.Trim()) : (WithSimpleLines(text), field);
+        (string Input, string Second, string Field) typed = Typed.GetValueOrDefault(tool.Id, ("", "", ""));
+        Typed[tool.Id] = tool.FitsInField
+            ? typed with { Field = text.Trim() }
+            : typed with { Input = InputBox.WithSimpleLines(text) };
         Handed?.Invoke(tool);
     }
-
-    private static string WithSimpleLines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
 
     private void TakeHanded(TextTool tool)
     {
@@ -63,18 +60,23 @@ public sealed partial class TextPage : Page
         }
         else
         {
-            SetInput(Typed[tool.Id].Input);
-            Input.Select(_isInputCut ? 0 : Input.Text.Length, 0);
+            Input.SetText(Typed[tool.Id].Input);
+            Input.MoveToEnd();
         }
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _tool = (TextTool)e.Parameter;
-        var (input, field) = Typed.GetValueOrDefault(_tool.Id, ("", ""));
+        var (input, second, field) = Typed.GetValueOrDefault(_tool.Id, ("", "", ""));
+        var hasSecond = _tool.SecondInputHint is not null;
 
         Header.Show(_tool);
-        Input.PlaceholderText = _tool.InputHint;
+        Input.Show(hasSecond ? "First" : "Input", _tool.InputHint);
+        Second.Show("Second", _tool.SecondInputHint ?? "");
+        Second.Visibility = hasSecond ? Visibility.Visible : Visibility.Collapsed;
+        SecondInputRow.Height = new GridLength(hasSecond ? 1 : 0, GridUnitType.Star);
+        Inputs.RowSpacing = hasSecond ? 16 : 0;
         Options.Show(_tool);
         AgainButton.Content = _tool.Again;
         AgainButton.Visibility = _tool.Again is null ? Visibility.Collapsed : Visibility.Visible;
@@ -83,7 +85,8 @@ public sealed partial class TextPage : Page
         AutomationProperties.SetName(Field, _tool.Field?.Name ?? "");
 
         Field.Text = field;
-        SetInput(input);
+        Second.SetText(second);
+        Input.SetText(input);
     }
 
     /// <summary>The keyboard continues in the input, so pasting works at once.</summary>
@@ -91,8 +94,7 @@ public sealed partial class TextPage : Page
     {
         App.Toolbox.Options.Changed += Update;
         Handed += TakeHanded;
-        Input.Focus(FocusState.Programmatic);
-        Input.SelectAll();
+        Input.FocusAll();
     }
 
     private void Page_Unloaded(object sender, RoutedEventArgs e)
@@ -101,49 +103,12 @@ public sealed partial class TextPage : Page
         Handed -= TakeHanded;
     }
 
-    private void Input_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        if (!_isInputCut && Input.Text != _shownInput)
-        {
-            _shownInput = null;
-            // The text box ends lines with \r, which is just as long.
-            _input = Input.Text.Replace('\r', '\n');
-        }
-
-        InputChanged();
-    }
-
     private void Field_TextChanged(object sender, TextChangedEventArgs e) => InputChanged();
 
     private void InputChanged()
     {
-        Typed[_tool.Id] = (_input, Field.Text);
-        ClearButton.IsEnabled = _input.Length > 0;
+        Typed[_tool.Id] = (Input.Text, Second.Text, Field.Text);
         Update();
-    }
-
-    private void SetInput(string text)
-    {
-        var start = TextStart.Of(text);
-
-        _input = text;
-        _isInputCut = start.IsCut;
-        Input.IsReadOnly = start.IsCut;
-
-        if (IsLoaded && !start.IsCut)
-        {
-            // Written like something typed, so Ctrl+Z brings back what was there.
-            Input.SelectAll();
-            Input.SelectedText = start.Text;
-        }
-        else
-        {
-            Input.Text = start.Text;
-        }
-
-        _shownInput = Input.Text;
-        InputNote.Text = start.IsCut ? "Too long to edit here" : "";
-        InputChanged();
     }
 
     /// <summary>Works in the background, and starts over when something changed in the meantime.</summary>
@@ -162,7 +127,7 @@ public sealed partial class TextPage : Page
         {
             _outdated = false;
 
-            var input = new TextInput(_input, Field.Text, App.Toolbox.Options.Of(_tool));
+            var input = new TextInput(Input.Text, Field.Text, App.Toolbox.Options.Of(_tool)) { Second = Second.Text };
             var result = await Task.Run(() => RunSafely(input));
 
             if (!_outdated)
@@ -220,7 +185,7 @@ public sealed partial class TextPage : Page
             return $"{_tool.Field!.Name}, character {problem.Position + 1}";
         }
 
-        var before = _input.AsSpan(0, Math.Min(problem.Position, _input.Length));
+        var before = Input.Text.AsSpan(0, Math.Min(problem.Position, Input.Text.Length));
         return $"Line {before.Count('\n') + 1}, character {before.Length - before.LastIndexOf('\n')}";
     }
 
@@ -231,33 +196,15 @@ public sealed partial class TextPage : Page
             return;
         }
 
-        var box = problem.InField ? Field : Input;
-        var position = problem.Position;
-
-        if (_isInputCut && !problem.InField)
+        if (problem.InField)
         {
-            // Shows the part around the mistake instead of the start.
-            const int around = 1000;
-            var from = Math.Max(0, position - around);
-            Input.Text = _input[from..Math.Min(_input.Length, position + around)];
-            position -= from;
+            Field.Focus(FocusState.Programmatic);
+            Field.Select(Math.Min(problem.Position, Field.Text.Length), 1);
         }
-
-        box.Focus(FocusState.Programmatic);
-        box.Select(Math.Min(position, box.Text.Length), 1);
-    }
-
-    private async void Paste_Click(object sender, RoutedEventArgs e)
-    {
-        Input.Focus(FocusState.Programmatic);
-        Input.SelectAll();
-        await Paste();
-    }
-
-    private async void Input_Paste(object sender, TextControlPasteEventArgs e)
-    {
-        e.Handled = true;
-        await Paste();
+        else
+        {
+            Input.ShowPlace(problem.Position);
+        }
     }
 
     /// <summary>A box of one line would keep only the first line of a key, so the others go behind it.</summary>
@@ -270,39 +217,6 @@ public sealed partial class TextPage : Page
             Field.SelectedText = copied.Trim().ReplaceLineEndings(" ");
             Field.Select(Field.SelectionStart + Field.SelectionLength, 0);
         }
-    }
-
-    /// <summary>Puts the copied text in place of what is selected.</summary>
-    private async Task Paste()
-    {
-        if (await ClipboardText.Get() is not { } copied)
-        {
-            return;
-        }
-
-        var text = WithSimpleLines(copied);
-        var isAll = _isInputCut || Input.SelectionLength == Input.Text.Length;
-
-        if (isAll || TextStart.Of(text).IsCut)
-        {
-            var (before, after) = isAll
-                ? ("", "")
-                : (_input[..Input.SelectionStart], _input[(Input.SelectionStart + Input.SelectionLength)..]);
-            SetInput(before + text + after);
-        }
-        else
-        {
-            Input.SelectedText = text;
-        }
-
-        // Continues behind what was pasted, or shows the start when that is all there is room for.
-        Input.Select(_isInputCut ? 0 : Input.SelectionStart + Input.SelectionLength, 0);
-    }
-
-    private void Clear_Click(object sender, RoutedEventArgs e)
-    {
-        SetInput("");
-        Input.Focus(FocusState.Programmatic);
     }
 
     private void Copy_Click(object sender, RoutedEventArgs e) => Copy();
@@ -341,6 +255,7 @@ public sealed partial class TextPage : Page
         var narrow = e.NewSize.Width < NarrowWidth;
         Grid.SetRow(ResultPart, narrow ? 1 : 0);
         Grid.SetColumn(ResultPart, narrow ? 0 : 1);
+        FirstRow.Height = new GridLength(narrow && _tool.SecondInputHint is not null ? 2 : 1, GridUnitType.Star);
         SecondRow.Height = new GridLength(narrow ? 1 : 0, GridUnitType.Star);
         SecondColumn.Width = new GridLength(narrow ? 0 : 1, GridUnitType.Star);
         Boxes.RowSpacing = narrow ? 16 : 0;

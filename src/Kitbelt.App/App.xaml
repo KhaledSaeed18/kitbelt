@@ -11,6 +11,18 @@
 
             <!-- The same space around every page. -->
             <Thickness x:Key="PagePadding">32,24,32,32</Thickness>
+
+            <!-- Boxes for texts of many lines. -->
+            <Style
+                x:Key="LongTextStyle"
+                BasedOn="{StaticResource DefaultTextBoxStyle}"
+                TargetType="TextBox">
+                <Setter Property="AcceptsReturn" Value="True" />
+                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="IsSpellCheckEnabled" Value="False" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
