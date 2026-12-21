@@ -13,12 +13,13 @@ namespace Kitbelt;
 internal sealed class Shell
 {
     private readonly Storage _storage;
-    private readonly GlobalShortcut _shortcut;
+    private readonly GlobalShortcuts _shortcuts;
     private readonly TrayIcon _tray;
     private readonly WindowsStart _start;
     private readonly MainWindow _window;
     private readonly string? _toolsProblem;
     private SearchWindow? _search;
+    private ShortcutPlan _plan = new(new Dictionary<Shortcut, Tool?>(), []);
     private string? _shortcutProblem;
     private string? _tip;
     private bool _quitting;
@@ -53,15 +54,16 @@ internal sealed class Shell
             }
         };
 
-        _shortcut = new GlobalShortcut(messages);
-        _shortcut.Pressed += Search;
+        _shortcuts = new GlobalShortcuts(messages);
+        _shortcuts.Pressed += Open;
+        App.Toolbox.Shortcuts = _shortcuts;
 
         _tray = new TrayIcon(messages, MainWindow.IconFile)
         {
             Menu = () =>
             [
                 new("Open Kitbelt", ShowWindow),
-                new(Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
+                new(App.Toolbox.Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
                 new(),
                 .. App.Toolbox.Background.On.Select(tool =>
                     new TrayEntry($"Turn off {NameOf(tool)}", () => App.Toolbox.Background.Stop(tool))),
@@ -76,6 +78,7 @@ internal sealed class Shell
         App.Toolbox.Home.Changed += SaveHome;
         App.Toolbox.Options.Changed += SaveOptions;
         App.Toolbox.Arrangement.Changed += SaveArrangement;
+        App.Toolbox.ShortcutChosen += SaveShortcut;
         App.Toolbox.ToolOpened += Open;
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
@@ -87,10 +90,6 @@ internal sealed class Shell
             _window.ShowProblem("Something in Kitbelt went wrong", mistake.Message, aboutSettings: false);
         };
     }
-
-    /// <summary>The shortcut that works right now, if any.</summary>
-    private Shortcut? Shortcut =>
-        _shortcutProblem is null ? Core.Shortcut.Parse(_storage.Settings.Value.Shortcut) : null;
 
     public void ShowWindow() => _window.Present();
 
@@ -124,6 +123,18 @@ internal sealed class Shell
         });
     }
 
+    private void Open(Shortcut shortcut)
+    {
+        if (_plan.Tools.GetValueOrDefault(shortcut) is { } tool)
+        {
+            App.Toolbox.Open(tool);
+        }
+        else
+        {
+            Search();
+        }
+    }
+
     private void Search()
     {
         _search ??= new SearchWindow();
@@ -147,19 +158,6 @@ internal sealed class Shell
     private void UseSettings()
     {
         var settings = _storage.Settings.Value;
-        var shortcut = Core.Shortcut.Parse(settings.Shortcut);
-
-        if (shortcut is null && settings.Shortcut.Length > 0)
-        {
-            _shortcut.Use(null);
-            _shortcutProblem = $"\"{settings.Shortcut}\" can't be a shortcut. Use one like Ctrl+Alt+K.";
-        }
-        else
-        {
-            _shortcutProblem = _shortcut.Use(shortcut)
-                ? null
-                : $"Windows or another app already uses {shortcut}. Choose a different one in the settings file.";
-        }
 
         // A file with a mistake says nothing about it, so the entry stays as it is.
         if (_storage.Settings.Problem is null)
@@ -167,12 +165,36 @@ internal sealed class Shell
             _start.Use(settings.StartWithWindows);
         }
 
-        App.Toolbox.Shortcut = Shortcut;
         App.Toolbox.Options.Restore(settings.Tools);
         App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups, settings.Shortcuts);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
+        UseShortcuts();
+    }
+
+    /// <summary>Applies the shortcuts for search and for the tools that are shown.</summary>
+    private void UseShortcuts()
+    {
+        _plan = ShortcutPlan.From(_storage.Settings.Value.Shortcut, App.Toolbox.Arrangement);
+
+        var refused = _shortcuts.Use([.. _plan.Tools.Keys]);
+        var problems = _plan.Problems
+            .Concat(refused.Select(shortcut =>
+                $"Windows or another app already uses {shortcut} for {ShortcutPlan.NameOf(_plan.Tools[shortcut])}."))
+            .ToArray();
+
+        _shortcutProblem = problems.Length == 0 ? null : string.Join('\n', problems);
+        App.Toolbox.Shortcut = _plan.Tools
+            .Where(entry => entry.Value is null && !refused.Contains(entry.Key))
+            .Select(entry => entry.Key)
+            .FirstOrDefault();
         ShowTip();
         ShowProblem();
+    }
+
+    private void SaveShortcut(Shortcut? shortcut)
+    {
+        _storage.Settings.Save(_storage.Settings.Value with { Shortcut = shortcut?.ToString() ?? "" });
+        UseShortcuts();
     }
 
     /// <summary>The icon next to the clock tells what is on, or else how to search.</summary>
@@ -181,7 +203,7 @@ internal sealed class Shell
         var background = App.Toolbox.Background;
         var tip = background.On.FirstOrDefault() is { } tool
             ? $"{NameOf(tool)}: {background.Describe(tool)}"
-            : Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt";
+            : App.Toolbox.Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt";
 
         if (tip != _tip)
         {
@@ -233,8 +255,7 @@ internal sealed class Shell
                 Groups = chosen.Groups,
                 Shortcuts = chosen.Shortcuts,
             });
-            ShowTip();
-            ShowProblem();
+            UseShortcuts();
         }
     }
 
@@ -246,7 +267,7 @@ internal sealed class Shell
         }
         else if (_shortcutProblem is not null)
         {
-            _window.ShowProblem("The shortcut for search doesn't work", _shortcutProblem, aboutSettings: true);
+            _window.ShowProblem("A shortcut doesn't work", _shortcutProblem, aboutSettings: true);
         }
         else if (_start.Problem is not null)
         {
@@ -271,7 +292,7 @@ internal sealed class Shell
 
         if (!_storage.Memory.Value.ToldItKeepsRunning)
         {
-            var search = Shortcut is { } keys ? $"Press {keys} to search from anywhere. " : "";
+            var search = App.Toolbox.Shortcut is { } keys ? $"Press {keys} to search from anywhere. " : "";
             _tray.Tell("Kitbelt keeps running", $"{search}To quit, right-click its icon next to the clock.");
             _storage.Memory.Save(_storage.Memory.Value with { ToldItKeepsRunning = true });
         }

@@ -1,4 +1,5 @@
 using Kitbelt.Core;
+using Kitbelt.Native;
 
 namespace Kitbelt;
 
@@ -32,7 +33,23 @@ public sealed class Toolbox
     public BackgroundRunner Background => field ??= new BackgroundRunner(Options);
 
     /// <summary>Opens search from any app. Null when there is none that works.</summary>
-    public Shortcut? Shortcut { get; set; }
+    public Shortcut? Shortcut
+    {
+        get;
+        set
+        {
+            field = value;
+            ShortcutChanged?.Invoke();
+        }
+    }
+
+    internal GlobalShortcuts? Shortcuts { get; set; }
+
+    /// <summary>Raised when another shortcut opens search, or none.</summary>
+    public event Action? ShortcutChanged;
+
+    /// <summary>Raised when the user wants another shortcut for search, or none.</summary>
+    public event Action<Shortcut?>? ShortcutChosen;
 
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
@@ -45,6 +62,13 @@ public sealed class Toolbox
         Home.MarkUsed(tool);
         ToolOpened?.Invoke(Arrangement.Current(tool));
     }
+
+    public void ChooseShortcut(Shortcut? shortcut) => ShortcutChosen?.Invoke(shortcut);
+
+    /// <summary>Why a tool, or search when there is none, can't have this shortcut. Null when it can.</summary>
+    public string? ObjectionTo(Shortcut shortcut, Tool? owner) =>
+        ShortcutPlan.Objection(shortcut, owner, Shortcut, Arrangement)
+        ?? (Shortcuts?.CanUse(shortcut) == false ? $"Windows or another app already uses {shortcut}." : null);
 
     private void UseArrangement()
     {
