@@ -2,6 +2,10 @@ using System.Runtime.InteropServices;
 
 namespace Kitbelt.Native;
 
+/// <summary>An entry of the menu. One without a name is a line.</summary>
+/// <param name="IsOn">Whether it has a check mark.</param>
+internal sealed record TrayEntry(string? Name = null, Action? Run = null, bool IsOn = false);
+
 /// <summary>The icon next to the clock. A click opens Kitbelt, a right-click shows a short menu.</summary>
 internal sealed class TrayIcon
 {
@@ -38,8 +42,8 @@ internal sealed class TrayIcon
 
     public event Action? Clicked;
 
-    /// <summary>The entries of the menu, read each time it opens. An entry without a name is a line.</summary>
-    public Func<IReadOnlyList<(string? Name, Action? Run)>> Menu { get; init; } = () => [];
+    /// <summary>The entries of the menu, read each time it opens.</summary>
+    public Func<IReadOnlyList<TrayEntry>> Menu { get; init; } = () => [];
 
     /// <summary>What shows when the pointer rests on the icon.</summary>
     public void SetTip(string tip)
@@ -91,6 +95,7 @@ internal sealed class TrayIcon
     private void ShowMenu(int x, int y)
     {
         const uint line = 0x800;
+        const uint isChecked = 8;
         const uint returnChoice = 0x100;
 
         var entries = Menu();
@@ -98,7 +103,8 @@ internal sealed class TrayIcon
 
         for (var index = 0; index < entries.Count; index++)
         {
-            AppendMenuW(menu, entries[index].Name is null ? line : 0, (nuint)(index + 1), entries[index].Name);
+            var entry = entries[index];
+            AppendMenuW(menu, entry.Name is null ? line : entry.IsOn ? isChecked : 0, (nuint)(index + 1), entry.Name);
         }
 
         // Without the focus, the menu would stay open after a click somewhere else.

@@ -15,6 +15,7 @@ internal sealed class Shell
     private readonly Storage _storage;
     private readonly GlobalShortcut _shortcut;
     private readonly TrayIcon _tray;
+    private readonly WindowsStart _start;
     private readonly MainWindow _window;
     private readonly string? _toolsProblem;
     private SearchWindow? _search;
@@ -38,6 +39,7 @@ internal sealed class Shell
             _toolsProblem = wrong.Message;
         }
 
+        _start = new WindowsStart(options.HasUsualSettings ? "Kitbelt" : name, options);
         _window = new MainWindow();
         _window.Closed += Window_Closed;
         _window.SettingsRequested += OpenSettings;
@@ -58,13 +60,14 @@ internal sealed class Shell
         {
             Menu = () =>
             [
-                ("Open Kitbelt", ShowWindow),
-                (Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
-                (null, null),
+                new("Open Kitbelt", ShowWindow),
+                new(Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
+                new(),
                 .. App.Toolbox.Background.On.Select(tool =>
-                    ($"Turn off {tool.Name}", (Action)(() => App.Toolbox.Background.Stop(tool)))),
-                ("Edit settings file", OpenSettings),
-                ("Quit Kitbelt", Quit),
+                    new TrayEntry($"Turn off {tool.Name}", () => App.Toolbox.Background.Stop(tool))),
+                new("Start with Windows", ToggleStart, _start.IsOn),
+                new("Edit settings file", OpenSettings),
+                new("Quit Kitbelt", Quit),
             ],
         };
         _tray.Clicked += ShowWindow;
@@ -124,6 +127,19 @@ internal sealed class Shell
         _search.Toggle();
     }
 
+    private void ToggleStart()
+    {
+        var isWanted = !_start.IsOn;
+        _start.Use(isWanted, isAsked: true);
+        _storage.Settings.Save(_storage.Settings.Value with { StartWithWindows = isWanted });
+        ShowProblem();
+
+        if (_start.Problem is not null)
+        {
+            ShowWindow();
+        }
+    }
+
     /// <summary>Applies the settings, at the start and whenever the file was edited.</summary>
     private void UseSettings()
     {
@@ -140,6 +156,12 @@ internal sealed class Shell
             _shortcutProblem = _shortcut.Use(shortcut)
                 ? null
                 : $"Windows or another app already uses {shortcut}. Choose a different one in the settings file.";
+        }
+
+        // A file with a mistake says nothing about it, so the entry stays as it is.
+        if (_storage.Settings.Problem is null)
+        {
+            _start.Use(settings.StartWithWindows);
         }
 
         App.Toolbox.Shortcut = Shortcut;
@@ -201,6 +223,10 @@ internal sealed class Shell
         else if (_shortcutProblem is not null)
         {
             _window.ShowProblem("The shortcut for search doesn't work", _shortcutProblem, aboutSettings: true);
+        }
+        else if (_start.Problem is not null)
+        {
+            _window.ShowProblem("Windows doesn't let Kitbelt change what starts with it", _start.Problem, aboutSettings: false);
         }
         else
         {
