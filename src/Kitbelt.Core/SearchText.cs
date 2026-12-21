@@ -14,7 +14,10 @@ internal sealed record SearchText(string Joined, IReadOnlyList<string> Words)
         var words = new List<string>();
         var word = new StringBuilder();
 
-        foreach (var letter in text.Normalize(NormalizationForm.FormD))
+        // Half an emoji can't be normalized, so it becomes a sign that stands for nothing.
+        var valid = Encoding.UTF8.GetString(Encoding.UTF8.GetBytes(text));
+
+        foreach (var letter in valid.Normalize(NormalizationForm.FormD))
         {
             if (char.IsLetterOrDigit(letter))
             {

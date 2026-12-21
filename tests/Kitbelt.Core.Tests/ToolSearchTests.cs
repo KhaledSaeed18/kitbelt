@@ -40,6 +40,7 @@ public class ToolSearchTests
     [InlineData("?!")]
     [InlineData("xyz")]
     [InlineData("dice kettle")]
+    [InlineData("zz\ud83d")]
     public void Finds_nothing_when_nothing_fits(string typed) => Assert.Empty(_search.Find(typed));
 
     [Fact]
