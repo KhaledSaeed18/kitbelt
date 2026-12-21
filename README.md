@@ -75,6 +75,18 @@ most apps need themselves, such as Ctrl+C. The shortcut for search is under **Se
 the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
 turn it on again.
 
+Under **Look** in the settings you change how Kitbelt looks. Each choice shows at once, and **Reset the
+look** brings everything back.
+
+- Light, dark, or the same as Windows.
+- The colors of Windows or **Terracotta**, a warm theme with square corners, in light and dark.
+- An accent color from the list, or your own, such as `#d9634a`. Kitbelt makes it lighter or darker where it
+  would be hard to read.
+- Round or square corners, and normal or compact spacing.
+- Any font that is installed, and another one for inputs and results.
+
+Kitbelt doesn't change the colors of a high contrast theme of Windows.
+
 ## Tools
 
 Text tools all work the same way: paste on the left, and the result is on the right. It follows while
@@ -228,6 +240,15 @@ as soon as you save it.
   "names": { "regex": "Patterns" },
   "groups": { "json": "mine" },
   "shortcuts": { "json": "Ctrl+Alt+J" },
+  "look": {
+    "mode": "dark",
+    "colors": "terracotta",
+    "accent": "",
+    "font": "",
+    "codeFont": "Consolas",
+    "corners": "round",
+    "spacing": "compact"
+  },
   "tools": {
     "json": { "indent": "4 spaces" }
   }
@@ -235,7 +256,7 @@ as soon as you save it.
 ```
 
 Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects` and `mine`, for **My
-tools**.
+tools**. Whatever is empty under `look` is automatic.
 
 ## Build it yourself
 
