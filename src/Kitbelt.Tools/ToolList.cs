@@ -7,6 +7,7 @@ using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
+using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.Yaml;
@@ -26,6 +27,7 @@ public static class ToolList
         UrlTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
+        RegexTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

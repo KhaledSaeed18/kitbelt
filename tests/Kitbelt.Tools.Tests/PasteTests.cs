@@ -25,6 +25,23 @@ public class PasteTests
     [InlineData("01ARZ3NDEKTSV4RRFFQ69G5FAV", "uuid")]
     [InlineData("\"C:\\Users\\me\\setup file.exe\"", "hashes")]
     [InlineData("\\\\server\\share\\setup.exe", "hashes")]
+    [InlineData(@"^\d{3}-\d+$", "regex")]
+    [InlineData(@"  \w+@\w+  ", "regex")]
+    [InlineData("/error|warning/i", "regex")]
+    [InlineData("/error/gi", "regex")]
+    [InlineData("s/old/new/", "regex")]
+    [InlineData("(?P<year>[0-9]{4})", "regex")]
+    [InlineData("(?i)hello", "regex")]
+    [InlineData("/usr/bin", "")]
+    [InlineData("/usr/", "")]
+    [InlineData("/users/{id}/", "")]
+    [InlineData("/v1.0/", "")]
+    [InlineData("What is this (really)?", "")]
+    [InlineData("**bold** and *more*", "")]
+    [InlineData("costs $5 or $6", "")]
+    [InlineData("*.cs", "")]
+    [InlineData("{\"pattern\": \"\\\\d+\"}", "json, json-yaml")]
+    [InlineData("D:\\data\\work\\s+x.txt", "hashes")]
     [InlineData("Just a sentence, 100% plain.", "")]
     [InlineData("localhost:3000", "")]
     [InlineData("a\ud83d", "")]
@@ -44,7 +61,7 @@ public class PasteTests
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
 
-        foreach (var part in (string[])["a", " ", "a: ", "%20", "[", "eyJ", "2026 ", "\n", "\\"])
+        foreach (var part in (string[])["a", " ", "a: ", "%20", "[", "eyJ", "2026 ", "\n", "\\", "[a]+", "(", "/"])
         {
             Search.FindFor(string.Concat(Enumerable.Repeat(part, 300_000)));
         }
