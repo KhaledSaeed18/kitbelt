@@ -11,11 +11,19 @@ public sealed class ToolSearch
         ["a", "an", "and", "as", "for", "from", "in", "into", "of", "or", "the", "to", "with"];
 
     private readonly Entry[] _entries;
+    private readonly TextTool[] _textTools;
 
     public ToolSearch(IEnumerable<Tool> tools)
     {
         _entries = [.. tools.Select(tool => new Entry(tool))];
+        _textTools = [.. _entries.Select(entry => entry.Tool).OfType<TextTool>()];
     }
+
+    /// <summary>The tools that can do something with a text, such as a token or JSON.</summary>
+    public IReadOnlyList<TextTool> FindFor(string text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : [.. _textTools.Where(tool => tool.Fits?.Invoke(text) == true).Take(MaxResults)];
 
     /// <summary>The best matches. Equally good ones keep the order of the tool list.</summary>
     public IReadOnlyList<Tool> Find(string text)

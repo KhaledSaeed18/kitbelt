@@ -35,6 +35,7 @@ public static class Base64TextTool
         Icon = "\uE8C1",
         OtherWords = ["b64", "gzip", "compress text", "decode base64"],
         InputHint = "Paste or type text or Base64",
+        Fits = LooksEncoded,
         Options =
         [
             new(Way, "Direction", ByItself, Encode, Decode),
@@ -43,6 +44,19 @@ public static class Base64TextTool
         ],
         Run = Run,
     };
+
+    private static bool LooksEncoded(string text)
+    {
+        try
+        {
+            return Decoded(text, sure: false) is not null;
+        }
+        catch (Base64Mistake)
+        {
+            // A picture, or GZip that is broken. The page says so.
+            return true;
+        }
+    }
 
     private static TextResult Run(TextInput input)
     {

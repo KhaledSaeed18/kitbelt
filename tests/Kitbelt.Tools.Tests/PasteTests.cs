@@ -1,0 +1,54 @@
+using Kitbelt.Core;
+
+namespace Kitbelt.Tools.Tests;
+
+/// <summary>What search suggests for a text that was pasted into it.</summary>
+public class PasteTests
+{
+    private static readonly ToolSearch Search = new(ToolList.All);
+
+    [Theory]
+    [InlineData("{\"a\": 1}", "json, json-yaml")]
+    [InlineData("\uFEFF[1, 2", "json, json-yaml")]
+    [InlineData("name: shop\nport: 3000", "json-yaml")]
+    [InlineData("---\r\na: 1", "json-yaml")]
+    [InlineData("1766188800", "dates")]
+    [InlineData("1766188800123", "dates")]
+    [InlineData("Sun, 20 Dec 2026 09:30:00 GMT", "dates")]
+    [InlineData("2026-12-20\n2026-12-21", "dates")]
+    [InlineData("eyJhbGciOiJIUzI1NiJ9.e30.abc", "jwt")]
+    [InlineData("Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.e30.abc", "jwt")]
+    [InlineData("SGVsbG8sIHdvcmxkIQ==", "base64-text")]
+    [InlineData("data:text/plain;base64,SGVsbG8=", "base64-text")]
+    [InlineData("caf%C3%A9%20au%20lait", "url-encoding")]
+    [InlineData("0190f3a2-7c1e-7b3d-9a4f-1c2d3e4f5a6b", "uuid")]
+    [InlineData("01ARZ3NDEKTSV4RRFFQ69G5FAV", "uuid")]
+    [InlineData("\"C:\\Users\\me\\setup file.exe\"", "hashes")]
+    [InlineData("\\\\server\\share\\setup.exe", "hashes")]
+    [InlineData("Just a sentence, 100% plain.", "")]
+    [InlineData("localhost:3000", "")]
+    [InlineData("a\ud83d", "")]
+    [InlineData("  \n ", "")]
+    public void Suggests_the_tools_that_fit(string text, string expected) =>
+        Assert.Equal(expected, string.Join(", ", Search.FindFor(text).Select(tool => tool.Id)));
+
+    /// <summary>Otherwise a tool could stand in the way of the one that was searched for.</summary>
+    [Fact]
+    public void Never_takes_a_search_for_something_pasted() =>
+        Assert.All(
+            ToolList.All.SelectMany(tool => tool.OtherWords.Prepend(tool.Name)),
+            words => Assert.True(Search.FindFor(words).Count == 0, $"\"{words}\" looks pasted."));
+
+    [Fact]
+    public void Is_quick_with_a_huge_text()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        foreach (var part in (string[])["a", " ", "a: ", "%20", "[", "eyJ", "2026 ", "\n", "\\"])
+        {
+            Search.FindFor(string.Concat(Enumerable.Repeat(part, 300_000)));
+        }
+
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"It took {clock.Elapsed}.");
+    }
+}

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Kitbelt.Core;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Json;
@@ -6,7 +7,7 @@ using Kitbelt.Tools.Json;
 namespace Kitbelt.Tools.Jwt;
 
 /// <summary>Shows what is in a JSON web token, and checks its signature when there is a key.</summary>
-public static class JwtTool
+public static partial class JwtTool
 {
     private const string Part = "part";
     private const string Everything = "Everything";
@@ -27,6 +28,7 @@ public static class JwtTool
         OtherWords = ["json web token", "bearer", "claims", "decode token"],
         InputHint = "Paste a token",
         Field = new("Key", "To check the signature: the secret, or the public key"),
+        Fits = text => LooksLikeToken().IsMatch(text),
         Options = [new(Part, "Show", Everything, OnlyPayload, OnlyHeader)],
         Run = input =>
         {
@@ -34,6 +36,10 @@ public static class JwtTool
             return Run(input, new Moment(DateTimeOffset.UtcNow.ToUnixTimeSeconds(), 0), TimeZoneInfo.Local);
         },
     };
+
+    /// <summary>Every token starts with {" in Base64.</summary>
+    [GeneratedRegex(@"\A\s*(authorization\s*:\s*)?(bearer\s+)?[""']?eyJ[\w-]*\.[\w-]*\.[\w-]*", RegexOptions.IgnoreCase)]
+    private static partial Regex LooksLikeToken();
 
     internal static TextResult Run(TextInput input, Moment now, TimeZoneInfo local)
     {

@@ -33,6 +33,7 @@ public static class DateTool
             new(NoZone, "Dates without a time zone are in", YourTime, Utc),
         ],
         KeepLines = true,
+        Fits = LooksLikeDate,
         Run = input =>
         {
             // Kitbelt runs for days, and a laptop travels.
@@ -45,6 +46,31 @@ public static class DateTool
             return Run(input, moment, TimeZoneInfo.Local, pattern.IndexOf('d') < pattern.IndexOf('M'));
         },
     };
+
+    private static bool LooksLikeDate(string text)
+    {
+        const int longest = 60;
+        var line = text.AsSpan().Trim();
+        line = line[..(line.IndexOfAny('\r', '\n') is >= 0 and var end ? end : line.Length)].Trim();
+
+        // A short number is more likely a port or an amount. These are the lengths of a Unix time today.
+        if (line.Length is < 8 or > longest
+            || !line.ContainsAnyInRange('0', '9')
+            || (!line.ContainsAnyExceptInRange('0', '9') && line.Length is not (8 or 10 or 13 or 16 or 19)))
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = new DateReader(new Moment(0, 0), TimeZoneInfo.Utc, isDayFirst: false).Read(line.ToString());
+            return true;
+        }
+        catch (DateMistake)
+        {
+            return false;
+        }
+    }
 
     /// <param name="isDayFirst">Whether 3/4 is the third of April on this PC.</param>
     internal static TextResult Run(TextInput input, Moment now, TimeZoneInfo local, bool isDayFirst)

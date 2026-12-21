@@ -29,6 +29,8 @@ public static class JsonTool
             new(Order, "Names", "Keep their order", "Sort from A to Z"),
         ],
         KeepLines = true,
+        // Also when it is broken, because then the page shows where.
+        Fits = text => text.AsSpan().TrimStart("\uFEFF \t\r\n") is ['{' or '[', _, ..],
         Run = Run,
     };
 

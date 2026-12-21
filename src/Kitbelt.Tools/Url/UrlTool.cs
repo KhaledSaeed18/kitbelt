@@ -28,6 +28,7 @@ public static class UrlTool
         Icon = "\uE71B",
         OtherWords = ["percent encoding", "urlencode", "urldecode", "escape url", "encode uri"],
         InputHint = "Paste or type text, or an encoded address",
+        Fits = UrlDecoder.LooksEncoded,
         Options =
         [
             new(Way, "Direction", ByItself, Encode, Decode),

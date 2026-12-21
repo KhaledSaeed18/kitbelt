@@ -1,10 +1,11 @@
+using System.Text.RegularExpressions;
 using Kitbelt.Core;
 using Kitbelt.Tools.Json;
 
 namespace Kitbelt.Tools.Yaml;
 
 /// <summary>Turns JSON into YAML, and YAML into JSON. It sees by itself which one it got.</summary>
-public static class JsonYamlTool
+public static partial class JsonYamlTool
 {
     private const string Indent = "indent";
 
@@ -20,8 +21,13 @@ public static class JsonYamlTool
         InputHint = "Paste or type JSON or YAML",
         Options = [new(Indent, "Indent", "2 spaces", "4 spaces")],
         KeepLines = true,
+        Fits = text => text.AsSpan().TrimStart("\uFEFF \t\r\n") is ['{' or '[', _, ..] || LooksLikeYaml().IsMatch(text),
         Run = Run,
     };
+
+    /// <summary>Several lines, and the first one is --- or a name with a colon.</summary>
+    [GeneratedRegex(@"\A\s*(---|(- )?[\w.""'/-]+:( [^\n]*)?)\r?\n\s*\S")]
+    private static partial Regex LooksLikeYaml();
 
     private static TextResult Run(TextInput input)
     {

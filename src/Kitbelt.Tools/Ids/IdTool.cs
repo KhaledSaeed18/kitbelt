@@ -36,6 +36,7 @@ public static class IdTool
             new(Form, "Write UUIDs", Usual, Capitals, NoHyphens, Braces),
         ],
         KeepLines = true,
+        Fits = text => IdReader.Read(text.Trim().Split('\n')[0]) is not null,
         Again = "New",
         Run = input =>
         {

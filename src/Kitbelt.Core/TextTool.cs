@@ -19,6 +19,12 @@ public sealed record TextTool : Tool
     public bool KeepLines { get; init; }
 
     /// <summary>
+    /// Whether a text that was pasted into search is clearly something for this tool. It is asked on the
+    /// thread of the window, so it only takes a quick look.
+    /// </summary>
+    public Func<string, bool>? Fits { get; init; }
+
+    /// <summary>
     /// For tools that make something new each time, such as ids: the name of a button that runs it again.
     /// </summary>
     public string? Again { get; init; }

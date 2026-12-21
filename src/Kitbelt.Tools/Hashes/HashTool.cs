@@ -42,8 +42,13 @@ public static partial class HashTool
             new(Form, "Write hashes in", SmallHex, CapitalHex, Base64),
         ],
         KeepLines = true,
+        Fits = text => LooksLikePath().IsMatch(text),
         Run = Run,
     };
+
+    /// <summary>It isn't looked for, because a path on a server that is off would take seconds.</summary>
+    [GeneratedRegex(@"\A\s*""?([A-Za-z]:|\\\\[^\\/\s]+)\\[^\r\n""]+""?\s*\z")]
+    private static partial Regex LooksLikePath();
 
     private static TextResult Run(TextInput input)
     {
