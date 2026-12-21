@@ -11,6 +11,7 @@
 
     <Grid
         x:Name="Root"
+        Background="{ThemeResource WindowBackgroundBrush}"
         KeyboardAcceleratorPlacementMode="Hidden"
         PreviewKeyDown="Root_PreviewKeyDown"
         SizeChanged="Root_SizeChanged">
@@ -28,6 +29,7 @@
         <TitleBar
             x:Name="AppTitleBar"
             Title="Kitbelt"
+            FontFamily="{ThemeResource ContentControlThemeFontFamily}"
             BackRequested="AppTitleBar_BackRequested"
             IsBackButtonEnabled="{x:Bind PageFrame.CanGoBack, Mode=OneWay}"
             IsBackButtonVisible="True"
@@ -67,6 +69,7 @@
         <NavigationView
             x:Name="Menu"
             Grid.Row="1"
+            FontFamily="{ThemeResource ContentControlThemeFontFamily}"
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             ItemInvoked="Menu_ItemInvoked"
@@ -91,6 +94,7 @@
                 <Frame
                     x:Name="PageFrame"
                     Grid.Row="1"
+                    FontFamily="{ThemeResource ContentControlThemeFontFamily}"
                     Navigated="PageFrame_Navigated" />
             </Grid>
         </NavigationView>

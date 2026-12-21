@@ -6,7 +6,7 @@
     xmlns:controls="using:Kitbelt.Controls"
     Title="Kitbelt search"
     Activated="Window_Activated">
-    <Grid Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}">
+    <Grid x:Name="Root" Background="{ThemeResource SolidBackgroundFillColorTertiaryBrush}">
         <controls:SearchPanel
             x:Name="Search"
             VerticalAlignment="Top"

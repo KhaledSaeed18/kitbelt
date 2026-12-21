@@ -14,6 +14,7 @@ public sealed partial class ToolDialog : ContentDialog
     public ToolDialog(Tool tool)
     {
         InitializeComponent();
+        RequestedTheme = App.Appearance.Mode;
 
         _tool = _arrangement.Current(tool);
         _original = _arrangement.Original(tool);

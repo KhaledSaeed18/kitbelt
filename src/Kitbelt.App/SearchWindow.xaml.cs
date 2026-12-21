@@ -20,10 +20,7 @@ public sealed partial class SearchWindow : Window
         _handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         AppWindow.SetPresenter(OverlappedPresenter.CreateForContextMenu());
         AppWindow.IsShownInSwitchers = false;
-
-        const int cornerPreference = 33;
-        var round = 2;
-        DwmSetWindowAttribute(_handle, cornerPreference, ref round, sizeof(int));
+        App.Appearance.Add(Root);
     }
 
     /// <summary>Shows search, or hides it when it is already there.</summary>
@@ -35,10 +32,22 @@ public sealed partial class SearchWindow : Window
             return;
         }
 
+        MatchCorners();
         MoveToPointer();
         Search.Start();
         Activate();
         SetForegroundWindow(_handle);
+    }
+
+    /// <summary>Windows cuts the corners of a window, so it has to know how they should look.</summary>
+    private void MatchCorners()
+    {
+        const int cornerPreference = 33;
+        const int square = 1;
+        const int round = 2;
+
+        var corners = App.Appearance.IsSquare ? square : round;
+        DwmSetWindowAttribute(_handle, cornerPreference, ref corners, sizeof(int));
     }
 
     /// <summary>The upper middle of the screen the user is working on.</summary>

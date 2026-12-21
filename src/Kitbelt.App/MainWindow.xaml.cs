@@ -36,6 +36,7 @@ public sealed partial class MainWindow : Window
         MatchWindowButtons();
         SetSize();
 
+        App.Appearance.Add(Root);
         Root.ActualThemeChanged += (_, _) => MatchWindowButtons();
         Root.AddHandler(
             UIElement.PointerPressedEvent,
