@@ -108,8 +108,17 @@ public sealed partial class ListPage : Page
             _outdated = false;
 
             var options = App.Toolbox.Options.Of(_tool);
-            _sections = await Task.Run(() => _tool.Read(options));
-            Show();
+
+            try
+            {
+                _sections = await Task.Run(() => _tool.Read(options));
+                Show();
+            }
+            catch (Exception problem)
+            {
+                // Windows may not answer this time. What is on screen stays, and it tries again soon.
+                Nothing.Text = _sections is null ? $"The list can't be read right now. {problem.Message}" : "";
+            }
         }
 
         _reading = false;
@@ -301,7 +310,7 @@ public sealed partial class ListPage : Page
         {
             CopyAction copy => Copy(copy.Text),
             OpenAction open => Open(open.Target),
-            DoAction other => await Task.Run(other.Run),
+            DoAction other => await Task.Run(() => RunSafely(other)),
             _ => null,
         };
 
@@ -311,6 +320,18 @@ public sealed partial class ListPage : Page
         }
 
         Read();
+    }
+
+    private static ActionResult RunSafely(DoAction action)
+    {
+        try
+        {
+            return action.Run();
+        }
+        catch (Exception problem)
+        {
+            return new ActionResult($"That didn't work. {problem.Message}", Worked: false);
+        }
     }
 
     private void Tell(ActionResult result)

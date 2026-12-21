@@ -89,7 +89,17 @@ public sealed partial class BackgroundPage : Page
     private async void Find(string typed)
     {
         var search = _tool.Search!;
-        var found = await Task.Run(() => search.Find(typed));
+        IReadOnlyList<BackgroundEnd> found;
+
+        try
+        {
+            found = await Task.Run(() => search.Find(typed));
+        }
+        catch (Exception)
+        {
+            // Windows didn't tell what is running this time. The next letter asks again.
+            return;
+        }
 
         // Something else may have been typed in the meantime.
         if (typed == Search.Text)

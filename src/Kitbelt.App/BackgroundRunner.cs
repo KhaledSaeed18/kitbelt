@@ -117,7 +117,7 @@ public sealed class BackgroundRunner
         {
             return thing?.IsThere() ?? true;
         }
-        catch (Win32Exception)
+        catch (Exception)
         {
             // Windows didn't answer this time, which says nothing about the thing itself.
             return true;
