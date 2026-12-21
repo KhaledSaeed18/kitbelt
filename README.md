@@ -89,6 +89,14 @@ you type. What you paste stays on your PC and is never saved.
   and a JWK all work.
 - Like everything you paste, the token and the key stay on your PC and are never saved.
 
+**Base64 text** encodes text as Base64, and decodes it again.
+
+- It sees by itself whether you pasted text or Base64. The options can tell it which way to go.
+- Decoding takes both alphabets, with or without = at the end, and with line breaks.
+- Packed with GZip, it is unpacked too. The options can pack text before it is encoded.
+- Text that Windows wrote with two bytes for each letter, such as PowerShell's `-EncodedCommand`, is
+  read as well.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
