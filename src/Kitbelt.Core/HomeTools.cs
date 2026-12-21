@@ -1,18 +1,23 @@
 namespace Kitbelt.Core;
 
 /// <summary>The tools on the home page: the pinned ones and the ones used last.</summary>
-public sealed class HomeTools(IReadOnlyList<Tool> tools)
+public sealed class HomeTools
 {
     private const int MaxRecent = 12;
 
-    private readonly Dictionary<string, Tool> _tools = tools.ToDictionary(tool => tool.Id);
+    private Dictionary<string, Tool> _tools;
     private List<string> _pinned = [];
     private List<string> _recent = [];
 
-    /// <summary>Raised when a tool is pinned, unpinned or used.</summary>
+    public HomeTools(IReadOnlyList<Tool> tools)
+    {
+        _tools = tools.ToDictionary(tool => tool.Id);
+    }
+
+    /// <summary>Raised when a tool is pinned, moved, unpinned or used, or when there are other tools.</summary>
     public event Action? Changed;
 
-    /// <summary>The pinned tools, in the order they were pinned.</summary>
+    /// <summary>The pinned tools, in the order the user gave them. A new one comes last.</summary>
     public IReadOnlyList<Tool> Pinned => Find(_pinned);
 
     /// <summary>The tools used last, newest first. Pinned ones are already shown, so they are left out.</summary>
@@ -33,6 +38,13 @@ public sealed class HomeTools(IReadOnlyList<Tool> tools)
         Changed?.Invoke();
     }
 
+    /// <summary>Shows only these tools from now on. The pins of the others stay for when they are back.</summary>
+    public void Use(IReadOnlyList<Tool> tools)
+    {
+        _tools = tools.ToDictionary(tool => tool.Id);
+        Changed?.Invoke();
+    }
+
     public bool IsPinned(Tool tool) => _pinned.Contains(tool.Id);
 
     public void SetPinned(Tool tool, bool pinned)
@@ -44,6 +56,22 @@ public sealed class HomeTools(IReadOnlyList<Tool> tools)
             _pinned.Add(tool.Id);
         }
 
+        Changed?.Invoke();
+    }
+
+    /// <summary>Puts a pinned tool where another one is. That one and those between them make room.</summary>
+    public void Move(Tool tool, Tool place)
+    {
+        var from = _pinned.IndexOf(tool.Id);
+        var to = _pinned.IndexOf(place.Id);
+
+        if (from < 0 || to < 0 || from == to)
+        {
+            return;
+        }
+
+        _pinned.RemoveAt(from);
+        _pinned.Insert(to, tool.Id);
         Changed?.Invoke();
     }
 

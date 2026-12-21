@@ -79,4 +79,35 @@ public class HomeToolsTests
         Assert.Equal([SampleTools.Dice, SampleTools.CoinFlip], _home.Pinned);
         Assert.Equal(["from-the-future", "dice", "coin-flip"], _home.PinnedIds);
     }
+
+    [Theory]
+    [InlineData("dice", "tea-timer", "coin-flip,gone,tea-timer,dice")]
+    [InlineData("tea-timer", "dice", "tea-timer,dice,coin-flip,gone")]
+    [InlineData("dice", "coin-flip", "coin-flip,dice,gone,tea-timer")]
+    [InlineData("dice", "dice", "dice,coin-flip,gone,tea-timer")]
+    [InlineData("dice", "dice-tower", "dice,coin-flip,gone,tea-timer")]
+    public void Moves_a_pinned_tool_to_the_place_of_another(string tool, string place, string order)
+    {
+        _home.Restore(["dice", "coin-flip", "gone", "tea-timer"], []);
+        _home.Move(Find(tool), Find(place));
+
+        Assert.Equal(order.Split(','), _home.PinnedIds);
+
+        static Tool Find(string id) => SampleTools.All.Single(tool => tool.Id == id);
+    }
+
+    [Fact]
+    public void Keeps_the_pin_of_a_hidden_tool()
+    {
+        _home.Restore(["dice", "coin-flip"], ["tea-timer"]);
+        _home.Use([SampleTools.CoinFlip]);
+
+        Assert.Equal([SampleTools.CoinFlip], _home.Pinned);
+        Assert.Empty(_home.Recent);
+
+        _home.Use(SampleTools.All);
+
+        Assert.Equal([SampleTools.Dice, SampleTools.CoinFlip], _home.Pinned);
+        Assert.Equal([SampleTools.TeaTimer], _home.Recent);
+    }
 }
