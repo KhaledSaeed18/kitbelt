@@ -18,6 +18,9 @@ internal sealed record ReadDate(Moment Moment, string? Note);
 /// <param name="isDayFirst">Whether 3/4 is the third of April.</param>
 internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isDayFirst)
 {
+    // Longer than any date with its time zone. Looking for dates in a huge line would take seconds.
+    private const int MaxLength = 300;
+
     private const string Months = "jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?"
         + "|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?";
 
@@ -27,6 +30,11 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
     /// <exception cref="DateMistake">It isn't a date.</exception>
     public ReadDate Read(string text)
     {
+        if (text.Trim() is { Length: > MaxLength })
+        {
+            throw new DateMistake("This line is too long for a date.", 0);
+        }
+
         // Every part that is understood becomes spaces. So the rest keeps its place, for the mistakes.
         var line = new Line(string.Concat(text.Select((letter, at) =>
             Around.Contains(letter) && !IsDecimalComma(text, at) ? ' ' : letter)));
@@ -45,16 +53,17 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
         line.Take(Weekday());
 
         var (day, dayNote) = ReadDay(line);
-        var time = ReadTime(line);
-        day ??= ReadDayAndLateYear(line);
+        var fromToday = day is null ? ReadDayFromToday(line) : null;
+        var time = ReadTime(line, hasDay: day is not null || fromToday is not null);
+        day ??= fromToday is null ? ReadDayAndLateYear(line) : null;
 
-        if (day is null && time is null)
+        if (day is null && time is null && fromToday is null)
         {
             throw new DateMistake("This isn't a date or a Unix time that Kitbelt knows.", line.Start);
         }
 
         var from = ReadZone(line) ?? zone;
-        var ticks = (day ?? now.In(from).Date).Ticks + (time?.Time.Ticks ?? 0);
+        var ticks = (day ?? now.In(from).Date.AddDays(fromToday ?? 0)).Ticks + (time?.Time.Ticks ?? 0);
 
         if (ticks <= DateTime.MaxValue.Ticks)
         {
@@ -107,7 +116,7 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
 
         if ((line.Take(DayAndMonthName()) ?? line.Take(MonthNameAndDay())) is { } named)
         {
-            return (ToDay(named, Number(named, "year"), MonthOf(named), Number(named, "day")), null);
+            return (ToDay(named, YearOf(named), MonthOf(named), Number(named, "day")), null);
         }
 
         if (line.Take(YearLast()) is not { } numbers)
@@ -115,19 +124,24 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
             return (null, null);
         }
 
-        var (first, second, year) = (Number(numbers, "first"), Number(numbers, "second"), Number(numbers, "year"));
+        var (first, second, year) = (Number(numbers, "first"), Number(numbers, "second"), YearOf(numbers));
         var isClear = first > 12 || second > 12 || first == second || numbers.Groups["mark"].Value == ".";
         var dayFirst = numbers.Groups["mark"].Value == "." || (isClear ? first > 12 : isDayFirst);
-
-        if (numbers.Groups["year"].Length == 2)
-        {
-            year += year < 70 ? 2000 : 1900;
-        }
 
         return (
             dayFirst ? ToDay(numbers, year, second, first) : ToDay(numbers, year, first, second),
             isClear ? null : dayFirst ? "Read as day, month" : "Read as month, day");
     }
+
+    /// <summary>How many days after today, for the words that mean the same everywhere.</summary>
+    private static int? ReadDayFromToday(Line line) =>
+        line.Take(FromToday())?.Value.ToUpperInvariant() switch
+        {
+            "YESTERDAY" => -1,
+            "TODAY" => 0,
+            "TOMORROW" => 1,
+            _ => null,
+        };
 
     /// <summary>Git writes "Dec 20 12:00:00 2026", and without a year it is this one.</summary>
     private DateTime? ReadDayAndLateYear(Line line)
@@ -141,9 +155,12 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
         return ToDay(date, year, MonthOf(date), Number(date, "day"));
     }
 
-    private static (TimeSpan Time, int Part)? ReadTime(Line line)
+    /// <param name="hasDay">Without a day or a T, digits such as 2026 aren't a time.</param>
+    private static (TimeSpan Time, int Part)? ReadTime(Line line, bool hasDay)
     {
-        if ((line.Take(Clock()) ?? line.Take(CompactClock()) ?? line.Take(HourOnly())) is not { } time)
+        var canBeCompact = hasDay || line.Rest.StartsWith('T');
+
+        if ((line.Take(Clock()) ?? (canBeCompact ? line.Take(CompactClock()) : null) ?? line.Take(HourOnly())) is not { } time)
         {
             return null;
         }
@@ -221,6 +238,10 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
     private static int Number(Match match, string group) =>
         int.Parse(match.Groups[group].ValueSpan, CultureInfo.InvariantCulture);
 
+    /// <summary>With two digits, it is a year from 1970 to 2069.</summary>
+    private static int YearOf(Match match) =>
+        Number(match, "year") + (match.Groups["year"].Length == 4 ? 0 : Number(match, "year") < 70 ? 2000 : 1900);
+
     private static int MonthOf(Match match) =>
         (("janfebmaraprmayjunjulaugsepoctnovdec".IndexOf(
             match.Groups["month"].Value[..3], StringComparison.OrdinalIgnoreCase)) / 3) + 1;
@@ -270,8 +291,11 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
     [GeneratedRegex(@"(?<![0-9])(?<first>[0-9]{1,2})(?<mark>[-/.])(?<second>[0-9]{1,2})\k<mark>(?<year>[0-9]{4}|[0-9]{2})(?![0-9])")]
     private static partial Regex YearLast();
 
-    [GeneratedRegex(@"(?<![0-9])(?<day>[0-9]{1,2})(st|nd|rd|th)?[-/\s.]+(of\s+)?(?<month>" + Months + @")[-/\s.]+(?<year>[0-9]{4})(?![0-9])(:(?=[0-9]))?", AnyCase)]
+    [GeneratedRegex(@"(?<![0-9])(?<day>[0-9]{1,2})(st|nd|rd|th)?[-/\s.]+(of\s+)?(?<month>" + Months + @")[-/\s.]+(?<year>[0-9]{4}|[0-9]{2}(?![:.]?[0-9]|\s?[ap]\.?m))(?![0-9])(:(?=[0-9]))?", AnyCase)]
     private static partial Regex DayAndMonthName();
+
+    [GeneratedRegex(@"(?<!\p{L})(yesterday|today|tomorrow)(?!\p{L})", AnyCase)]
+    private static partial Regex FromToday();
 
     [GeneratedRegex(@"(?<!\p{L})(?<month>" + Months + @")[-/\s.]+(?<day>[0-9]{1,2})(st|nd|rd|th)?[-/\s.]+(?<year>[0-9]{4})(?![0-9])", AnyCase)]
     private static partial Regex MonthNameAndDay();

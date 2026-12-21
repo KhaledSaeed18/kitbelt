@@ -206,6 +206,25 @@ public class DateToolTests
         }
     }
 
+    [Theory]
+    [InlineData("tomorrow", "2026-12-21T00:00:00Z")]
+    [InlineData("Yesterday 15:00", "2026-12-19T15:00:00Z")]
+    [InlineData("today at 9:30 PM", "2026-12-20T21:30:00Z")]
+    [InlineData("12-Dec-10", "2010-12-12T00:00:00Z")]
+    [InlineData("20 Dec 26", "2026-12-20T00:00:00Z")]
+    [InlineData("20-Dec-99 09:30", "1999-12-20T09:30:00Z")]
+    [InlineData("20 Dec 09:30", "2026-12-20T09:30:00Z")]
+    public void Reads_near_days_and_short_years(string text, string date) =>
+        Assert.Equal(date, Run(text, "UTC", noZone: "UTC").Text);
+
+    [Theory]
+    [InlineData("2026-12")]
+    [InlineData("2026-355")]
+    public void Does_not_take_a_year_for_a_time(string text) => Assert.NotNull(Run(text, "UTC").Problem);
+
+    [Fact]
+    public void Is_quick_with_a_huge_line() => Assert.NotNull(Run(new string('(', 200_000)).Problem);
+
     private static TextResult Run(
         string text, string form = "All forms", string field = "", string noZone = "Your time", bool isDayFirst = false) =>
         DateTool.Run(
