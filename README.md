@@ -97,6 +97,15 @@ you type. What you paste stays on your PC and is never saved.
 - Text that Windows wrote with two bytes for each letter, such as PowerShell's `-EncodedCommand`, is
   read as well.
 
+**URL encoding** writes text so that a web address can hold it, and turns `%20` and the like back into
+text.
+
+- It sees by itself whether you pasted text or something encoded. The options can tell it which way to go.
+- By default it encodes one value, such as a search term. The options can encode a whole address
+  instead, which keeps its `/`, `?` and `&` and what is encoded already.
+- When decoding, `+` becomes a space, except in the path of an address, as in `/c++/`.
+- Addresses from older pages that aren't UTF-8 are read as Latin-1.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
