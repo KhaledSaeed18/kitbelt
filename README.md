@@ -1,98 +1,83 @@
 <div align="center">
 
-<img src="https://shieldcn.dev/header/graph.svg?title=Kitbelt&subtitle=A%20native%20Windows%20toolbox%20for%20developers&theme=orange&size=lg&align=center" width="820" alt="Kitbelt" />
+<img src="design/readme/icon.png" width="88" alt="">
 
-<p>
-  <img src="https://shieldcn.dev/badge/platform-Windows-blue.svg?variant=secondary&logo=windows&logoColor=ffffff" alt="Platform: Windows" />
-  <img src="https://shieldcn.dev/badge/.NET-10-purple.svg?variant=secondary&logo=dotnet&logoColor=ffffff" alt=".NET 10" />
-  <img src="https://shieldcn.dev/badge/interface-WinUI%203-blue.svg?variant=secondary" alt="Interface: WinUI 3" />
-  <img src="https://shieldcn.dev/badge/status-in%20development-orange.svg?variant=secondary" alt="Status: in development" />
-  <a href="https://github.com/KhaledSaeed18/kitbelt/actions/workflows/ci.yml"><img src="https://shieldcn.dev/github/ci/KhaledSaeed18/kitbelt.svg?workflow=ci.yml&branch=main&variant=secondary" alt="CI status" /></a>
-  <a href="LICENSE"><img src="https://shieldcn.dev/badge/license-MIT-green.svg?variant=secondary" alt="License: MIT" /></a>
-</p>
+# Kitbelt
 
-<strong>Every tool within reach.</strong>
+**Every tool within reach.**
+
+A native Windows app for the small tools a developer needs all day.<br>
+Press a shortcut, type a few letters, and you are in the tool.
+
+[Tools](#tools) · [Get it](#get-kitbelt) · [Shortcuts](#getting-around) · [Make it yours](#make-it-yours) · [How it is built](#how-it-is-built)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/readme/hero-dark.png">
+  <img src="design/readme/hero-light.png" width="100%" alt="Kitbelt formatting an order in JSON. In front of it the search window lists the tools for the letters co, with Compare texts first.">
+</picture>
+
+<sub>Windows 10 and 11 · C# and .NET 10 · WinUI 3 · <a href="LICENSE">MIT license</a> · <a href="https://github.com/KhaledSaeed18/kitbelt/actions/workflows/ci.yml">Builds and tests</a></sub>
 
 </div>
 
-Kitbelt is a native Windows app that keeps the small tools a developer needs all day in one place:
-format some JSON, test a regex, find out what is holding a port, see which AI agent is waiting for
-you, measure something on screen, install a build on an Android device.
+Format some JSON, test a regex, check a token, find out what is holding a port. Each of these is a
+website, a command to look up, or an app of its own. Kitbelt keeps them in one place, and what you paste
+stays on your PC.
 
-It is made to hold a lot of tools and still feel like a small app. One shortcut opens search, a few
-letters find the tool, and Enter opens it.
+It is made to hold a lot of tools and still feel like a small app.
 
 > [!NOTE]
-> Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the tools described below. This page describes where it is heading.
+> Kitbelt is in early development. Everything on this page works today, except for what is under
+> [Where it is heading](#where-it-is-heading). There is no installer yet, so for now you
+> [build it yourself](#get-kitbelt), with two commands.
 
-## What it is built around
+## Highlights
 
-- **Simple first.** Search is the main way in, and tools of the same kind look and work the same.
-  Learn one and you know the rest.
-- **Paste, then choose.** Paste something into search and Kitbelt suggests the tools that fit it.
-- **Yours to arrange.** Show, hide, rename, reorder and pin tools, give them shortcuts, and change
-  the colors, fonts and spacing.
-- **Open to your own tools.** A script in any language can become a tool with its own page and
-  shortcut.
-- **Aware of your projects.** Processes, ports and agent sessions are grouped under the project they
-  belong to.
-- **Private.** No account and no telemetry.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="design/readme/search.png" alt="A JSON text pasted into search, which suggests JSON, and JSON and YAML">
+      <h3>Paste, then choose</h3>
+      Paste a text, a token, a date or the path of a file into search. Kitbelt suggests the tools that fit, and
+      opens the one you choose with the text already in it.
+    </td>
+    <td width="50%" valign="top">
+      <img src="design/readme/regex.png" alt="The regex tool with a pattern, and three matches with their named groups">
+      <h3>Learn one, know them all</h3>
+      Text tools have the input on the left and the result on the right. It follows while you type, and mistakes
+      are explained in plain words.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="design/readme/ports.png" alt="A search for localhost:3000 shows the node server of the project storefront, with a button to end it">
+      <h3>It knows your projects</h3>
+      See which project holds a port, how much memory it takes, and end it from there.
+    </td>
+    <td width="50%" valign="top">
+      <img src="design/readme/themes.png" alt="The home page in the Terracotta colors, half in light and half in dark">
+      <h3>It looks the way you like</h3>
+      Light or dark, colors, accent, fonts, corners and spacing. Rename, move, hide and pin tools, and give them
+      shortcuts.
+    </td>
+  </tr>
+</table>
 
-## Getting around
-
-| Key | What it does |
-|---|---|
-| Ctrl+Alt+K | opens search from any app; type a few letters, then press Enter |
-| Ctrl+K | opens search inside Kitbelt |
-| Alt+Left | goes back |
-| Arrow keys | move between tools on a page |
-| Ctrl+Shift+C | copies the result of a text tool |
-| Delete | ends the selected process, after asking |
-| Esc | stops aiming at the screen |
-
-Paste a text into search, such as JSON, a token, a date, a regex or the path of a file, and it shows the
-tools that fit. Press Enter and the tool opens with the text already in it.
-
-Right-click a tool to pin it to the home page. There, drag the pinned tools into the order you like.
-
-Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
-clock opens it again, and a right-click on the icon quits it.
-
-To have the shortcut ready as soon as you sign in, right-click the icon and choose **Start with
-Windows**. Kitbelt then waits next to the clock, without opening its window.
-
-## Make it yours
-
-Right-click a tool and choose **Customize** to give it another name, move it to another group, hide it, or
-give it a shortcut. Search still finds a renamed tool by its original name.
-
-A shortcut opens its tool from any app, also while Kitbelt's window is closed. Click into the box and press
-the keys, such as Ctrl+Alt+J. Keys that another app or tool already has are refused, and so are those that
-most apps need themselves, such as Ctrl+C. The shortcut for search is under **Settings**.
-
-**Settings**, at the bottom of the menu, lists every tool with a switch. A tool that is off is in neither
-the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
-turn it on again.
-
-Under **Look** in the settings you change how Kitbelt looks. Each choice shows at once, and **Reset the
-look** brings everything back.
-
-- Light, dark, or the same as Windows.
-- The colors of Windows or **Terracotta**, a warm theme with square corners, in light and dark.
-- An accent color from the list, or your own, such as `#d9634a`. Kitbelt makes it lighter or darker where it
-  would be hard to read.
-- Round or square corners, and normal or compact spacing.
-- Any font that is installed, and another one for inputs and results.
-
-Kitbelt doesn't change the colors of a high contrast theme of Windows.
+- **Native and light on its feet.** No browser inside, and one shortcut opens it from any app.
+- **Private.** No account and no telemetry. Kitbelt never goes online, and what you paste is never saved.
+- **All in a file.** Every setting is in one JSON file that you can edit, copy and keep in Git.
 
 ## Tools
+
+There are 14 so far. Open one to see all it can do.
+
+### Text and data
 
 Text tools all work the same way: paste on the left, and the result is on the right. It follows while
 you type. What you paste stays on your PC and is never saved.
 
-**JSON** formats, checks and searches.
+<details>
+<summary><b>JSON</b> formats, checks and searches.</summary>
 
 - Numbers and texts stay exactly as they were written, and comments stay where they are.
 - A mistake is explained in plain words, with a button that shows the place.
@@ -100,13 +85,19 @@ you type. What you paste stays on your PC and is never saved.
 - JSON Lines, with one value on each line, works too. A search looks through all of them.
 - Under Options you choose the indent, or everything on one line, and whether to sort the names.
 
-**JSON and YAML** turns one into the other. It sees by itself which one you pasted.
+</details>
+
+<details>
+<summary><b>JSON and YAML</b> turns one into the other. It sees by itself which one you pasted.</summary>
 
 - Numbers keep their digits, and a text gets quotes only where YAML would misread it.
 - Values that YAML repeats with `&`, `*` and `<<` are written out in JSON.
 - Comments are left out, and it says so.
 
-**Dates and Unix time** shows a date in every form: Unix time, ISO 8601, your time and another time zone.
+</details>
+
+<details>
+<summary><b>Dates and Unix time</b> shows a date in every form: Unix time, ISO 8601, your time and another time zone.</summary>
 
 - It reads what programs and people write, such as `1766188800`, `Sun, 20 Dec 2026 09:30:00 GMT`,
   `9 pm Tokyo`, `tomorrow 15:00` or `now`.
@@ -114,14 +105,20 @@ you type. What you paste stays on your PC and is never saved.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - The time zones come from Windows, so they are as up to date as your PC.
 
-**JWT** shows what is in a JSON web token, with the times in a form you can read.
+</details>
+
+<details>
+<summary><b>JWT</b> shows what is in a JSON web token, with the times in a form you can read.</summary>
 
 - It says when a token has expired or isn't valid yet.
 - Put the secret or the public key above the boxes to check the signature. A PEM text, a certificate
   and a JWK all work.
 - Like everything you paste, the token and the key stay on your PC and are never saved.
 
-**Base64 text** encodes text as Base64, and decodes it again.
+</details>
+
+<details>
+<summary><b>Base64 text</b> encodes text as Base64, and decodes it again.</summary>
 
 - It sees by itself whether you pasted text or Base64. The options can tell it which way to go.
 - Decoding takes both alphabets, with or without = at the end, and with line breaks.
@@ -130,8 +127,10 @@ you type. What you paste stays on your PC and is never saved.
 - Text that Windows wrote with two bytes for each letter, such as PowerShell's `-EncodedCommand`, is
   read as well.
 
-**URL encoding** writes text so that a web address can hold it, and turns `%20` and the like back into
-text.
+</details>
+
+<details>
+<summary><b>URL encoding</b> writes text so that a web address can hold it, and turns <code>%20</code> and the like back into text.</summary>
 
 - It sees by itself whether you pasted text or something encoded. The options can tell it which way to go.
 - By default it encodes one value, such as a search term. The options can encode a whole address
@@ -139,7 +138,10 @@ text.
 - When decoding, `+` becomes a space, except in the path of an address, as in `/c++/`.
 - Addresses from older pages that aren't UTF-8 are read as Latin-1.
 
-**UUID and ULID** makes unique ids, and reads the ones you paste.
+</details>
+
+<details>
+<summary><b>UUID and ULID</b> makes unique ids, and reads the ones you paste.</summary>
 
 - It shows a new random UUID as soon as it opens. **New** makes another, and a number makes that many.
 - The options make UUIDs of version 7 or ULIDs instead, which sort by the time they were made, and
@@ -147,7 +149,10 @@ text.
 - Paste ids, one on each line, to see what kind they are and when they were made. A ULID is shown as a
   UUID too, and a UUID of version 7 as a ULID.
 
-**Hashes** shows MD5, SHA-1, SHA-2, SHA-3 and CRC-32 of a text or a file at once.
+</details>
+
+<details>
+<summary><b>Hashes</b> shows MD5, SHA-1, SHA-2, SHA-3 and CRC-32 of a text or a file at once.</summary>
 
 - Paste the path of a file, as Explorer's **Copy as path** gives it, to get the hashes of the file.
 - Paste a hash into the box above to compare. It may be in hex, also with `:` or `-` between the pairs,
@@ -157,7 +162,10 @@ text.
 - The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
 - SHA-3 needs Windows 11 24H2 or later.
 
-**Regex** tests a regular expression on your text.
+</details>
+
+<details>
+<summary><b>Regex</b> tests a regular expression on your text.</summary>
 
 - Type the pattern above the boxes. Each match is shown with its line and character, such as `2:7`, and
   with its groups. The options can show only the matches, ready to copy.
@@ -172,7 +180,10 @@ text.
   Other languages differ in a few places: .NET counts groups with a name after all the others, for example.
 - Lines end with `\n`, also when the text was copied with `\r\n`.
 
-**Compare texts** shows what differs between two texts, lists or files.
+</details>
+
+<details>
+<summary><b>Compare texts</b> shows what differs between two texts, lists or files.</summary>
 
 - Lines that are only in the first text start with `-`, and those only in the second with `+`. Marks below a
   changed line show which words are different.
@@ -186,7 +197,20 @@ text.
 - Paste the path of a file into either box to compare what is in it.
 - Whether lines end with `\n` or `\r\n` makes no difference.
 
-**Projects** shows your projects, and what runs in each one.
+</details>
+
+<br>
+
+<div align="center">
+  <img src="design/readme/compare.png" width="75%" alt="Compare texts with two settings files. Marks below the changed lines show which numbers are different.">
+  <br>
+  <sub>Compare texts marks the words that changed, not only the lines.</sub>
+</div>
+
+### Projects and processes
+
+<details>
+<summary><b>Projects</b> shows your projects, and what runs in each one.</summary>
 
 - A project is a folder with a Git repository. Kitbelt finds them by itself, up to four folders deep in your
   user folder and three on your drives. Somewhere else, a project shows up while something runs in it.
@@ -195,7 +219,10 @@ text.
 - **Open folder** opens it in Explorer. The menu of a row shows its processes, where you can end them,
   opens its address in the browser, and copies its path.
 
-**Ports and processes** shows what runs on your PC, grouped by project, and ends it.
+</details>
+
+<details>
+<summary><b>Ports and processes</b> shows what runs on your PC, grouped by project, and ends it.</summary>
 
 - Type a port, such as `3000` or `localhost:3000`, to see what uses it, or that it is free. Names,
   projects and process numbers work too.
@@ -204,21 +231,10 @@ text.
 - What belongs to Windows or runs as administrator is listed, but Kitbelt can't end it.
 - A project is the closest folder with a Git repository.
 
-Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
-pointer. Click to copy, or press Esc to cancel. Opened with Ctrl+Alt+K, they leave the app you are in
-where it is.
+</details>
 
-**Color picker** copies the color of any pixel.
-
-- Under Options you choose what a click copies: HEX, RGB, HSL or OKLCH. The page shows the last color
-  in all of them.
-- The arrow keys move the pointer by one pixel, and Enter does the same as a click.
-- Kitbelt's own window isn't in the picture, so you can pick what is behind it.
-
-Background tools keep working while the window is closed. The icon next to the clock tells what is on,
-and its menu turns it off.
-
-**Keep awake** stops your PC from going to sleep.
+<details>
+<summary><b>Keep awake</b> stops your PC from going to sleep.</summary>
 
 - Choose a time or type one, such as `45 min`. Or type a port or a program to stay awake for as long
   as it runs. A short restart of a server doesn't end it.
@@ -226,7 +242,97 @@ and its menu turns it off.
 - Under Options you choose whether the screen stays on too.
 - Closing the lid or choosing Sleep still works, and quitting Kitbelt ends it.
 
-## Settings
+</details>
+
+Keep awake goes on while the window is closed. The icon next to the clock tells what is on, and its menu
+turns it off.
+
+### Screen and interfaces
+
+Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
+pointer. Click to copy, or press <kbd>Esc</kbd> to cancel. Opened with the shortcut, they leave the app you
+are in where it is.
+
+<details>
+<summary><b>Color picker</b> copies the color of any pixel.</summary>
+
+- Under Options you choose what a click copies: HEX, RGB, HSL or OKLCH. The page shows the last color
+  in all of them.
+- The arrow keys move the pointer by one pixel, and Enter does the same as a click.
+- Kitbelt's own window isn't in the picture, so you can pick what is behind it.
+
+</details>
+
+## Get Kitbelt
+
+You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
+[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Visual Studio and Developer Mode
+aren't needed.
+
+```powershell
+git clone https://github.com/KhaledSaeed18/kitbelt
+```
+
+```powershell
+dotnet run -c Release --project kitbelt/src/Kitbelt.App
+```
+
+The first start takes longer than the next ones. Then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> in
+any app.
+
+To have the shortcut ready as soon as you sign in, right-click Kitbelt's icon next to the clock and choose
+**Start with Windows**. Kitbelt then waits there, without opening its window.
+
+**To update**, quit Kitbelt with a right-click on that icon, run `git pull` in the folder, and start it
+again. Your settings stay.
+
+## Getting around
+
+| Key | What it does |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> | opens search from any app; type a few letters, then press Enter |
+| <kbd>Ctrl</kbd>+<kbd>K</kbd> | opens search inside Kitbelt |
+| <kbd>Alt</kbd>+<kbd>Left</kbd> | goes back |
+| Arrow keys | move between tools on a page |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
+| <kbd>Delete</kbd> | ends the selected process, after asking |
+| <kbd>Esc</kbd> | stops aiming at the screen |
+
+Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
+clock opens it again, and a right-click on the icon quits it.
+
+Right-click a tool to pin it to the home page. There, drag the pinned tools into the order you like.
+
+## Make it yours
+
+### Names, places and shortcuts
+
+Right-click a tool and choose **Customize** to give it another name, move it to another group, hide it, or
+give it a shortcut. Search still finds a renamed tool by its original name.
+
+A shortcut opens its tool from any app, also while Kitbelt's window is closed. Click into the box and press
+the keys, such as Ctrl+Alt+J. Keys that another app or tool already has are refused, and so are those that
+most apps need themselves, such as Ctrl+C. The shortcut for search is under **Settings**.
+
+**Settings**, at the bottom of the menu, lists every tool with a switch. A tool that is off is in neither
+the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
+turn it on again.
+
+### The look
+
+Under **Look** in the settings you change how Kitbelt looks. Each choice shows at once, and **Reset the
+look** brings everything back.
+
+- Light, dark, or the same as Windows.
+- The colors of Windows or **Terracotta**, a warm theme with square corners, in light and dark.
+- An accent color from the list, or your own, such as `#d9634a`. Kitbelt makes it lighter or darker where it
+  would be hard to read.
+- Round or square corners, and normal or compact spacing.
+- Any font that is installed, and another one for inputs and results.
+
+Kitbelt doesn't change the colors of a high contrast theme of Windows.
+
+### The settings file
 
 Everything you choose is in `%APPDATA%\Kitbelt\settings.json`. Edit the file and the change applies
 as soon as you save it.
@@ -258,45 +364,64 @@ as soon as you save it.
 Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects` and `mine`, for **My
 tools**. Whatever is empty under `look` is automatic.
 
-## Build it yourself
+## How it is built
 
-You need Windows 10 (version 2004) or later and the
-[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Visual Studio and Developer Mode
-aren't needed.
+C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface. The only other library is
+[YamlDotNet](https://github.com/aaubry/YamlDotNet), which reads YAML.
 
-```powershell
-git clone https://github.com/KhaledSaeed18/kitbelt
-cd kitbelt
-dotnet run -c Release --project src/Kitbelt.App
+```mermaid
+flowchart LR
+    App["<b>Kitbelt.App</b><br>window, pages, search panel,<br>tray icon, screen overlay"]
+    Tools["<b>Kitbelt.Tools</b><br>one folder for each tool"]
+    Core["<b>Kitbelt.Core</b><br>catalog, search, settings,<br>shortcuts, look"]
+    Tests["<b>tests</b>"]
+    App --> Tools --> Core
+    Tests -.-> Tools
+    Tests -.-> Core
 ```
 
-The first start takes longer than the next ones.
+Only the app knows about windows. A tool is described once, in
+[`ToolList.cs`](src/Kitbelt.Tools/ToolList.cs), and the menu, the pages and search all read it from there.
+It is one of four kinds, and its page comes with it:
 
-Run the tests with:
+| Kind | What the tool is | For example |
+|---|---|---|
+| Text | a function that gets a text and returns one | JSON |
+| List | a function that returns rows | Ports and processes |
+| Screen | a function that says what is at a pixel | Color picker |
+| Background | how to start, and when to stop | Keep awake |
+
+The tests cover the core and the tools. They also check the limits that keep the app simple: a short menu,
+short sections, and a search that puts the right tool first.
+
+### Work on it
 
 ```powershell
 dotnet test -c Release
 ```
 
-## How it is built
+These options help to try a change without touching your own settings:
 
-C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface.
+| Option | What it does |
+|---|---|
+| `--settings <folder>` | uses another settings folder, and runs next to your own Kitbelt |
+| `--theme light` or `--theme dark` | shows that mode, whatever the settings say |
+| `--tools <file.json>` | uses another tool list |
+| `--hidden` | starts without the window |
 
-- **`src/Kitbelt.Core`** holds the catalog behind the menu, search and the settings. It has no
-  interface code.
-- **`src/Kitbelt.Tools`** holds the tools, one folder for each. A text tool is a function that gets a
-  text and returns one, a list tool is a function that returns rows, a screen tool is a function that
-  says what is at a pixel, and a background tool says how to start and when to stop. The page comes
-  with it.
-- **`src/Kitbelt.App`** is the window, the pages, the search panel and the overlay of the screen tools.
-- **`tests`** covers the core and the tools, and checks the limits that keep the app simple: a short menu, short
-  sections, and a search that puts the right tool first.
+```powershell
+dotnet run -c Release --project src/Kitbelt.App -- --settings $env:TEMP\kitbelt-try --theme light
+```
 
-A tool is described once, in `ToolList.cs`. The menu, the pages and search all read it from there.
+A running Kitbelt locks its own files, so quit it before you build again.
 
-To try the app with another tool list or theme, start it with `--tools <file.json>` or
-`--theme light`. With `--settings <folder>` it uses another settings folder and leaves yours alone.
-With `--hidden` it starts without its window.
+## Where it is heading
+
+- **Your own tools.** A script in any language can become a tool with its own page and shortcut.
+- **Agent sessions.** See which AI agent is waiting for you, grouped under the project it works on.
+- **More tools**, such as measuring something on screen or installing a build on an Android device.
+
+Something is missing or doesn't work? [Open an issue](https://github.com/KhaledSaeed18/kitbelt/issues).
 
 ## License
 
