@@ -4,7 +4,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:core="using:Kitbelt.Core">
-    <ItemsRepeater x:Name="Tiles" TabFocusNavigation="Once">
+    <ItemsRepeater
+        x:Name="Tiles"
+        ElementPrepared="Tiles_ElementPrepared"
+        TabFocusNavigation="Once">
         <ItemsRepeater.ItemTemplate>
             <DataTemplate x:DataType="core:Tool">
                 <Button
@@ -17,7 +20,10 @@
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     Click="Tile_Click"
-                    ContextRequested="Tile_ContextRequested">
+                    ContextRequested="Tile_ContextRequested"
+                    DragOver="Tile_DragOver"
+                    DragStarting="Tile_DragStarting"
+                    Drop="Tile_Drop">
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />

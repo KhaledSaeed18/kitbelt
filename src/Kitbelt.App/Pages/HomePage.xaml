@@ -21,7 +21,7 @@
                         AutomationProperties.HeadingLevel="Level2"
                         Style="{ThemeResource BodyStrongTextBlockStyle}"
                         Text="Pinned" />
-                    <controls:ToolTiles x:Name="PinnedTiles" />
+                    <controls:ToolTiles x:Name="PinnedTiles" CanReorder="True" />
                 </StackPanel>
 
                 <StackPanel x:Name="RecentPart" Margin="0,16,0,0" Spacing="8">
