@@ -7,7 +7,8 @@ public static class ListSearch
 {
     public static IReadOnlyList<ListSection> Find(IReadOnlyList<ListSection> sections, string typed)
     {
-        var words = typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        string[] words =
+            [.. typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TypedPort.Short)];
 
         return
         [
@@ -22,6 +23,7 @@ public static class ListSearch
             Contains(row.Name, word)
             || Contains(row.Detail, word)
             || Contains(section.Name, word)
+            || (row.Mark?.Split(' ').Any(part => part.StartsWith(word, StringComparison.CurrentCultureIgnoreCase)) ?? false)
             || row.Numbers.Any(number => Text(number).StartsWith(word, StringComparison.Ordinal))
             || (row.ExactNumber is { } exact && Text(exact) == word));
 

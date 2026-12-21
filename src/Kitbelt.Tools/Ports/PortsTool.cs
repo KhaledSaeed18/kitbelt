@@ -28,11 +28,23 @@ public static class PortsTool
             new(Udp, "UDP ports", "Hide", "Show"),
         ],
         Read = options => List(Snapshot.Take(), options, Environment.ProcessId),
-        NothingFound = typed => ushort.TryParse(typed, NumberStyles.None, CultureInfo.InvariantCulture, out var port)
-            && port > 0
-                ? $"No program waits for connections on port {port}."
-                : $"Nothing found for \"{typed}\".",
+        NothingFound = NothingFound,
     };
+
+    private static string NothingFound(string typed)
+    {
+        var words = typed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var number = words switch
+        {
+            [var only] => only,
+            [var name, var second] when name.Equals("port", StringComparison.OrdinalIgnoreCase) => second,
+            _ => "",
+        };
+
+        return ushort.TryParse(TypedPort.Short(number), NumberStyles.None, CultureInfo.InvariantCulture, out var port) && port > 0
+            ? $"No program waits for connections on port {port}."
+            : $"Nothing found for \"{typed}\".";
+    }
 
     /// <param name="self">The number of Kitbelt's own process, which can't be ended here.</param>
     internal static IReadOnlyList<ListSection> List(
