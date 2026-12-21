@@ -96,8 +96,11 @@ public static class PortsTool
     }
 
     private static IReadOnlyList<OpenPort> PortsOf(RunningProcess process, bool withUdp) =>
+        Distinct(process.Ports, withUdp);
+
+    internal static IReadOnlyList<OpenPort> Distinct(IEnumerable<OpenPort> ports, bool withUdp) =>
     [
-        .. process.Ports
+        .. ports
             .Where(port => withUdp || port.Protocol == PortProtocol.Tcp)
             // A server usually waits on IPv4 and IPv6, which is one port for everyone else.
             .DistinctBy(port => (port.Protocol, port.Number))
@@ -117,7 +120,7 @@ public static class PortsTool
             More = [.. More(process, ports)],
         };
 
-    private static string? Describe(IReadOnlyList<OpenPort> ports)
+    internal static string? Describe(IReadOnlyList<OpenPort> ports)
     {
         var tcp = ports.Where(port => port.Protocol == PortProtocol.Tcp).Select(port => port.Number).ToArray();
         var udp = ports.Where(port => port.Protocol == PortProtocol.Udp).Select(port => port.Number).ToArray();
@@ -133,13 +136,11 @@ public static class PortsTool
 
     private static IEnumerable<RowAction> More(RunningProcess process, IReadOnlyList<OpenPort> ports)
     {
-        const int maxAddresses = 3;
-
         if (!process.IsProtected)
         {
-            foreach (var port in ports.Where(port => port.Protocol == PortProtocol.Tcp).Take(maxAddresses))
+            foreach (var address in Addresses(ports))
             {
-                yield return new OpenAction($"Open localhost:{port.Number}", $"http://localhost:{port.Number}");
+                yield return address;
             }
         }
 
@@ -155,6 +156,17 @@ public static class PortsTool
 
         var number = process.Id.ToString(CultureInfo.InvariantCulture);
         yield return new CopyAction($"Copy process number {number}", number);
+    }
+
+    /// <summary>Opens what answers on the first few ports in the browser.</summary>
+    internal static IEnumerable<OpenAction> Addresses(IEnumerable<OpenPort> ports)
+    {
+        const int maxAddresses = 3;
+
+        return ports
+            .Where(port => port.Protocol == PortProtocol.Tcp)
+            .Take(maxAddresses)
+            .Select(port => new OpenAction($"Open localhost:{port.Number}", $"http://localhost:{port.Number}"));
     }
 
     private static DoAction End(RunningProcess process) =>
@@ -174,5 +186,7 @@ public static class PortsTool
         },
     };
 
-    private static long Megabytes(RunningProcess process) => (process.Memory + (1 << 19)) >> 20;
+    private static long Megabytes(RunningProcess process) => Megabytes(process.Memory);
+
+    internal static long Megabytes(long bytes) => (bytes + (1 << 19)) >> 20;
 }
