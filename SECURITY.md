@@ -1,0 +1,63 @@
+# Security policy
+
+Kitbelt handles what developers paste all day, such as tokens, keys and settings. A way to get at that, or to
+make Kitbelt do something its user didn't ask for, is taken seriously.
+
+## Supported versions
+
+There are no releases yet. Only the latest commit on `main` is supported.
+
+## Report a vulnerability
+
+**Please don't open a public issue for a security problem.**
+
+Report it privately on GitHub: open the
+[Security tab](https://github.com/KhaledSaeed18/kitbelt/security) and choose **Report a vulnerability**. If the
+button isn't there, contact the maintainer through the
+[GitHub profile](https://github.com/KhaledSaeed18), without the details, to agree on a private way.
+
+It helps to include:
+
+- what an attacker needs, and what they gain
+- the steps, or a small text or file that shows it
+- the commit you tested (`git log -1 --format=%h`) and your version of Windows
+
+Never send real tokens, keys or passwords. Made-up ones show the problem just as well.
+
+## What happens next
+
+Kitbelt is maintained by one person, so these are goals and not promises:
+
+- an answer within 7 days
+- a plan, or the reason why it isn't one, within 14 days
+- a fix as soon as it is ready, with a security advisory that names you, unless you don't want that
+
+Please keep the problem private until it is fixed.
+
+## What Kitbelt does on a PC
+
+This is what it is meant to do. Anything beyond it is worth a report.
+
+- It runs with the rights of the user, and never asks for those of an administrator.
+- It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
+- What is typed or pasted into a tool is never written to disk.
+- It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
+  started with.
+- It writes to the registry only for **Start with Windows**, in the user's own part of it.
+- From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
+  the box for a new shortcut has the focus.
+- It ends a process only after asking.
+
+## In scope
+
+- Pasted text that is saved, logged, sent, or shown to another app.
+- A text or a file that runs code, or that makes Kitbelt open or end something without a click.
+- A token or a signature shown as valid when it isn't.
+- A text that makes Kitbelt hang, or fill the memory of the PC.
+- A settings file that does more than change settings.
+
+## Out of scope
+
+- An attacker who already runs programs as the same user, or as an administrator.
+- What another program does with a text after it was copied to the clipboard.
+- Weak algorithms that Kitbelt shows on purpose, such as MD5 and SHA-1 in **Hashes**.
