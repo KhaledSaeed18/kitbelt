@@ -102,7 +102,12 @@ public sealed partial class MainWindow : Window
 
     private void GoBack()
     {
-        if (PageFrame.CanGoBack)
+        // Search lies above the page, so it is what goes away first.
+        if (SearchLayer.Visibility == Visibility.Visible)
+        {
+            CloseSearch();
+        }
+        else if (PageFrame.CanGoBack)
         {
             PageFrame.GoBack();
         }
