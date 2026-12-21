@@ -17,14 +17,14 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
-                    Style="{ThemeResource BodyStrongTextBlockStyle}"
+                    Style="{StaticResource StrongStyle}"
                     Text="{x:Bind Section.Name, Mode=OneWay}" />
                 <TextBlock
                     Grid.Column="1"
                     Margin="0,0,0,1"
                     VerticalAlignment="Bottom"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Style="{StaticResource CaptionStyle}"
                     Text="{x:Bind Section.Note, Mode=OneWay}"
                     TextTrimming="CharacterEllipsis"
                     TextWrapping="NoWrap" />
@@ -49,14 +49,14 @@
                         <TextBlock
                             Grid.Column="1"
                             Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                            Style="{ThemeResource BodyStrongTextBlockStyle}"
+                            Style="{StaticResource StrongStyle}"
                             Text="{x:Bind Row.Mark, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="NoWrap" />
                     </Grid>
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Style="{StaticResource CaptionStyle}"
                         Text="{x:Bind Row.Detail, Mode=OneWay}"
                         TextTrimming="CharacterEllipsis"
                         TextWrapping="NoWrap"
@@ -98,7 +98,7 @@
             Section="{StaticResource SectionTemplate}" />
     </Page.Resources>
 
-    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
+    <Grid Padding="{ThemeResource PagePadding}" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

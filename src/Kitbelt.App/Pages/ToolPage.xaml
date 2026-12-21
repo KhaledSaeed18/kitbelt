@@ -7,7 +7,7 @@
     IsTabStop="True"
     Loaded="Page_Loaded"
     UseSystemFocusVisuals="False">
-    <Grid Padding="{StaticResource PagePadding}">
+    <Grid Padding="{ThemeResource PagePadding}">
         <controls:ToolHeader x:Name="Header" />
     </Grid>
 </Page>

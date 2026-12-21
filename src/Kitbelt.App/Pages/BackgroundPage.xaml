@@ -8,7 +8,7 @@
     Loaded="Page_Loaded"
     Unloaded="Page_Unloaded">
     <ScrollViewer>
-        <StackPanel Padding="{StaticResource PagePadding}" Spacing="16">
+        <StackPanel Padding="{ThemeResource PagePadding}" Spacing="16">
             <controls:ToolHeader x:Name="Header" />
 
             <!-- Not wider than it is easy to read across. -->
@@ -34,7 +34,7 @@
                             <TextBlock
                                 x:Name="Status"
                                 AutomationProperties.LiveSetting="Polite"
-                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Style="{StaticResource StrongStyle}"
                                 TextWrapping="Wrap" />
                             <TextBlock
                                 x:Name="StatusDetail"
@@ -74,7 +74,7 @@
                     </ItemsRepeater>
 
                     <StackPanel x:Name="SearchPart" Spacing="8">
-                        <TextBlock x:Name="SearchName" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                        <TextBlock x:Name="SearchName" Style="{StaticResource StrongStyle}" />
                         <AutoSuggestBox
                             x:Name="Search"
                             AutomationProperties.LabeledBy="{x:Bind SearchName}"

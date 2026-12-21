@@ -7,7 +7,7 @@
     Loaded="Page_Loaded"
     PreviewKeyDown="Page_PreviewKeyDown"
     Unloaded="Page_Unloaded">
-    <Grid Padding="{StaticResource PagePadding}" RowSpacing="16">
+    <Grid Padding="{ThemeResource PagePadding}" RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -19,7 +19,7 @@
         <TextBox
             x:Name="Field"
             Grid.Row="1"
-            FontFamily="Cascadia Mono, Consolas"
+            FontFamily="{ThemeResource CodeFontFamily}"
             FontSize="13"
             IsSpellCheckEnabled="False"
             Paste="Field_Paste"
@@ -69,7 +69,7 @@
                     <TextBlock
                         x:Name="ResultLabel"
                         VerticalAlignment="Center"
-                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Style="{StaticResource StrongStyle}"
                         Text="Result" />
                     <TextBlock
                         x:Name="Note"
@@ -77,7 +77,7 @@
                         VerticalAlignment="Center"
                         AutomationProperties.LiveSetting="Polite"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Style="{StaticResource CaptionStyle}"
                         TextTrimming="CharacterEllipsis" />
                     <Button
                         x:Name="AgainButton"
@@ -112,7 +112,7 @@
                     <TextBlock
                         x:Name="ProblemPlace"
                         Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                        Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                        Style="{StaticResource StrongStyle}" />
                     <TextBlock
                         x:Name="ProblemMessage"
                         AutomationProperties.LiveSetting="Polite"
