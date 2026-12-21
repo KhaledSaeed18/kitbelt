@@ -26,6 +26,12 @@ public record Tool
 
     public IReadOnlyList<ToolOption> Options { get; init; } = [];
 
+    /// <summary>It stays the same tool when the user gives it another name or group.</summary>
+    public virtual bool Equals(Tool? other) =>
+        other is not null && EqualityContract == other.EqualityContract && Id == other.Id;
+
+    public override int GetHashCode() => Id.GetHashCode();
+
     /// <summary>What a screen reader says for it in a list.</summary>
     public sealed override string ToString() => Name;
 }
