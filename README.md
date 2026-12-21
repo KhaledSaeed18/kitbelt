@@ -59,6 +59,9 @@ Right-click a tool to pin it to the home page.
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
 clock opens it again, and a right-click on the icon quits it.
 
+To have the shortcut ready as soon as you sign in, right-click the icon and choose **Start with
+Windows**. Kitbelt then waits next to the clock, without opening its window.
+
 ## Tools
 
 Text tools all work the same way: paste on the left, and the result is on the right. It follows while
@@ -168,6 +171,7 @@ as soon as you save it.
 ```json
 {
   "shortcut": "Ctrl+Alt+K",
+  "startWithWindows": false,
   "pinned": ["json"],
   "tools": {
     "json": { "indent": "4 spaces" }
@@ -215,6 +219,7 @@ A tool is described once, in `ToolList.cs`. The menu, the pages and search all r
 
 To try the app with another tool list or theme, start it with `--tools <file.json>` or
 `--theme light`. With `--settings <folder>` it uses another settings folder and leaves yours alone.
+With `--hidden` it starts without its window.
 
 ## License
 
