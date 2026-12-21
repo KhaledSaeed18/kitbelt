@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Kitbelt.Core;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -6,7 +5,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -28,12 +26,37 @@ public sealed partial class TextPage : Page
     private string _input = "";
     private bool _isInputCut;
 
+    // What the box made of the input. It turns rare line ends into usual ones, which would change a hash.
+    private string? _shownInput;
+
     private bool _running;
     private bool _outdated;
 
     public TextPage()
     {
         InitializeComponent();
+    }
+
+    /// <summary>Raised when a text was handed to a tool, which may be on screen already.</summary>
+    private static event Action<TextTool>? Handed;
+
+    /// <summary>Puts a text into the input of a tool, before or after its page is shown.</summary>
+    public static void Hand(TextTool tool, string text)
+    {
+        var (_, field) = Typed.GetValueOrDefault(tool.Id, ("", ""));
+        Typed[tool.Id] = (WithSimpleLines(text), field);
+        Handed?.Invoke(tool);
+    }
+
+    private static string WithSimpleLines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+
+    private void TakeHanded(TextTool tool)
+    {
+        if (tool == _tool)
+        {
+            SetInput(Typed[tool.Id].Input);
+            Input.Select(_isInputCut ? 0 : Input.Text.Length, 0);
+        }
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -58,16 +81,22 @@ public sealed partial class TextPage : Page
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         App.Toolbox.Options.Changed += Update;
+        Handed += TakeHanded;
         Input.Focus(FocusState.Programmatic);
         Input.SelectAll();
     }
 
-    private void Page_Unloaded(object sender, RoutedEventArgs e) => App.Toolbox.Options.Changed -= Update;
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        App.Toolbox.Options.Changed -= Update;
+        Handed -= TakeHanded;
+    }
 
     private void Input_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!_isInputCut)
+        if (!_isInputCut && Input.Text != _shownInput)
         {
+            _shownInput = null;
             // The text box ends lines with \r, which is just as long.
             _input = Input.Text.Replace('\r', '\n');
         }
@@ -91,7 +120,19 @@ public sealed partial class TextPage : Page
         _input = text;
         _isInputCut = start.IsCut;
         Input.IsReadOnly = start.IsCut;
-        Input.Text = start.Text;
+
+        if (IsLoaded && !start.IsCut)
+        {
+            // Written like something typed, so Ctrl+Z brings back what was there.
+            Input.SelectAll();
+            Input.SelectedText = start.Text;
+        }
+        else
+        {
+            Input.Text = start.Text;
+        }
+
+        _shownInput = Input.Text;
         InputNote.Text = start.IsCut ? "Too long to edit here" : "";
         InputChanged();
     }
@@ -113,7 +154,7 @@ public sealed partial class TextPage : Page
             _outdated = false;
 
             var input = new TextInput(_input, Field.Text, App.Toolbox.Options.Of(_tool));
-            var result = await Task.Run(() => _tool.Run(input));
+            var result = await Task.Run(() => RunSafely(input));
 
             if (!_outdated)
             {
@@ -122,6 +163,22 @@ public sealed partial class TextPage : Page
         }
 
         _running = false;
+    }
+
+    /// <summary>A mistake in one tool must not end Kitbelt, with everything that was typed into the others.</summary>
+    private TextResult RunSafely(TextInput input)
+    {
+        try
+        {
+            return _tool.Run(input);
+        }
+        catch (Exception mistake)
+        {
+            return new TextResult("")
+            {
+                Problem = new($"{_tool.Name} can't handle this. {mistake.Message}", 0) { IsAboutAll = true },
+            };
+        }
     }
 
     private void Show(TextResult result)
@@ -199,7 +256,7 @@ public sealed partial class TextPage : Page
     {
         e.Handled = true;
 
-        if (await ReadClipboard() is { } copied)
+        if (await ClipboardText.Get() is { } copied)
         {
             Field.SelectedText = copied.Trim().ReplaceLineEndings(" ");
             Field.Select(Field.SelectionStart + Field.SelectionLength, 0);
@@ -209,12 +266,12 @@ public sealed partial class TextPage : Page
     /// <summary>Puts the copied text in place of what is selected.</summary>
     private async Task Paste()
     {
-        if (await ReadClipboard() is not { } copied)
+        if (await ClipboardText.Get() is not { } copied)
         {
             return;
         }
 
-        var text = copied.Replace("\r\n", "\n").Replace('\r', '\n');
+        var text = WithSimpleLines(copied);
         var isAll = _isInputCut || Input.SelectionLength == Input.Text.Length;
 
         if (isAll || TextStart.Of(text).IsCut)
@@ -231,20 +288,6 @@ public sealed partial class TextPage : Page
 
         // Continues behind what was pasted, or shows the start when that is all there is room for.
         Input.Select(_isInputCut ? 0 : Input.SelectionStart + Input.SelectionLength, 0);
-    }
-
-    private static async Task<string?> ReadClipboard()
-    {
-        try
-        {
-            var copied = Clipboard.GetContent();
-            return copied.Contains(StandardDataFormats.Text) ? await copied.GetTextAsync() : null;
-        }
-        catch (COMException)
-        {
-            // Another app is using the clipboard right now.
-            return null;
-        }
     }
 
     private void Clear_Click(object sender, RoutedEventArgs e)
