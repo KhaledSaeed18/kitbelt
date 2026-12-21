@@ -168,7 +168,10 @@ public class Base64TextToolTests
     {
         byte[] png = [0x89, (byte)'P', (byte)'N', (byte)'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, (byte)'I', (byte)'H', (byte)'D', (byte)'R'];
 
-        Assert.Equal("This is a PNG image, not text.", Run(Convert.ToBase64String(png)).Problem?.Message);
+        var problem = Run(Convert.ToBase64String(png)).Problem;
+
+        Assert.Equal("This is a PNG image, not text.", problem?.Message);
+        Assert.True(problem?.IsAboutAll);
     }
 
     [Fact]
@@ -192,6 +195,7 @@ public class Base64TextToolTests
 
         Assert.Equal(message, problem?.Message);
         Assert.Equal(position, problem?.Position);
+        Assert.False(problem?.IsAboutAll);
     }
 
     [Fact]

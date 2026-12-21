@@ -3,10 +3,10 @@ using System.Text;
 namespace Kitbelt.Tools.Base64;
 
 /// <summary>Why a text can't be read as Base64.</summary>
-/// <param name="position">Where the mistake is, counted in characters.</param>
-internal sealed class Base64Mistake(string message, int position) : Exception(message)
+/// <param name="position">Where the mistake is, counted in characters. Null when it is about all of the text.</param>
+internal sealed class Base64Mistake(string message, int? position = null) : Exception(message)
 {
-    public int Position { get; } = position;
+    public int? Position { get; } = position;
 }
 
 /// <summary>What Base64 holds.</summary>

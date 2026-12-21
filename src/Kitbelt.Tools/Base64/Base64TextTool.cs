@@ -62,7 +62,10 @@ public static class Base64TextTool
         }
         catch (Base64Mistake mistake)
         {
-            return new TextResult("") { Problem = new(mistake.Message, mistake.Position) };
+            return new TextResult("")
+            {
+                Problem = new(mistake.Message, mistake.Position ?? 0) { IsAboutAll = mistake.Position is null },
+            };
         }
     }
 
@@ -124,8 +127,7 @@ public static class Base64TextTool
                 ? throw new Base64Mistake(
                     kind is not null
                         ? $"This is {kind}, not text."
-                        : string.Create(CultureInfo.InvariantCulture, $"This is {bytes.Length:N0} bytes of something other than text."),
-                    0)
+                        : string.Create(CultureInfo.InvariantCulture, $"This is {bytes.Length:N0} bytes of something other than text."))
                 : null;
         }
 

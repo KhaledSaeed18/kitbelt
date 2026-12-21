@@ -38,7 +38,7 @@ internal static class GZip
             {
                 if (unpacked.Length + read > MaxUnpacked)
                 {
-                    throw new Base64Mistake($"Unpacked, this would be more than {MaxUnpacked / 1024 / 1024} MB.", 0);
+                    throw new Base64Mistake($"Unpacked, this would be more than {MaxUnpacked / 1024 / 1024} MB.");
                 }
 
                 unpacked.Write(buffer, 0, read);
@@ -58,5 +58,5 @@ internal static class GZip
         return unpacked.ToArray();
     }
 
-    private static Base64Mistake Broken() => new("This is GZip, but it is cut off or broken.", 0);
+    private static Base64Mistake Broken() => new("This is GZip, but it is cut off or broken.");
 }
