@@ -54,13 +54,21 @@ letters find the tool, and Enter opens it.
 Paste a text into search, such as JSON, a token, a date, a regex or the path of a file, and it shows the
 tools that fit. Press Enter and the tool opens with the text already in it.
 
-Right-click a tool to pin it to the home page.
+Right-click a tool to pin it to the home page. There, drag the pinned tools into the order you like.
 
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
 clock opens it again, and a right-click on the icon quits it.
 
 To have the shortcut ready as soon as you sign in, right-click the icon and choose **Start with
 Windows**. Kitbelt then waits next to the clock, without opening its window.
+
+## Make it yours
+
+Right-click a tool and choose **Customize** to give it another name, move it to another group or hide it.
+Search still finds a renamed tool by its original name.
+
+**Settings**, at the bottom of the menu, lists every tool with a switch. A tool that is off is in neither
+the menu, the home page nor search. It keeps its pin and its options for when you turn it on again.
 
 ## Tools
 
@@ -211,13 +219,17 @@ as soon as you save it.
   "shortcut": "Ctrl+Alt+K",
   "startWithWindows": false,
   "pinned": ["json"],
+  "hidden": ["hashes"],
+  "names": { "regex": "Patterns" },
+  "groups": { "json": "mine" },
   "tools": {
     "json": { "indent": "4 spaces" }
   }
 }
 ```
 
-Leave `shortcut` empty to turn it off.
+Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects` and `mine`, for **My
+tools**.
 
 ## Build it yourself
 
