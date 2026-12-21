@@ -89,6 +89,18 @@ public sealed class JsonFileTests : IDisposable
     }
 
     [Fact]
+    public void Starts_with_windows_only_when_asked_to()
+    {
+        Write("""{ "shortcut": "" }""");
+        _file.Load();
+        Assert.False(_file.Value.StartWithWindows);
+
+        Write("""{ "startWithWindows": true }""");
+        _file.Load();
+        Assert.True(_file.Value.StartWithWindows);
+    }
+
+    [Fact]
     public void Writes_a_shortcut_the_way_people_read_it()
     {
         _file.Save(new Settings());

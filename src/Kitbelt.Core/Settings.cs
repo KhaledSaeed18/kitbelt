@@ -12,6 +12,9 @@ public sealed record Settings
     /// <summary>Opens search from anywhere in Windows. Empty for none.</summary>
     public string Shortcut { get; set; } = "Ctrl+Alt+K";
 
+    /// <summary>Whether Kitbelt starts when the user signs in, so the shortcut always works.</summary>
+    public bool StartWithWindows { get; set; }
+
     /// <summary>The ids of the pinned tools, in the order of the home page.</summary>
     public IReadOnlyList<string> Pinned { get; set; } = [];
 
