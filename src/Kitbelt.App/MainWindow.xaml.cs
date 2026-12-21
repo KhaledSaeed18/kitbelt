@@ -15,7 +15,10 @@ namespace Kitbelt;
 
 public sealed partial class MainWindow : Window
 {
-    // The group or tool on screen, or null on the home page.
+    // Stands for the settings page, as a group or a tool stands for its own.
+    private const string Settings = "settings";
+
+    // The group, the tool or the settings on screen, or null on the home page.
     private object? _shown;
     private Control? _focusedBeforeSearch;
 
@@ -35,6 +38,7 @@ public sealed partial class MainWindow : Window
             UIElement.PointerPressedEvent,
             new PointerEventHandler(Root_PointerPressed),
             handledEventsToo: true);
+        App.Toolbox.Arranged += BuildMenu;
         App.Toolbox.ToolOpened += tool => Show(PageOf(tool), tool);
 
         BuildMenu();
@@ -69,6 +73,7 @@ public sealed partial class MainWindow : Window
 
     private void BuildMenu()
     {
+        Menu.MenuItems.Clear();
         Menu.MenuItems.Add(MenuItem("Home", "\uE80F", null));
 
         foreach (var group in App.Toolbox.Catalog.GroupsWithTools)
@@ -80,6 +85,8 @@ public sealed partial class MainWindow : Window
 
             Menu.MenuItems.Add(MenuItem(group.Name, group.Icon, group));
         }
+
+        SelectInMenu();
     }
 
     private static Type PageOf(Tool tool) => tool switch
@@ -118,17 +125,27 @@ public sealed partial class MainWindow : Window
     private void PageFrame_Navigated(object sender, NavigationEventArgs e)
     {
         _shown = e.Parameter;
+        SelectInMenu();
+    }
 
-        // A tool belongs to a group, so the menu always shows where you are.
-        var group = _shown as ToolGroup ?? (_shown as Tool)?.Group;
-        Menu.SelectedItem = Menu.MenuItems
-            .OfType<NavigationViewItem>()
-            .First(item => Equals(item.Tag, group));
+    /// <summary>A tool belongs to a group, so the menu always shows where you are.</summary>
+    private void SelectInMenu()
+    {
+        var group = _shown is Tool tool ? App.Toolbox.Arrangement.Current(tool).Group : _shown as ToolGroup;
+
+        // The group of a hidden tool may not be in the menu. Then nothing is selected.
+        Menu.SelectedItem = Equals(_shown, Settings)
+            ? Menu.SettingsItem
+            : Menu.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(item => Equals(item.Tag, group));
     }
 
     private void Menu_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
-        if (args.InvokedItemContainer.Tag is ToolGroup group)
+        if (args.IsSettingsInvoked)
+        {
+            Show(typeof(SettingsPage), Settings);
+        }
+        else if (args.InvokedItemContainer.Tag is ToolGroup group)
         {
             Show(typeof(GroupPage), group);
         }

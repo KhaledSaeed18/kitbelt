@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Kitbelt.Pages">
+    <ScrollViewer>
+        <StackPanel Padding="{StaticResource PagePadding}">
+            <TextBlock
+                AutomationProperties.HeadingLevel="Level1"
+                Style="{ThemeResource TitleTextBlockStyle}"
+                Text="Settings" />
+            <TextBlock
+                Margin="0,4,0,0"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="Turn off the tools you don't need. They leave the menu, the home page and search."
+                TextWrapping="Wrap" />
+
+            <ItemsControl x:Name="Groups" IsTabStop="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:SettingsGroup">
+                        <StackPanel Margin="0,24,0,0" Spacing="4">
+                            <TextBlock
+                                Margin="0,0,0,4"
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind Name}" />
+                            <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Rows}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="local:SettingsRow">
+                                        <Grid
+                                            Margin="0,0,0,4"
+                                            Padding="16,8"
+                                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            ColumnSpacing="16"
+                                            CornerRadius="{ThemeResource ControlCornerRadius}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <FontIcon FontSize="16" Glyph="{x:Bind Icon}" />
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Note, Mode=OneWay}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    TextWrapping="NoWrap"
+                                                    Visibility="{x:Bind local:SettingsPage.WhenAny(Note), Mode=OneWay}" />
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="2"
+                                                AutomationProperties.Name="{x:Bind CustomizeName, Mode=OneWay}"
+                                                Click="Customize_Click"
+                                                Content="Customize…"
+                                                Tag="{x:Bind}" />
+                                            <ToggleSwitch
+                                                Grid.Column="3"
+                                                MinWidth="0"
+                                                AutomationProperties.Name="{x:Bind Name, Mode=OneWay}"
+                                                IsOn="{x:Bind IsShown, Mode=OneWay}"
+                                                OffContent=""
+                                                OnContent=""
+                                                Tag="{x:Bind}"
+                                                Toggled="Shown_Toggled" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -69,7 +69,6 @@
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
-            IsSettingsVisible="False"
             ItemInvoked="Menu_ItemInvoked"
             OpenPaneLength="260">
             <Grid>
