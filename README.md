@@ -51,8 +51,8 @@ letters find the tool, and Enter opens it.
 | Delete | ends the selected process, after asking |
 | Esc | stops aiming at the screen |
 
-Paste a text into search, such as JSON, a token, a date or the path of a file, and it shows the tools
-that fit. Press Enter and the tool opens with the text already in it.
+Paste a text into search, such as JSON, a token, a date, a regex or the path of a file, and it shows the
+tools that fit. Press Enter and the tool opens with the text already in it.
 
 Right-click a tool to pin it to the home page.
 
@@ -131,6 +131,21 @@ text.
 - Anything else in that box is taken as a key, and the result shows HMACs instead.
 - The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
 - SHA-3 needs Windows 11 24H2 or later.
+
+**Regex** tests a regular expression on your text.
+
+- Type the pattern above the boxes. Each match is shown with its line and character, such as `2:7`, and
+  with its groups. The options can show only the matches, ready to copy.
+- `s/old/new/` replaces every match. The new text can hold groups, such as `$1`, `\1` or `${name}`, and
+  `\n` for a new line.
+- By default `^` and `$` stand for the start and end of each line, and capital letters count. The options
+  change both.
+- A pattern pasted as `/error/i` works as in JavaScript: the letters behind it decide, and not the
+  options. Every match is shown, with or without `g`.
+- A mistake is explained in plain words, and a pattern that would run forever is stopped after a second.
+- Patterns are read as in [.NET](https://learn.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference).
+  Other languages differ in a few places: .NET counts groups with a name after all the others, for example.
+- Lines end with `\n`, also when the text was copied with `\r\n`.
 
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
