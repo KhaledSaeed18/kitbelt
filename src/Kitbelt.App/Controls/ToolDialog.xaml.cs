@@ -30,9 +30,10 @@ public sealed partial class ToolDialog : ContentDialog
         Group.ItemsSource = groups;
         Group.SelectedItem = _tool.Group;
         Shown.IsOn = !_arrangement.IsHidden(_tool);
+        Keys.Show("Shortcut, from any app", _tool, _arrangement.ShortcutOf(_tool));
         ShowNote();
 
-        if (_tool.Name != _original.Name || _tool.Group != _original.Group || !Shown.IsOn)
+        if (_tool.Name != _original.Name || _tool.Group != _original.Group || !Shown.IsOn || Keys.Value is not null)
         {
             SecondaryButtonText = "Reset";
         }
@@ -44,7 +45,7 @@ public sealed partial class ToolDialog : ContentDialog
         HiddenNote.Visibility = Shown.IsOn ? Visibility.Collapsed : Visibility.Visible;
 
     private void Save_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args) =>
-        _arrangement.Change(_tool, ToolName.Text, (ToolGroup)Group.SelectedItem, !Shown.IsOn);
+        _arrangement.Change(_tool, ToolName.Text, (ToolGroup)Group.SelectedItem, !Shown.IsOn, Keys.Value);
 
     private void Reset_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args) =>
         _arrangement.Change(_tool, "", _original.Group, hidden: false);

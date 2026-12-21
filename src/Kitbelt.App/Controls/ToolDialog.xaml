@@ -3,13 +3,14 @@
     x:Class="Kitbelt.Controls.ToolDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
     CloseButtonText="Cancel"
     DefaultButton="Primary"
     PrimaryButtonClick="Save_Click"
     PrimaryButtonText="Save"
     SecondaryButtonClick="Reset_Click"
     Style="{StaticResource DefaultContentDialogStyle}">
-    <StackPanel MinWidth="280" Spacing="16">
+    <StackPanel Width="300" Spacing="16">
         <TextBox
             x:Name="ToolName"
             Header="Name"
@@ -20,6 +21,7 @@
             HorizontalAlignment="Stretch"
             DisplayMemberPath="Name"
             Header="Group" />
+        <controls:ShortcutBox x:Name="Keys" />
         <StackPanel>
             <ToggleSwitch
                 x:Name="Shown"
@@ -31,7 +33,8 @@
                 x:Name="HiddenNote"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{ThemeResource CaptionTextBlockStyle}"
-                Text="You can show it again under Settings."
+                Text="You can show it again under Settings. Until then, its shortcut does nothing."
+                TextWrapping="Wrap"
                 Visibility="Collapsed" />
         </StackPanel>
     </StackPanel>
