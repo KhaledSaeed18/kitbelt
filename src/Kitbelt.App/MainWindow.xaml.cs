@@ -18,6 +18,8 @@ public sealed partial class MainWindow : Window
     // Stands for the settings page, as a group or a tool stands for its own.
     private const string Settings = "settings";
 
+    private static nint _handle;
+
     // The group, the tool or the settings on screen, or null on the home page.
     private object? _shown;
     private Control? _focusedBeforeSearch;
@@ -25,6 +27,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        _handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -50,6 +53,9 @@ public sealed partial class MainWindow : Window
 
     public static string IconFile { get; } = Path.Combine(AppContext.BaseDirectory, "Assets", "Kitbelt.ico");
 
+    /// <summary>Whether the user is in this window, and in no other app.</summary>
+    public static bool IsInFront => GetForegroundWindow() == _handle;
+
     /// <summary>Brings the window to the front, wherever it is now.</summary>
     public void Present()
     {
@@ -59,7 +65,7 @@ public sealed partial class MainWindow : Window
         }
 
         Activate();
-        SetForegroundWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        SetForegroundWindow(_handle);
     }
 
     /// <summary>Shows what is wrong above the page, or nothing when there is no message.</summary>
@@ -226,7 +232,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Opens in the middle of the screen, at a size that shows the whole menu.</summary>
     private void SetSize()
     {
-        var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
+        var scale = GetDpiForWindow(_handle) / 96.0;
         var screen = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
         var width = Math.Min((int)(1100 * scale), screen.Width);
         var height = Math.Min((int)(720 * scale), screen.Height);
@@ -246,6 +252,9 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);

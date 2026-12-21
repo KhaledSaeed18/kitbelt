@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Kitbelt.Controls.ShortcutBox"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Unloaded="Box_Unloaded">
+    <StackPanel Spacing="4">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox
+                x:Name="Keys"
+                GotFocus="Keys_GotFocus"
+                IsReadOnly="True"
+                LostFocus="Keys_LostFocus"
+                PlaceholderText="None. Click here and press the keys"
+                PreviewKeyDown="Keys_PreviewKeyDown" />
+            <Button
+                x:Name="ClearButton"
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                VerticalAlignment="Bottom"
+                Click="Clear_Click"
+                Content="Clear" />
+        </Grid>
+        <TextBlock
+            x:Name="Problem"
+            AutomationProperties.LiveSetting="Polite"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>
