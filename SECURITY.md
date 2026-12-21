@@ -11,10 +11,9 @@ There are no releases yet. Only the latest commit on `main` is supported.
 
 **Please don't open a public issue for a security problem.**
 
-Report it privately on GitHub: open the
-[Security tab](https://github.com/KhaledSaeed18/kitbelt/security) and choose **Report a vulnerability**. If the
-button isn't there, contact the maintainer through the
-[GitHub profile](https://github.com/KhaledSaeed18), without the details, to agree on a private way.
+Report it privately on GitHub:
+[Report a vulnerability](https://github.com/KhaledSaeed18/kitbelt/security/advisories/new). Only the maintainer
+can see it.
 
 It helps to include:
 
