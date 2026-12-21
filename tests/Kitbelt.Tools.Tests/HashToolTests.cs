@@ -124,6 +124,61 @@ public class HashToolTests
     [Fact]
     public void Gives_nothing_for_nothing() => Assert.Equal("", Run("").Text);
 
+    [Theory]
+    [InlineData("5d:41:40:2a:bc:4b:2a:76:b9:71:9d:91:10:17:c5:92")]
+    [InlineData("5D-41-40-2A-BC-4B-2A-76-B9-71-9D-91-10-17-C5-92")]
+    public void Compares_with_a_hash_in_pairs(string hash) =>
+        Assert.Equal("Matches MD5", Run("hello", field: hash).Note);
+
+    [Fact]
+    public void Reads_a_file_that_another_program_writes()
+    {
+        var path = Path.GetTempFileName();
+
+        try
+        {
+            using var writer = new FileStream(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
+            writer.Write("hello"u8);
+            writer.Flush();
+
+            Assert.Equal(HelloSha256, Run(path, show: "SHA-256").Text);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Gives_a_large_file_the_same_hashes_as_dotnet()
+    {
+        var bytes = new byte[5_000_003];
+        new Random(1).NextBytes(bytes);
+        var path = Path.GetTempFileName();
+
+        try
+        {
+            File.WriteAllBytes(path, bytes);
+            var expected = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
+
+            Assert.Matches($"(?m)^SHA-256 +{expected}$", Run(path).Text);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Takes_a_key_of_several_words_as_a_key() =>
+        Assert.Equal("HMAC with the key", Run("hello", field: "correct horse deadbeef staple").Note);
+
+    [Theory]
+    [InlineData("//a comment")]
+    [InlineData(@"\\server")]
+    public void Does_not_look_for_a_pc_with_that_name(string text) =>
+        Assert.Equal("Of the text, as UTF-8", Run(text).Note);
+
     private static TextResult Run(
         string text,
         string field = "",

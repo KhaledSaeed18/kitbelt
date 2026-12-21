@@ -10,6 +10,10 @@ internal static class Digests
 {
     public const string Crc = "CRC-32";
 
+    // One processor stays free, so the PC doesn't get slow meanwhile.
+    private static readonly ParallelOptions Sharing =
+        new() { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) };
+
     /// <summary>All of them, in the order they are shown.</summary>
     public static IReadOnlyList<string> Names { get; } =
         ["MD5", "SHA-1", "SHA-256", "SHA-384", "SHA-512", "SHA3-256", "SHA3-512", Crc];
@@ -40,12 +44,22 @@ internal static class Digests
         {
             while ((read = data.Read(buffer)) > 0)
             {
-                foreach (var (_, hash) in hashes)
-                {
-                    hash.AppendData(buffer, 0, read);
-                }
+                // Each hash has its own work, so for a large file they share the processors.
+                var length = read;
+                var work = hashes.Select(hash => (Action)(() => hash.Hash.AppendData(buffer, 0, length)))
+                    .Append(() => crc?.Append(buffer.AsSpan(0, length)));
 
-                crc?.Append(buffer.AsSpan(0, read));
+                if (length == buffer.Length)
+                {
+                    Parallel.ForEach(work, Sharing, append => append());
+                }
+                else
+                {
+                    foreach (var append in work)
+                    {
+                        append();
+                    }
+                }
             }
 
             return

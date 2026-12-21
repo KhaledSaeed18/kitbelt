@@ -86,7 +86,7 @@ public static partial class HashTool
 
         try
         {
-            using var data = file is null ? new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : (Stream)file.OpenRead();
+            using var data = file is null ? (Stream)new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : OpenShared(file);
 
             // A hash to compare with is looked for among all of them, whichever is shown.
             digests = Digests.Of(data, expected is null && show != All ? [show] : Digests.Names, key);
@@ -118,10 +118,18 @@ public static partial class HashTool
     /// </summary>
     private static byte[]? ExpectedHash(string text)
     {
-        foreach (var word in text.Split((char[])[' ', '\t'], StringSplitOptions.RemoveEmptyEntries))
+        var words = text.Split((char[])[' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+
+        foreach (var word in words)
         {
             var hash = NamedHash().Replace(word, "");
             byte[]? bytes = null;
+
+            // Certificates and .NET write 2c:f2:4d or 2C-F2-4D.
+            if (InPairs().IsMatch(word))
+            {
+                hash = word.Replace(":", "").Replace("-", "");
+            }
 
             if (hash.Length % 2 == 0 && hash.All(char.IsAsciiHexDigit))
             {
@@ -137,7 +145,8 @@ public static partial class HashTool
                 }
             }
 
-            if (bytes is not null && Sizes.Contains(bytes.Length))
+            // A CRC-32 is so short that a word such as deadbeef in a longer key looks the same.
+            if (bytes is not null && Sizes.Contains(bytes.Length) && (bytes.Length > 4 || words.Length <= 2))
             {
                 return bytes;
             }
@@ -149,12 +158,25 @@ public static partial class HashTool
     [GeneratedRegex("^[A-Za-z0-9]{2,12}[:-]")]
     private static partial Regex NamedHash();
 
+    [GeneratedRegex("^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){3,}$")]
+    private static partial Regex InPairs();
+
+    /// <summary>Also opens a file that another program is writing to right now, such as a log.</summary>
+    private static FileStream OpenShared(FileInfo file) =>
+        file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
     /// <summary>The file, when the input is the full path of one, as Explorer's "Copy as path" gives it.</summary>
     private static FileInfo? FileIn(string text)
     {
         var path = text.Trim().Trim('"');
 
-        if (path.Contains('\n') || path.Length < 4 || !Path.IsPathFullyQualified(path))
+        // A comment such as //example isn't a path, but Windows would look for a PC with that name. The same
+        // goes for \\server without a file.
+        if (path.Contains('\n')
+            || path.StartsWith("//", StringComparison.Ordinal)
+            || path.StartsWith(@"\\.\", StringComparison.Ordinal)
+            || !Path.IsPathFullyQualified(path)
+            || Path.GetPathRoot(path)!.Length >= path.Length - 1)
         {
             return null;
         }
