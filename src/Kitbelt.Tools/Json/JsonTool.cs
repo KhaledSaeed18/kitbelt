@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kitbelt.Core;
 
 namespace Kitbelt.Tools.Json;
@@ -42,7 +43,7 @@ public static class JsonTool
         {
             // Files from Windows can start with an invisible mark that isn't JSON.
             var text = input.Text[0] == '\uFEFF' ? ' ' + input.Text[1..] : input.Text;
-            var source = JsonSource.Read(text);
+            var source = JsonSource.ReadLines(text);
             var writer = new JsonWriter(
                 input.Options[Indent] switch
                 {
@@ -68,7 +69,8 @@ public static class JsonTool
     }
 
     private static string Describe(JsonSource source, string indent) =>
-        source.HasComments ? indent == "One line" ? "Comments left out" : "JSON with comments"
+        source.IsLines ? string.Create(CultureInfo.InvariantCulture, $"JSON Lines, {source.Document.Entries.Count:N0} values")
+        : source.HasComments ? indent == "One line" ? "Comments left out" : "JSON with comments"
         : source.HasExtraComma ? "Extra comma left out"
         : "Valid JSON";
 

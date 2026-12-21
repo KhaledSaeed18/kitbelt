@@ -4,18 +4,47 @@ using System.Text.Json;
 namespace Kitbelt.Tools.Json;
 
 /// <summary>JSON that was read from a text, together with what strict JSON wouldn't allow in it.</summary>
-/// <param name="Document">An array with the JSON as its only entry, so comments around it have a place.</param>
+/// <param name="Document">
+/// An array with the JSON as its only entry, so comments around it have a place. JSON Lines, as logs and
+/// data exports use it, has one entry for each value.
+/// </param>
 internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasExtraComma)
 {
     private const int MaxDepth = 1000;
 
-    public JsonItem Root => Document.Entries[0].Value;
+    public bool IsLines => Document.Entries.Count > 1;
+
+    /// <summary>The JSON itself. For JSON Lines, a list of all the values.</summary>
+    public JsonItem Root => IsLines ? Document : Document.Entries[0].Value;
+
+    /// <summary>Reads JSON, or JSON Lines: several objects or lists, each one starting on a line of its own.</summary>
+    /// <exception cref="JsonMistake">The text is neither.</exception>
+    public static JsonSource ReadLines(string text)
+    {
+        try
+        {
+            return Read(text);
+        }
+        catch (JsonMistake mistake)
+        {
+            try
+            {
+                return Read(text, Options with { AllowMultipleValues = true });
+            }
+            catch (JsonMistake later) when (later.Position <= mistake.Position)
+            {
+                throw mistake;
+            }
+        }
+    }
 
     /// <exception cref="JsonMistake">The text isn't JSON.</exception>
-    public static JsonSource Read(string text)
+    public static JsonSource Read(string text) => Read(text, Options);
+
+    private static JsonSource Read(string text, JsonReaderOptions options)
     {
         var bytes = Encoding.UTF8.GetBytes(text);
-        var reader = new Utf8JsonReader(bytes, Options);
+        var reader = new Utf8JsonReader(bytes, options);
 
         // The containers that are open, and where each one starts.
         var open = new Stack<(JsonItem Item, int Start)>();
@@ -60,6 +89,16 @@ internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasE
 
                     default:
                         var item = ToItem(reader);
+                        var isNext = open.Count == 1 && open.Peek().Item.Entries.Count > 0;
+
+                        if (isNext && !(item.IsContainer
+                            && open.Peek().Item.Entries[0].Value.IsContainer
+                            && bytes.AsSpan(end, start - end).Contains((byte)'\n')))
+                        {
+                            // Reported by the reader that allows only one value.
+                            throw new JsonMistake("", 0);
+                        }
+
                         last = new JsonEntry(writtenName, name, item) { Before = [.. comments] };
                         open.Peek().Item.Entries.Add(last);
                         comments.Clear();

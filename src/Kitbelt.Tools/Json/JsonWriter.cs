@@ -10,8 +10,24 @@ internal sealed class JsonWriter(string? indent, bool sort)
 
     public string Write(JsonSource source)
     {
-        WriteEntries(source.Document, 0);
-        return Finish();
+        if (!source.IsLines)
+        {
+            WriteEntries(source.Document, 0);
+            return Finish();
+        }
+
+        var parts = source.Document.Entries.Select(entry =>
+        {
+            WriteEntries(new JsonItem(JsonKind.Array) { Entries = [entry] }, 0);
+            return Finish();
+        }).ToList();
+
+        if (indent is not null)
+        {
+            parts.AddRange(source.Document.EndComments);
+        }
+
+        return string.Join('\n', parts);
     }
 
     public string Write(JsonItem item)

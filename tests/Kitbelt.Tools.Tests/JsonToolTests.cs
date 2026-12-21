@@ -182,6 +182,25 @@ public class JsonToolTests
         return result.Text;
     }
 
+    [Theory]
+    [InlineData("2 spaces", "{\n  \"a\": 1\n}\n[\n  2\n]")]
+    [InlineData("One line", "{\"a\":1}\n[2]")]
+    public void Formats_json_lines(string indent, string expected)
+    {
+        var result = Run("{\"a\": 1}\n\n[2]\n", indent: indent);
+
+        Assert.Equal(expected, result.Text);
+        Assert.Equal("JSON Lines, 2 values", result.Note);
+    }
+
+    [Fact]
+    public void Searches_json_lines_as_one_list() =>
+        Assert.Equal("[2]", Run("{\"a\": 1}\n{\"a\": 2}", "$[?@.a > 1].a", indent: "One line").Text);
+
+    [Fact]
+    public void Shows_the_broken_line_of_json_lines() =>
+        Assert.Equal(15, Run("{\"a\": 1}\n{\"a\": }").Problem?.Position);
+
     private static TextResult Run(
         string text, string path = "", string indent = "2 spaces", string order = "Keep their order") =>
         JsonTool.Tool.Run(new(text, path, new Dictionary<string, string> { ["indent"] = indent, ["order"] = order }));
