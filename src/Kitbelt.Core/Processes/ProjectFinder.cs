@@ -18,12 +18,12 @@ public sealed class ProjectFinder(string home)
 
         // Only a drive has no folder above it.
         var above = Path.GetDirectoryName(folder);
-        var project = above is null ? null : IsProject(folder) ? new Project(folder) : Find(above);
+        var project = above is null ? null : IsProject(folder, home) ? new Project(folder) : Find(above);
 
         return _found[folder] = project;
     }
 
-    private bool IsProject(string folder) =>
+    internal static bool IsProject(string folder, string home) =>
         !folder.Equals(home, StringComparison.OrdinalIgnoreCase)
         // In a worktree or a submodule, .git is a file.
         && Path.Exists(Path.Combine(folder, ".git"));
