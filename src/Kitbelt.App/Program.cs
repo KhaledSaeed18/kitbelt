@@ -15,7 +15,11 @@ public static class Program
         using var running = new RunningKitbelt(options.SettingsFolder);
         if (!running.IsFirst)
         {
-            running.ShowFirst();
+            if (!options.IsHidden)
+            {
+                running.ShowFirst();
+            }
+
             return;
         }
 

@@ -25,6 +25,10 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         _shell = new Shell(_options, _name);
-        _shell.ShowWindow();
+
+        if (!_options.IsHidden)
+        {
+            _shell.ShowWindow();
+        }
     }
 }
