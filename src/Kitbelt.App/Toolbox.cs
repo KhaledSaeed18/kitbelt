@@ -3,13 +3,27 @@ using Kitbelt.Core;
 namespace Kitbelt;
 
 /// <summary>What the window, the pages and search share.</summary>
-public sealed class Toolbox(IReadOnlyList<Tool> tools)
+public sealed class Toolbox
 {
-    public ToolCatalog Catalog { get; } = new(ToolGroups.All, tools);
+    public Toolbox(IReadOnlyList<Tool> tools)
+    {
+        Catalog = new(ToolGroups.All, tools);
+        Search = new(tools);
+        Home = new(tools);
+        Arrangement = new(tools);
+        Arrangement.Changed += UseArrangement;
+    }
 
-    public ToolSearch Search { get; } = new(tools);
+    /// <summary>What the user chose to see, and under which name and in which group.</summary>
+    public ToolArrangement Arrangement { get; }
 
-    public HomeTools Home { get; } = new(tools);
+    /// <summary>The tools that are shown.</summary>
+    public ToolCatalog Catalog { get; private set; }
+
+    /// <inheritdoc cref="Catalog"/>
+    public ToolSearch Search { get; private set; }
+
+    public HomeTools Home { get; }
 
     public ToolOptions Options { get; } = new();
 
@@ -23,9 +37,20 @@ public sealed class Toolbox(IReadOnlyList<Tool> tools)
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
 
+    /// <summary>Raised when the tools that are shown, their names or their groups are different.</summary>
+    public event Action? Arranged;
+
     public void Open(Tool tool)
     {
         Home.MarkUsed(tool);
-        ToolOpened?.Invoke(tool);
+        ToolOpened?.Invoke(Arrangement.Current(tool));
+    }
+
+    private void UseArrangement()
+    {
+        Catalog = new(ToolGroups.All, Arrangement.Shown);
+        Search = new(Arrangement.Shown);
+        Home.Use(Arrangement.Shown);
+        Arranged?.Invoke();
     }
 }

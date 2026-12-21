@@ -371,7 +371,7 @@ public sealed partial class ListPage : Page
 
     private static ActionResult? Show(ShowAction show)
     {
-        if (App.Toolbox.Catalog.Tools.FirstOrDefault(tool => tool.Id == show.ToolId) is { } tool)
+        if (App.Toolbox.Arrangement.Find(show.ToolId) is { } tool)
         {
             _handed = show.Search;
             App.Toolbox.Open(tool);

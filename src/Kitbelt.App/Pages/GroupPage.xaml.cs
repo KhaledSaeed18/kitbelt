@@ -16,6 +16,9 @@ public sealed partial class GroupPage : Page
     public GroupPage()
     {
         InitializeComponent();
+
+        Loaded += (_, _) => App.Toolbox.Arranged += ShowTools;
+        Unloaded += (_, _) => App.Toolbox.Arranged -= ShowTools;
     }
 
     public static Visibility WhenNamed(string? section) =>
@@ -24,11 +27,8 @@ public sealed partial class GroupPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _group = (ToolGroup)e.Parameter;
-
-        var sections = App.Toolbox.Catalog.SectionsIn(_group);
         GroupName.Text = _group.Name;
-        Sections.ItemsSource = sections;
-        EmptyText.Visibility = sections.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ShowTools();
 
         if (_group == ToolGroups.Mine)
         {
@@ -43,6 +43,13 @@ public sealed partial class GroupPage : Page
                 Scroller.ChangeView(null, offset, null, disableAnimation: true);
             };
         }
+    }
+
+    private void ShowTools()
+    {
+        var sections = App.Toolbox.Catalog.SectionsIn(_group!);
+        Sections.ItemsSource = sections;
+        EmptyText.Visibility = sections.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)

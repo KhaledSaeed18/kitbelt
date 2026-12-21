@@ -64,7 +64,7 @@ internal sealed class Shell
                 new(Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
                 new(),
                 .. App.Toolbox.Background.On.Select(tool =>
-                    new TrayEntry($"Turn off {tool.Name}", () => App.Toolbox.Background.Stop(tool))),
+                    new TrayEntry($"Turn off {NameOf(tool)}", () => App.Toolbox.Background.Stop(tool))),
                 new("Start with Windows", ToggleStart, _start.IsOn),
                 new("Edit settings file", OpenSettings),
                 new("Quit Kitbelt", Quit),
@@ -75,9 +75,10 @@ internal sealed class Shell
         UseSettings();
         App.Toolbox.Home.Changed += SaveHome;
         App.Toolbox.Options.Changed += SaveOptions;
+        App.Toolbox.Arrangement.Changed += SaveArrangement;
         App.Toolbox.ToolOpened += Open;
         App.Toolbox.Background.Changed += ShowTip;
-        App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{tool.Name} is off", reason);
+        App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
 
         // What was typed, and what runs in the background, is worth more than a clean end.
         Application.Current.UnhandledException += (_, mistake) =>
@@ -92,6 +93,8 @@ internal sealed class Shell
         _shortcutProblem is null ? Core.Shortcut.Parse(_storage.Settings.Value.Shortcut) : null;
 
     public void ShowWindow() => _window.Present();
+
+    private static string NameOf(Tool tool) => App.Toolbox.Arrangement.Current(tool).Name;
 
     /// <summary>The tools of a file. Those that are built in already work there too.</summary>
     private static IReadOnlyList<Tool> ReadTools(string file) =>
@@ -166,6 +169,7 @@ internal sealed class Shell
 
         App.Toolbox.Shortcut = Shortcut;
         App.Toolbox.Options.Restore(settings.Tools);
+        App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
         ShowTip();
         ShowProblem();
@@ -176,7 +180,7 @@ internal sealed class Shell
     {
         var background = App.Toolbox.Background;
         var tip = background.On.FirstOrDefault() is { } tool
-            ? $"{tool.Name}: {background.Describe(tool)}"
+            ? $"{NameOf(tool)}: {background.Describe(tool)}"
             : Shortcut is { } keys ? $"Kitbelt ({keys} to search)" : "Kitbelt";
 
         if (tip != _tip)
@@ -210,6 +214,20 @@ internal sealed class Shell
         if (chosen != _storage.Settings.Value.Tools)
         {
             _storage.Settings.Save(_storage.Settings.Value with { Tools = chosen });
+            ShowProblem();
+        }
+    }
+
+    private void SaveArrangement()
+    {
+        var chosen = App.Toolbox.Arrangement;
+        var settings = _storage.Settings.Value;
+
+        if (chosen.Hidden != settings.Hidden || chosen.Names != settings.Names || chosen.Groups != settings.Groups)
+        {
+            _storage.Settings.Save(
+                settings with { Hidden = chosen.Hidden, Names = chosen.Names, Groups = chosen.Groups });
+            ShowTip();
             ShowProblem();
         }
     }
