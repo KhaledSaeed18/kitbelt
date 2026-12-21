@@ -27,4 +27,14 @@ public class ShortcutTests
     [InlineData("Hyper+K")]
     [InlineData("Ctrl++K")]
     public void Refuses_what_cannot_work(string text) => Assert.Null(Shortcut.Parse(text));
+
+    [Fact]
+    public void Takes_the_keys_that_are_held()
+    {
+        const int comma = 0xBC;
+
+        Assert.Equal(Shortcut.Parse("Ctrl+Alt+J"), Shortcut.From(ShortcutModifiers.Ctrl | ShortcutModifiers.Alt, 'J'));
+        Assert.Null(Shortcut.From(ShortcutModifiers.Shift, 'J'));
+        Assert.Null(Shortcut.From(ShortcutModifiers.Ctrl | ShortcutModifiers.Alt, comma));
+    }
 }

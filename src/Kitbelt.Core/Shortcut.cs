@@ -42,11 +42,12 @@ public sealed record Shortcut(ShortcutModifiers Modifiers, int Key)
             modifiers |= modifier;
         }
 
-        // Without one of these, the shortcut would swallow a key that people type with.
-        var safe = (modifiers & (ShortcutModifiers.Ctrl | ShortcutModifiers.Alt | ShortcutModifiers.Win)) != 0;
-
-        return safe && Keys.TryGetValue(parts[^1], out var key) ? new Shortcut(modifiers, key) : null;
+        return IsSafe(modifiers) && Keys.TryGetValue(parts[^1], out var key) ? new Shortcut(modifiers, key) : null;
     }
+
+    /// <summary>A shortcut from the keys that are held, or null when it can't work everywhere.</summary>
+    public static Shortcut? From(ShortcutModifiers modifiers, int key) =>
+        IsSafe(modifiers) && Keys.ContainsValue(key) ? new Shortcut(modifiers, key) : null;
 
     public override string ToString()
     {
@@ -56,6 +57,10 @@ public sealed record Shortcut(ShortcutModifiers Modifiers, int Key)
 
         return string.Join('+', names.Append(Keys.First(key => key.Value == Key).Key));
     }
+
+    /// <summary>Without one of these, a shortcut would swallow a key that people type with.</summary>
+    private static bool IsSafe(ShortcutModifiers modifiers) =>
+        (modifiers & (ShortcutModifiers.Ctrl | ShortcutModifiers.Alt | ShortcutModifiers.Win)) != 0;
 
     private static Dictionary<string, int> AllKeys()
     {
