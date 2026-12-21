@@ -9,7 +9,7 @@ public class ListSearchTests
             new("1", "node") { Mark = "Ports 3000, 9229", Detail = "node server.js", Numbers = [3000, 9229], ExactNumber = 4120 },
             new("2", "postgres") { Numbers = [5432] },
         ]),
-        new("other", "Other programs", [new("3", "Code") { Detail = "Code.exe", ExactNumber = 30004 }]),
+        new("other", "Other programs", [new("3", "Code") { Detail = "Code.exe --support 5432", ExactNumber = 30004 }]),
     ];
 
     [Theory]
@@ -23,6 +23,8 @@ public class ListSearchTests
     [InlineData("localhost:3000", "1")]
     [InlineData("http://127.0.0.1:3000/login?a=1", "1")]
     [InlineData("[::1]:5432", "2")]
+    [InlineData("5432", "2 3")]
+    [InlineData("port 5432", "2")]
     [InlineData("4120", "1")]
     [InlineData("412", "")]
     [InlineData("30004", "3")]
