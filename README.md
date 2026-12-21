@@ -147,6 +147,20 @@ text.
   Other languages differ in a few places: .NET counts groups with a name after all the others, for example.
 - Lines end with `\n`, also when the text was copied with `\r\n`.
 
+**Compare texts** shows what differs between two texts, lists or files.
+
+- Lines that are only in the first text start with `-`, and those only in the second with `+`. Marks below a
+  changed line show which words are different.
+- The number in front is that of the line in its own text. Same lines have the number of the first text.
+- Texts with very long lines are compared word by word instead, with `[-what is gone-]` and
+  `{+what is new+}`. The options can choose this for any text.
+- As lists, the order doesn't matter, and the result shows what is only in one of them. An item that is
+  there twice counts once.
+- The options can also show everything, and ignore spaces, empty lines and capital letters.
+- When only spaces or only capital letters differ, it says so.
+- Paste the path of a file into either box to compare what is in it.
+- Whether lines end with `\n` or `\r\n` makes no difference.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port, such as `3000` or `localhost:3000`, to see what uses it, or that it is free. Names,
