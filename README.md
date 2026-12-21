@@ -24,7 +24,7 @@ letters find the tool, and Enter opens it.
 
 > [!NOTE]
 > Kitbelt is in early development. The window, the menu, search and the shortcut work, and so do
-> the first seven tools. This page describes where it is heading.
+> the tools described below. This page describes where it is heading.
 
 ## What it is built around
 
@@ -51,6 +51,9 @@ letters find the tool, and Enter opens it.
 | Delete | ends the selected process, after asking |
 | Esc | stops aiming at the screen |
 
+Paste a text into search, such as JSON, a token, a date or the path of a file, and it shows the tools
+that fit. Press Enter and the tool opens with the text already in it.
+
 Right-click a tool to pin it to the home page.
 
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
@@ -66,6 +69,7 @@ you type. What you paste stays on your PC and is never saved.
 - Numbers and texts stay exactly as they were written, and comments stay where they are.
 - A mistake is explained in plain words, with a button that shows the place.
 - Search with [JSONPath](https://www.rfc-editor.org/rfc/rfc9535), such as `$.items[?@.price < 10].name`.
+- JSON Lines, with one value on each line, works too. A search looks through all of them.
 - Under Options you choose the indent, or everything on one line, and whether to sort the names.
 
 **JSON and YAML** turns one into the other. It sees by itself which one you pasted.
@@ -77,7 +81,7 @@ you type. What you paste stays on your PC and is never saved.
 **Dates and Unix time** shows a date in every form: Unix time, ISO 8601, your time and another time zone.
 
 - It reads what programs and people write, such as `1766188800`, `Sun, 20 Dec 2026 09:30:00 GMT`,
-  `9 pm Tokyo` or `now`.
+  `9 pm Tokyo`, `tomorrow 15:00` or `now`.
 - Type a city above the boxes to see the same moment there.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - The time zones come from Windows, so they are as up to date as your PC.
@@ -93,6 +97,7 @@ you type. What you paste stays on your PC and is never saved.
 
 - It sees by itself whether you pasted text or Base64. The options can tell it which way to go.
 - Decoding takes both alphabets, with or without = at the end, and with line breaks.
+- An address such as `data:text/plain;base64,...` is decoded as well.
 - Packed with GZip, it is unpacked too. The options can pack text before it is encoded.
 - Text that Windows wrote with two bytes for each letter, such as PowerShell's `-EncodedCommand`, is
   read as well.
@@ -117,15 +122,17 @@ text.
 **Hashes** shows MD5, SHA-1, SHA-2, SHA-3 and CRC-32 of a text or a file at once.
 
 - Paste the path of a file, as Explorer's **Copy as path** gives it, to get the hashes of the file.
-- Paste a hash into the box above to compare. It may be in hex or Base64, and with the file name
-  around it as `sha256sum` writes it. The note says which hash matches.
+- Paste a hash into the box above to compare. It may be in hex, also with `:` or `-` between the pairs,
+  or in Base64, and with the file name around it as `sha256sum` writes it. The note says which hash
+  matches.
 - Anything else in that box is taken as a key, and the result shows HMACs instead.
 - The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
 - SHA-3 needs Windows 11 24H2 or later.
 
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
-- Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
+- Type a port, such as `3000` or `localhost:3000`, to see what uses it, or that it is free. Names,
+  projects and process numbers work too.
 - **End** asks first. A program with a window gets the chance to save, as if you closed it yourself.
 - The menu of a row opens its address in the browser or its folder, and copies its command.
 - What belongs to Windows or runs as administrator is listed, but Kitbelt can't end it.
@@ -147,8 +154,8 @@ and its menu turns it off.
 
 **Keep awake** stops your PC from going to sleep.
 
-- Choose a time, or type a port or a program to stay awake for as long as it runs. A short restart of
-  a server doesn't end it.
+- Choose a time or type one, such as `45 min`. Or type a port or a program to stay awake for as long
+  as it runs. A short restart of a server doesn't end it.
 - Kitbelt tells you when it ends by itself.
 - Under Options you choose whether the screen stays on too.
 - Closing the lid or choosing Sleep still works, and quitting Kitbelt ends it.
