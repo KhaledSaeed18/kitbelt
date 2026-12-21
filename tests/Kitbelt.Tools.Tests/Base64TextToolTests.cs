@@ -206,6 +206,15 @@ public class Base64TextToolTests
         Assert.Null(Run("  \n").Problem);
     }
 
+    [Fact]
+    public void Encodes_spaces_when_asked_to() => Assert.Equal("ICA=", Run("  ", way: "Encode").Text);
+
+    [Theory]
+    [InlineData("data:text/plain;base64,SGVsbG8sIHdvcmxkIQ==")]
+    [InlineData("data:;base64,SGVsbG8sIHdvcmxkIQ")]
+    [InlineData("DATA:text/plain;charset=utf-8;BASE64,SGVsbG8sIHdvcmxkIQ==")]
+    public void Decodes_the_address_of_a_small_file(string address) => Assert.Equal(Hello, Run(address).Text);
+
     private static TextResult Run(
         string text,
         string way = "Decide by itself",

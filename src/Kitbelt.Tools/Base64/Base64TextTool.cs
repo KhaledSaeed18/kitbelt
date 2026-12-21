@@ -46,7 +46,8 @@ public static class Base64TextTool
 
     private static TextResult Run(TextInput input)
     {
-        if (string.IsNullOrWhiteSpace(input.Text))
+        // Spaces alone can be encoded, but only for someone who asks for it.
+        if (input.Text.Length == 0 || (string.IsNullOrWhiteSpace(input.Text) && input.Options[Way] != Encode))
         {
             return TextResult.Empty;
         }
@@ -105,7 +106,7 @@ public static class Base64TextTool
         }
 
         // Words with spaces between them are made of Base64 letters too, and so are short ones.
-        if (!sure && (!read.IsExact || read.HasSpaces || read.Bytes.Length < ShortBytes && !read.HasEquals))
+        if (!sure && (!read.IsExact || read.HasSpaces || read.Bytes.Length < ShortBytes && !read.IsMarked))
         {
             return null;
         }

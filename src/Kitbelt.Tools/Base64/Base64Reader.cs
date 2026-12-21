@@ -15,8 +15,8 @@ internal sealed class Base64Mistake(string message, int? position = null) : Exce
 /// and no stray bits at the end. A text that only happens to be made of the same letters rarely is.
 /// </param>
 /// <param name="HasSpaces">Whether spaces or tabs are inside it. Line breaks don't count.</param>
-/// <param name="HasEquals">Whether it ends with =, which only Base64 does.</param>
-internal sealed record Base64Bytes(byte[] Bytes, bool IsExact, bool HasSpaces, bool HasEquals);
+/// <param name="IsMarked">Whether it ends with = or starts with data:, which only Base64 does.</param>
+internal sealed record Base64Bytes(byte[] Bytes, bool IsExact, bool HasSpaces, bool IsMarked);
 
 /// <summary>Reads Base64 in both alphabets, with or without = at the end, and with line breaks.</summary>
 internal static class Base64Reader
@@ -27,6 +27,8 @@ internal static class Base64Reader
     public static Base64Bytes Read(string text)
     {
         var (start, end) = Inside(text);
+        var beforeData = start;
+        start = AfterDataMark(text, start, end);
         var letters = new StringBuilder(end - start);
         var hasSpaces = false;
         var standard = false;
@@ -91,7 +93,7 @@ internal static class Base64Reader
             && (equals == 0 || equals == missing)
             && StrayBits(letters, missing) == 0;
 
-        return new Base64Bytes(bytes, isExact, hasSpaces, equals > 0);
+        return new Base64Bytes(bytes, isExact, hasSpaces, equals > 0 || start > beforeData);
     }
 
     /// <summary>Leaves out quotes and a comma around it, as when it is copied out of code.</summary>
@@ -117,6 +119,19 @@ internal static class Base64Reader
         }
 
         return (start, end);
+    }
+
+    /// <summary>Web pages write small files as data:text/plain;base64,SGVsbG8=</summary>
+    private static int AfterDataMark(string text, int start, int end)
+    {
+        const string mark = ";base64,";
+        var inside = text.AsSpan(start, end - start);
+
+        return inside.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+            && inside.IndexOf(',') is >= 0 and var comma
+            && inside[..(comma + 1)].EndsWith(mark, StringComparison.OrdinalIgnoreCase)
+                ? start + comma + 1
+                : start;
     }
 
     /// <summary>The bits of the last letter that don't fit into a whole byte. An encoder makes them 0.</summary>
