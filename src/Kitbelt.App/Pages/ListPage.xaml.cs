@@ -117,7 +117,10 @@ public sealed partial class ListPage : Page
             catch (Exception problem)
             {
                 // Windows may not answer this time. What is on screen stays, and it tries again soon.
-                Nothing.Text = _sections is null ? $"The list can't be read right now. {problem.Message}" : "";
+                if (_sections is null)
+                {
+                    Nothing.Text = $"The list can't be read right now. {problem.Message}";
+                }
             }
         }
 

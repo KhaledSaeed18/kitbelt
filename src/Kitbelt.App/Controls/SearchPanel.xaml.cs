@@ -17,8 +17,8 @@ public sealed partial class SearchPanel : UserControl
     // A text that the box of one line can't hold, and what the box shows instead.
     private (string Text, string Shown)? _pasted;
 
-    // What the first results can start with. Null when they were only found by name.
-    private string? _forTools;
+    // The text that the first results fit, and how many of them there are. The others were found by name.
+    private string _forTools = "";
     private int _fitting;
 
     public SearchPanel()
@@ -54,9 +54,9 @@ public sealed partial class SearchPanel : UserControl
         var isFitting = Results.Items.IndexOf(tool) < _fitting;
         Closed?.Invoke();
 
-        if (isFitting && tool is TextTool textTool && _forTools is { } text)
+        if (isFitting && tool is TextTool textTool)
         {
-            TextPage.Hand(textTool, text);
+            TextPage.Hand(textTool, _forTools);
         }
 
         App.Toolbox.Open(tool);
