@@ -114,6 +114,15 @@ text.
 - Paste ids, one on each line, to see what kind they are and when they were made. A ULID is shown as a
   UUID too, and a UUID of version 7 as a ULID.
 
+**Hashes** shows MD5, SHA-1, SHA-2, SHA-3 and CRC-32 of a text or a file at once.
+
+- Paste the path of a file, as Explorer's **Copy as path** gives it, to get the hashes of the file.
+- Paste a hash into the box above to compare. It may be in hex or Base64, and with the file name
+  around it as `sha256sum` writes it. The note says which hash matches.
+- Anything else in that box is taken as a key, and the result shows HMACs instead.
+- The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
+- SHA-3 needs Windows 11 24H2 or later.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port to see what uses it, or that it is free. Names, projects and process numbers work too.
