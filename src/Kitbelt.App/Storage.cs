@@ -6,15 +6,18 @@ namespace Kitbelt;
 /// <summary>The folder with the settings and what Kitbelt remembers.</summary>
 public sealed class Storage
 {
+    private const int MaxTries = 10;
+
     private readonly FileSystemWatcher _watcher;
     private readonly DispatcherQueueTimer _pause;
+    private int _tries;
 
     public Storage(string folder)
     {
         Directory.CreateDirectory(folder);
 
         Settings = new(Path.Combine(folder, "settings.json"), SettingsJson.Readable.Settings);
-        Memory = new(Path.Combine(folder, "memory.json"), SettingsJson.Readable.Memory);
+        Memory = new(Path.Combine(folder, "memory.json"), SettingsJson.Readable.Memory, isEdited: false);
         Settings.Load();
         Memory.Load();
 
@@ -31,11 +34,27 @@ public sealed class Storage
         _pause.IsRepeating = false;
         _pause.Tick += (_, _) =>
         {
-            if (Settings.Load())
+            var isDifferent = Settings.Load();
+
+            // Another program, such as a virus scanner, only needs a moment.
+            if (Settings.IsInUse && _tries++ < MaxTries)
+            {
+                _pause.Start();
+                return;
+            }
+
+            _tries = 0;
+
+            if (isDifferent)
             {
                 SettingsEdited?.Invoke();
             }
         };
+
+        if (Settings.IsInUse)
+        {
+            _pause.Start();
+        }
 
         // The watcher calls from another thread. A lambda, because WinUI can't take _pause.Start itself.
         void Restart() => queue.TryEnqueue(() => _pause.Start());

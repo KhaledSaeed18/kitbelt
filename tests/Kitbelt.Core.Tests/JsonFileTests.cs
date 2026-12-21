@@ -41,6 +41,54 @@ public sealed class JsonFileTests : IDisposable
     }
 
     [Fact]
+    public void Saves_again_after_the_file_was_in_use()
+    {
+        _file.Save(new Settings { Shortcut = "Alt+1" });
+
+        using (File.Open(_file.Path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            _file.Save(new Settings { Shortcut = "Alt+2" });
+            Assert.NotNull(_file.Problem);
+        }
+
+        _file.Save(new Settings { Shortcut = "Alt+3" });
+
+        Assert.Null(_file.Problem);
+        Assert.Contains("Alt+3", File.ReadAllText(_file.Path));
+    }
+
+    [Fact]
+    public void Does_not_overwrite_a_file_it_could_not_read()
+    {
+        Write("""{ "shortcut": "Alt+1" }""");
+
+        using (File.Open(_file.Path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            _file.Load();
+        }
+
+        Assert.True(_file.IsInUse);
+        _file.Save(new Settings());
+        Assert.Contains("Alt+1", File.ReadAllText(_file.Path));
+
+        Assert.True(_file.Load());
+        Assert.False(_file.IsInUse);
+        Assert.Equal("Alt+1", _file.Value.Shortcut);
+    }
+
+    [Fact]
+    public void Starts_over_when_a_file_that_nobody_edits_is_broken()
+    {
+        Write("{ half a fi");
+        var file = new JsonFile<Settings>(_file.Path, SettingsJson.Readable.Settings, isEdited: false);
+        file.Load();
+        file.Save(new Settings { Shortcut = "Alt+1" });
+
+        Assert.Null(file.Problem);
+        Assert.Contains("Alt+1", File.ReadAllText(_file.Path));
+    }
+
+    [Fact]
     public void Writes_a_shortcut_the_way_people_read_it()
     {
         _file.Save(new Settings());

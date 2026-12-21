@@ -7,10 +7,14 @@ namespace Kitbelt.Core;
 /// A small JSON file that the app writes and people may edit by hand. A file with a mistake in it
 /// is never overwritten, so an edit can't get lost.
 /// </summary>
-public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type)
+/// <param name="isEdited">Whether people edit it. One that only the app writes starts over after a mistake.</param>
+public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type, bool isEdited = true)
     where T : class, new()
 {
     private string? _text;
+
+    // What is in the file isn't known, so writing could destroy it.
+    private bool _isUnread;
 
     public string Path { get; } = path;
 
@@ -20,10 +24,14 @@ public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type)
     /// <summary>Why the file can't be read or written, or null when all is well.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>Whether another program was using the file when it was read. It is worth trying again.</summary>
+    public bool IsInUse { get; private set; }
+
     /// <summary>Reads the file again. Returns whether anything is different now.</summary>
     public bool Load()
     {
         var before = (_text, Problem);
+        IsInUse = false;
 
         try
         {
@@ -38,25 +46,35 @@ public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type)
             }
 
             Problem = null;
+            _isUnread = false;
+        }
+        catch (JsonException) when (!isEdited)
+        {
+            Problem = null;
+            _isUnread = false;
         }
         catch (JsonException mistake)
         {
+            _isUnread = true;
             Problem = $"There is a mistake on line {mistake.LineNumber + 1}. "
                 + "Until it is fixed, the last version is used and changes aren't saved.";
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
+            _isUnread = true;
+            IsInUse = problem is IOException;
             Problem = problem.Message;
         }
 
         return before != (_text, Problem);
     }
 
+    /// <summary>Writes the file. When that isn't possible right now, the next time includes this value too.</summary>
     public void Save(T value)
     {
         Value = value;
 
-        if (Problem is not null)
+        if (_isUnread)
         {
             return;
         }
@@ -71,6 +89,7 @@ public sealed class JsonFile<T>(string path, JsonTypeInfo<T> type)
             File.WriteAllText(draft, text);
             File.Move(draft, Path, overwrite: true);
             _text = text;
+            Problem = null;
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
