@@ -1,4 +1,5 @@
 using Kitbelt.Core;
+using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Json;
@@ -18,6 +19,7 @@ public static class ToolList
         JsonYamlTool.Tool,
         DateTool.Tool,
         JwtTool.Tool,
+        Base64TextTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
