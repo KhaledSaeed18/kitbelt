@@ -38,4 +38,8 @@ public sealed record TextResult(string Text)
 
 /// <param name="Position">Where the mistake is, counted in characters from the start.</param>
 /// <param name="InField">Whether it is in the field instead of the input.</param>
-public sealed record TextProblem(string Message, int Position, bool InField = false);
+public sealed record TextProblem(string Message, int Position, bool InField = false)
+{
+    /// <summary>Whether it is about all of the text, such as a picture where text should be, and not one place.</summary>
+    public bool IsAboutAll { get; init; }
+}

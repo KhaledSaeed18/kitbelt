@@ -159,7 +159,10 @@
                         x:Name="ProblemMessage"
                         AutomationProperties.LiveSetting="Polite"
                         TextWrapping="Wrap" />
-                    <Button Click="ShowProblem_Click" Content="Show the place" />
+                    <Button
+                        x:Name="ShowProblem"
+                        Click="ShowProblem_Click"
+                        Content="Show the place" />
                 </StackPanel>
             </Grid>
         </Grid>

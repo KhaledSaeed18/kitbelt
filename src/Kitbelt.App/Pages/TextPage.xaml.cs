@@ -140,6 +140,8 @@ public sealed partial class TextPage : Page
         {
             ProblemPlace.Text = Describe(problem);
             ProblemMessage.Text = problem.Message;
+            ProblemPlace.Visibility = ShowProblem.Visibility =
+                problem.IsAboutAll ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 
