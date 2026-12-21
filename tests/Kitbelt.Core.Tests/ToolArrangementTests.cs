@@ -107,12 +107,16 @@ public class ToolArrangementTests
         _arrangement.Restore(
             [null!, "dice", "dice", "from-the-future"],
             new() { ["dice"] = null!, ["coin-flip"] = " ", ["from-the-future"] = "Later" },
-            new() { ["dice"] = null!, ["coin-flip"] = "nowhere", ["tea-timer"] = "TEXT" });
+            new() { ["dice"] = null!, ["coin-flip"] = "nowhere", ["tea-timer"] = "TEXT" },
+            new() { ["dice"] = null!, ["coin-flip"] = "Hyper+K" });
 
         Assert.Equal(SampleTools.All.Count - 1, _arrangement.Shown.Count);
         Assert.Equal("Coin flip", _arrangement.Current(SampleTools.CoinFlip).Name);
         Assert.Equal(ToolGroups.Everyday, _arrangement.Current(SampleTools.CoinFlip).Group);
         Assert.Equal(ToolGroups.Text, _arrangement.Current(SampleTools.TeaTimer).Group);
+
+        Assert.Null(_arrangement.ShortcutOf(SampleTools.Dice));
+        Assert.Null(_arrangement.ShortcutOf(SampleTools.CoinFlip));
 
         _arrangement.SetHidden(SampleTools.Dice, false);
 
@@ -125,7 +129,7 @@ public class ToolArrangementTests
     {
         string[] hidden = ["dice"];
         Dictionary<string, string> names = new() { ["dice"] = "Cubes" };
-        _arrangement.Restore(hidden, names, []);
+        _arrangement.Restore(hidden, names, [], []);
 
         _arrangement.Change(SampleTools.Dice, "", ToolGroups.Mine, hidden: false);
 
@@ -151,5 +155,6 @@ public class ToolArrangementTests
         Assert.Empty(settings.Hidden);
         Assert.Empty(settings.Names);
         Assert.Empty(settings.Groups);
+        Assert.Empty(settings.Shortcuts);
     }
 }

@@ -169,7 +169,7 @@ internal sealed class Shell
 
         App.Toolbox.Shortcut = Shortcut;
         App.Toolbox.Options.Restore(settings.Tools);
-        App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups);
+        App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups, settings.Shortcuts);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
         ShowTip();
         ShowProblem();
@@ -223,10 +223,16 @@ internal sealed class Shell
         var chosen = App.Toolbox.Arrangement;
         var settings = _storage.Settings.Value;
 
-        if (chosen.Hidden != settings.Hidden || chosen.Names != settings.Names || chosen.Groups != settings.Groups)
+        if (chosen.Hidden != settings.Hidden || chosen.Names != settings.Names
+            || chosen.Groups != settings.Groups || chosen.Shortcuts != settings.Shortcuts)
         {
-            _storage.Settings.Save(
-                settings with { Hidden = chosen.Hidden, Names = chosen.Names, Groups = chosen.Groups });
+            _storage.Settings.Save(settings with
+            {
+                Hidden = chosen.Hidden,
+                Names = chosen.Names,
+                Groups = chosen.Groups,
+                Shortcuts = chosen.Shortcuts,
+            });
             ShowTip();
             ShowProblem();
         }

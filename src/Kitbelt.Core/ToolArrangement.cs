@@ -1,6 +1,6 @@
 namespace Kitbelt.Core;
 
-/// <summary>Which tools the user wants to see, what they call them, and which group each one is in.</summary>
+/// <summary>Which tools the user wants to see, and the name, the group and the shortcut of each one.</summary>
 public sealed class ToolArrangement
 {
     /// <summary>The heading for tools from other groups, on a page where every tool has one.</summary>
@@ -24,7 +24,7 @@ public sealed class ToolArrangement
     /// <summary>The tools for the menu, the home page and search.</summary>
     public IReadOnlyList<Tool> Shown { get; private set; } = [];
 
-    // What to save. All three include tools this Kitbelt doesn't have, so their entries aren't lost.
+    // What to save. All of it includes tools this Kitbelt doesn't have, so their entries aren't lost.
 
     /// <summary>The ids of the hidden tools.</summary>
     public IReadOnlyList<string> Hidden { get; private set; } = [];
@@ -35,11 +35,17 @@ public sealed class ToolArrangement
     /// <summary>The ids of the groups that differ from the original ones, by tool id.</summary>
     public Dictionary<string, string> Groups { get; private set; } = [];
 
+    /// <summary>What opens a tool from anywhere, by tool id. A file edited by hand can hold anything here.</summary>
+    public Dictionary<string, string> Shortcuts { get; private set; } = [];
+
     /// <summary>Takes over what was saved.</summary>
     public void Restore(
-        IReadOnlyList<string> hidden, Dictionary<string, string> names, Dictionary<string, string> groups)
+        IReadOnlyList<string> hidden,
+        Dictionary<string, string> names,
+        Dictionary<string, string> groups,
+        Dictionary<string, string> shortcuts)
     {
-        (Hidden, Names, Groups) = (hidden, names, groups);
+        (Hidden, Names, Groups, Shortcuts) = (hidden, names, groups, shortcuts);
         Arrange();
         Changed?.Invoke();
     }
@@ -52,18 +58,22 @@ public sealed class ToolArrangement
     /// <summary>The tool as it came with Kitbelt.</summary>
     public Tool Original(Tool tool) => _tools.FirstOrDefault(original => original.Id == tool.Id) ?? tool;
 
+    /// <summary>Null when the tool has none, or one that can't work.</summary>
+    public Shortcut? ShortcutOf(Tool tool) =>
+        Shortcuts.GetValueOrDefault(tool.Id) is { } text ? Shortcut.Parse(text) : null;
+
     public bool IsHidden(Tool tool) => _hidden.Contains(tool.Id);
 
     public void SetHidden(Tool tool, bool hidden)
     {
         if (hidden != IsHidden(tool))
         {
-            Restore(HiddenWith(tool, hidden), Names, Groups);
+            Restore(HiddenWith(tool, hidden), Names, Groups, Shortcuts);
         }
     }
 
     /// <param name="name">Empty for the original one.</param>
-    public void Change(Tool tool, string name, ToolGroup group, bool hidden)
+    public void Change(Tool tool, string name, ToolGroup group, bool hidden, Shortcut? shortcut = null)
     {
         var original = Original(tool);
         name = OneLine(name);
@@ -71,7 +81,8 @@ public sealed class ToolArrangement
         Restore(
             HiddenWith(tool, hidden),
             With(Names, tool.Id, name.Length == 0 || name == original.Name ? null : name),
-            With(Groups, tool.Id, group == original.Group ? null : group.Id));
+            With(Groups, tool.Id, group == original.Group ? null : group.Id),
+            With(Shortcuts, tool.Id, shortcut?.ToString()));
     }
 
     // Always a copy, because the old one may be what the settings still hold.
