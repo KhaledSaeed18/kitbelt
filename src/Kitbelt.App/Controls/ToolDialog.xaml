@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="Kitbelt.Controls.ToolDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonClick="Save_Click"
+    PrimaryButtonText="Save"
+    SecondaryButtonClick="Reset_Click"
+    Style="{StaticResource DefaultContentDialogStyle}">
+    <StackPanel MinWidth="280" Spacing="16">
+        <TextBox
+            x:Name="ToolName"
+            Header="Name"
+            IsSpellCheckEnabled="False"
+            MaxLength="40" />
+        <ComboBox
+            x:Name="Group"
+            HorizontalAlignment="Stretch"
+            DisplayMemberPath="Name"
+            Header="Group" />
+        <StackPanel>
+            <ToggleSwitch
+                x:Name="Shown"
+                Header="In the menu, on the home page and in search"
+                OffContent="Hidden"
+                OnContent="Shown"
+                Toggled="Shown_Toggled" />
+            <TextBlock
+                x:Name="HiddenNote"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{ThemeResource CaptionTextBlockStyle}"
+                Text="You can show it again under Settings."
+                Visibility="Collapsed" />
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>
