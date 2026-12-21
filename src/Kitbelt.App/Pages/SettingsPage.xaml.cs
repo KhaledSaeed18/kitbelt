@@ -16,12 +16,25 @@ public sealed partial class SettingsPage : Page
     {
         InitializeComponent();
         ShowTools();
+        ShowSearchKeys();
+        SearchKeys.Changed += () => App.Toolbox.ChooseShortcut(SearchKeys.Value);
 
-        Loaded += (_, _) => App.Toolbox.Arranged += ShowTools;
-        Unloaded += (_, _) => App.Toolbox.Arranged -= ShowTools;
+        Loaded += (_, _) =>
+        {
+            App.Toolbox.Arranged += ShowTools;
+            App.Toolbox.ShortcutChanged += ShowSearchKeys;
+        };
+        Unloaded += (_, _) =>
+        {
+            App.Toolbox.Arranged -= ShowTools;
+            App.Toolbox.ShortcutChanged -= ShowSearchKeys;
+        };
     }
 
     public static Visibility WhenAny(string text) => text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+    private void ShowSearchKeys() =>
+        SearchKeys.Show("Search, from any app", null, App.Toolbox.Shortcut);
 
     private void ShowTools()
     {
@@ -76,8 +89,16 @@ public sealed partial class SettingsRow(Tool tool) : INotifyPropertyChanged
 
     public string CustomizeName => $"Customize {Name}";
 
-    /// <summary>The original name, when the user gave it another one.</summary>
-    public string Note => App.Toolbox.Arrangement.Original(Tool).Name is var original && original != Name ? original : "";
+    /// <summary>The original name, when the user gave it another one, and its shortcut.</summary>
+    public string Note
+    {
+        get
+        {
+            var original = App.Toolbox.Arrangement.Original(Tool).Name;
+            string?[] parts = [original == Name ? null : original, App.Toolbox.Arrangement.ShortcutOf(Tool)?.ToString()];
+            return string.Join("   ", parts.Where(part => part is not null));
+        }
+    }
 
     public bool IsShown => !App.Toolbox.Arrangement.IsHidden(Tool);
 
