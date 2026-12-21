@@ -95,6 +95,26 @@ public class SimplicityTests
         });
     }
 
+    [Theory, MemberData(nameof(Lists))]
+    public void Every_tool_has_a_command_of_its_own(string list)
+    {
+        var commands = Tools(list).Select(tool => tool.Command).ToArray();
+
+        Assert.All(commands, command => Assert.Matches("^[a-z0-9]+(-[a-z0-9]+)*$", command));
+        Assert.Equal(commands.Distinct(), commands);
+        Assert.DoesNotContain("help", commands);
+    }
+
+    [Fact]
+    public void Options_of_a_tool_have_different_names() =>
+        Assert.All(ToolList.All, tool =>
+        {
+            var names = tool.Options.Select(option => option.Id).Append((tool as TextTool)?.Field?.Id ?? "none").Append("help").ToArray();
+
+            Assert.All(names, name => Assert.Matches("^[a-z]+(-[a-z]+)*$", name));
+            Assert.Equal(names.Distinct(), names);
+        });
+
     private static ToolCatalog Catalog(string list) => new(ToolGroups.All, Tools(list));
 
     private static IReadOnlyList<Tool> Tools(string list) =>

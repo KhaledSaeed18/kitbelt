@@ -27,6 +27,7 @@ public static partial class HashTool
     public static TextTool Tool { get; } = new()
     {
         Id = "hashes",
+        Command = "hash",
         Name = "Hashes",
         Description = "MD5, SHA and checksums of text and files",
         Group = ToolGroups.Text,

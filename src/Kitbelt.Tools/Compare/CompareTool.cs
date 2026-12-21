@@ -30,6 +30,7 @@ public static class CompareTool
     public static TextTool Tool { get; } = new()
     {
         Id = "compare-texts",
+        Command = "compare",
         Name = "Compare texts",
         Description = "See what differs between two texts or lists",
         Group = ToolGroups.Text,

@@ -28,6 +28,7 @@ public static class Base64TextTool
     public static TextTool Tool { get; } = new()
     {
         Id = "base64-text",
+        Command = "base64",
         Name = "Base64 text",
         Description = "Encode and decode Base64 and GZip",
         Group = ToolGroups.Text,

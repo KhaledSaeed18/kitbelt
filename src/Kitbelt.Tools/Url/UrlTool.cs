@@ -21,6 +21,7 @@ public static class UrlTool
     public static TextTool Tool { get; } = new()
     {
         Id = "url-encoding",
+        Command = "url",
         Name = "URL encoding",
         Description = "Encode and decode text for web addresses",
         Group = ToolGroups.Text,

@@ -8,6 +8,9 @@ public record Tool
     /// <summary>A short name that never changes, so pins survive a rename.</summary>
     public required string Id { get; init; }
 
+    /// <summary>What to type for it in a terminal. Only a long id needs a shorter word.</summary>
+    public string Command { get => field ?? Id; init; }
+
     public required string Name { get; init; }
 
     /// <summary>What the tool does, in one short line.</summary>

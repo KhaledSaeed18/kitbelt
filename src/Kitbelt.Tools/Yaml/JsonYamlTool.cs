@@ -12,6 +12,7 @@ public static partial class JsonYamlTool
     public static TextTool Tool { get; } = new()
     {
         Id = "json-yaml",
+        Command = "yaml",
         Name = "JSON and YAML",
         Description = "Turn JSON into YAML and back",
         Group = ToolGroups.Text,
