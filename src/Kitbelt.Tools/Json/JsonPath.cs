@@ -3,6 +3,9 @@ namespace Kitbelt.Tools.Json;
 /// <summary>A search through JSON, as RFC 9535 describes it: $.items[?@.price &lt; 10].name</summary>
 internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
 {
+    // A few .. in one path can find the same values again and again, until the memory is full.
+    private const int MaxFound = 1_000_000;
+
     /// <summary>Whether it can lead to one value at most.</summary>
     public bool IsSingular { get; } =
         steps.All(step => !step.Deep && step.Selectors is [NameSelector or IndexSelector]);
@@ -25,6 +28,7 @@ internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
 
     /// <param name="start">Where the path starts: the whole document, or the value that a filter looks at.</param>
     /// <param name="root">The whole document, for filters that look at it.</param>
+    /// <exception cref="JsonPathMistake">It finds too much.</exception>
     public List<JsonItem> Select(JsonItem start, JsonItem? root = null)
     {
         root ??= start;
@@ -33,7 +37,19 @@ internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
         foreach (var step in steps)
         {
             var from = step.Deep ? found.SelectMany(WithEverythingInside) : found;
-            found = [.. from.SelectMany(item => step.Selectors.SelectMany(selector => selector.Select(item, root)))];
+            var next = new List<JsonItem>();
+
+            foreach (var item in from.SelectMany(item => step.Selectors.SelectMany(selector => selector.Select(item, root))))
+            {
+                if (next.Count == MaxFound)
+                {
+                    throw new JsonPathMistake("This path finds more than a million values. Use fewer .. in it.", 0);
+                }
+
+                next.Add(item);
+            }
+
+            found = next;
         }
 
         return found;

@@ -19,6 +19,37 @@ public class JsonPathTests
         """;
 
     [Theory]
+    [InlineData("1e-30", "2e-30")]
+    [InlineData("0", "1e-30")]
+    [InlineData("-1e-30", "0")]
+    [InlineData("-2", "-1")]
+    [InlineData("9.99", "10")]
+    [InlineData("0.12345678901234567890123456789012", "0.12345678901234567890123456789013")]
+    [InlineData("1e999999999998", "1e999999999999")]
+    public void Compares_numbers_without_rounding(string small, string large)
+    {
+        var (one, other) = (JsonSource.Read(small).Root, JsonSource.Read(large).Root);
+
+        Assert.True(JsonItem.CompareNumbers(one, other) < 0);
+        Assert.True(JsonItem.CompareNumbers(other, one) > 0);
+    }
+
+    [Fact]
+    public void Stops_when_a_path_finds_far_too_much()
+    {
+        var root = JsonSource.Read(string.Concat(Enumerable.Repeat("[1,", 400)) + "1" + new string(']', 400)).Root;
+
+        Assert.Throws<JsonPathMistake>(() => JsonPath.Parse("$..*..*..*..*").Select(root));
+    }
+
+    [Theory]
+    [InlineData("100", "1e2")]
+    [InlineData("0.010", "1E-2")]
+    [InlineData("-0", "0.0")]
+    public void Sees_the_same_number_in_other_words(string one, string other) =>
+        Assert.Equal(0, JsonItem.CompareNumbers(JsonSource.Read(one).Root, JsonSource.Read(other).Root));
+
+    [Theory]
     [InlineData("$.shop.books[0].title", "A")]
     [InlineData("shop.books[-1].title", "Café")]
     [InlineData("$.shop['my name'].open", "yes")]
