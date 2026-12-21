@@ -41,7 +41,11 @@ public sealed record TextTool : Tool
 
 /// <param name="Id">A short name that never changes, for places without a page.</param>
 /// <param name="Hint">What to put into it, shown while it is empty.</param>
-public sealed record TextField(string Id, string Name, string Hint);
+public sealed record TextField(string Id, string Name, string Hint)
+{
+    /// <summary>Whether people have it in a file, such as a key.</summary>
+    public bool IsOftenFile { get; init; }
+}
 
 /// <param name="Options">The choice for every option of the tool, by option id.</param>
 public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<string, string> Options)

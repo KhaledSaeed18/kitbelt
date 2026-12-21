@@ -35,7 +35,7 @@ public static partial class HashTool
         Icon = "\uE928",
         OtherWords = ["md5", "sha256", "sha1", "sha512", "checksum", "hmac", "digest"],
         InputHint = "Type or paste text, or the path of a file",
-        Field = new("with", "Compare or key", "A hash to compare with, or the key for HMAC"),
+        Field = new("with", "Compare or key", "A hash to compare with, or the key for HMAC") { IsOftenFile = true },
         Options =
         [
             new(Show, "Show", [All, .. Digests.Names]),
