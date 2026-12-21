@@ -102,9 +102,9 @@ public static partial class HashTool
 
         return new TextResult(shown.Count == 1
             ? Write(shown[0].Bytes, input.Options[Form])
-            : string.Join('\n', shown.Select(digest =>
-                digest.Name.PadRight(width) + Write(digest.Bytes, input.Options[Form]) + (digest == match ? "  (matches)" : ""))))
+            : string.Join('\n', shown.Select(digest => digest.Name.PadRight(width) + Write(digest.Bytes, input.Options[Form]))))
         {
+            // Behind a long hash, a mark would be out of sight, so the note says which one matches.
             Note = expected is not null ? match is null ? "Matches none" : $"Matches {match.Name}"
                 : key is not null ? "HMAC with the key"
                 : file is not null ? $"Of the file, {Size(file.Length)}"
