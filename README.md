@@ -421,7 +421,12 @@ A running Kitbelt locks its own files, so quit it before you build again.
 - **Agent sessions.** See which AI agent is waiting for you, grouped under the project it works on.
 - **More tools**, such as measuring something on screen or installing a build on an Android device.
 
-Something is missing or doesn't work? [Open an issue](https://github.com/KhaledSaeed18/kitbelt/issues).
+## Take part
+
+Something is missing or doesn't work? [Open an issue](https://github.com/KhaledSaeed18/kitbelt/issues/new/choose).
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to build Kitbelt, how to add a tool, and what a change needs.
+Report security problems [in private](SECURITY.md). [ACCESSIBILITY.md](ACCESSIBILITY.md) says how Kitbelt works
+without a mouse or with a screen reader, and what is still missing.
 
 ## License
 
