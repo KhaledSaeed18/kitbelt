@@ -6,6 +6,7 @@ using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Ports;
+using Kitbelt.Tools.Url;
 using Kitbelt.Tools.Yaml;
 
 namespace Kitbelt.Tools;
@@ -20,6 +21,7 @@ public static class ToolList
         DateTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
+        UrlTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
