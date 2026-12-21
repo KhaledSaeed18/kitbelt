@@ -12,7 +12,10 @@ public sealed record TextTool : Tool
     /// <summary>What to put into the input, shown while it is empty.</summary>
     public required string InputHint { get; init; }
 
-    /// <summary>A second input of one line, for tools that need one.</summary>
+    /// <summary>What to put into a second input as large as the first, for tools that need two texts.</summary>
+    public string? SecondInputHint { get; init; }
+
+    /// <summary>An extra input of one line, for tools that need one.</summary>
     public TextField? Field { get; init; }
 
     /// <summary>Whether long lines of the result scroll sideways instead of going on below.</summary>
@@ -37,7 +40,11 @@ public sealed record TextTool : Tool
 public sealed record TextField(string Name, string Hint);
 
 /// <param name="Options">The choice for every option of the tool, by option id.</param>
-public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<string, string> Options);
+public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<string, string> Options)
+{
+    /// <summary>What is in the second input, for tools that have one.</summary>
+    public string Second { get; init; } = "";
+}
 
 public sealed record TextResult(string Text)
 {
