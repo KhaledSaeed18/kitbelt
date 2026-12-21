@@ -30,6 +30,9 @@ public sealed record Settings
     /// <summary>What opens a tool from anywhere in Windows, by tool id.</summary>
     public Dictionary<string, string> Shortcuts { get; set; } = [];
 
+    /// <summary>Colors, fonts, corners and spacing.</summary>
+    public LookSettings Look { get; set; } = new();
+
     /// <summary>The options of each tool that aren't at their default, by tool id and option id.</summary>
     public Dictionary<string, Dictionary<string, string>> Tools { get; set; } = [];
 
