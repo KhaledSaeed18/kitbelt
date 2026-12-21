@@ -2,6 +2,7 @@ using Kitbelt.Core;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Dates;
+using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
@@ -22,6 +23,7 @@ public static class ToolList
         JwtTool.Tool,
         Base64TextTool.Tool,
         UrlTool.Tool,
+        IdTool.Tool,
         ColorPickerTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
