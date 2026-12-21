@@ -53,7 +53,7 @@ public static partial class HashTool
 
     private static TextResult Run(TextInput input)
     {
-        if (input.Text.Length == 0 && input.Data is null)
+        if (input.Text.Length == 0 && input.Data is null && !input.IsComplete)
         {
             return TextResult.Empty;
         }

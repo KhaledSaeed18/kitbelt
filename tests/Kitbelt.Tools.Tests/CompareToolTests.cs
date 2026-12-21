@@ -153,6 +153,19 @@ public class CompareToolTests
         Assert.Equal("Needs two texts", Run("", "a").Note);
     }
 
+    [Fact]
+    public void An_empty_text_counts_when_nothing_more_comes()
+    {
+        var options = CompareTool.Tool.Options.ToDictionary(option => option.Id, option => option.Choices[0]);
+
+        TextResult Compare(string first, string second) =>
+            CompareTool.Tool.Run(new TextInput(first, "", options) { Second = second, IsComplete = true });
+
+        Assert.Equal("No differences", Compare("", "").Note);
+        Assert.Contains("+ a", Compare("", "a").Text);
+        Assert.Contains("- a", Compare("a", "").Text);
+    }
+
     /// <summary>Both texts have to come out of the differences again, and there may be no shorter answer.</summary>
     [Fact]
     public void Finds_the_shortest_answer_for_random_lists()

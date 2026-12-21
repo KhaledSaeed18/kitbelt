@@ -49,6 +49,9 @@ public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<st
     /// <summary>What is in the second input, for tools that have one.</summary>
     public string Second { get; init; } = "";
 
+    /// <summary>Whether nothing more will be typed, so an empty text is meant to be empty.</summary>
+    public bool IsComplete { get; init; }
+
     /// <summary>The input as it came, in place of the text, for tools that take bytes.</summary>
     public Stream? Data { get; init; }
 }

@@ -50,7 +50,7 @@ public static class CompareTool
 
     private static TextResult Run(TextInput input)
     {
-        if (input.Text.Length == 0 || input.Second.Length == 0)
+        if (!input.IsComplete && (input.Text.Length == 0 || input.Second.Length == 0))
         {
             return input.Text.Length == input.Second.Length
                 ? TextResult.Empty

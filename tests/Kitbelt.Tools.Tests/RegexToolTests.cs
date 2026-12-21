@@ -203,6 +203,18 @@ public class RegexToolTests
         Assert.Equal("Needs a pattern", Run("", "a").Note);
     }
 
+    [Fact]
+    public void An_empty_text_counts_when_nothing_more_comes()
+    {
+        var options = RegexTool.Tool.Options.ToDictionary(option => option.Id, option => option.Choices[0]);
+
+        TextResult Find(string pattern) => RegexTool.Tool.Run(new TextInput("", pattern, options) { IsComplete = true });
+
+        Assert.Equal("Needs a pattern", Find("").Note);
+        Assert.Equal("1 match", Find("^$").Note);
+        Assert.True(Find("a").IsNo);
+    }
+
     /// <summary>Pieces that mean something in a pattern, in any order.</summary>
     [Fact]
     public void Survives_random_patterns()

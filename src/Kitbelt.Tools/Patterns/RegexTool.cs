@@ -57,7 +57,7 @@ public static class RegexTool
     {
         if (input.Field.Length == 0)
         {
-            return input.Text.Length == 0 ? TextResult.Empty : new TextResult("") { Note = "Needs a pattern", IsNo = true };
+            return input.Text.Length == 0 && !input.IsComplete ? TextResult.Empty : new TextResult("") { Note = "Needs a pattern", IsNo = true };
         }
 
         if (input.Field.Length > MaxPattern)
@@ -78,7 +78,7 @@ public static class RegexTool
             return new TextResult("") { Problem = new(message, typed.PlaceOf(position), InField: true) };
         }
 
-        if (input.Text.Length == 0)
+        if (input.Text.Length == 0 && !input.IsComplete)
         {
             return TextResult.Empty;
         }
