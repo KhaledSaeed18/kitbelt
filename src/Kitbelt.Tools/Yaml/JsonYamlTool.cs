@@ -96,7 +96,7 @@ public static class JsonYamlTool
     }
 
     /// <summary>
-    /// YAML can look like JSON too, such as {a: 1}. But with a double quote behind the bracket, or with
+    /// YAML can look like JSON too, such as [{a: 1}]. But with a double quote behind the brackets, or with
     /// a comment like in JavaScript, it was meant to be JSON, and what is wrong with that is what helps.
     /// </summary>
     private static bool IsMeantAsJson(string text)
@@ -105,6 +105,6 @@ public static class JsonYamlTool
 
         return start.StartsWith("//")
             || start.StartsWith("/*")
-            || (start[0] is '{' or '[' && start[1..].TrimStart() is ['"' or '{', ..]);
+            || (start is ['{' or '[', ..] && start.TrimStart("[{ \t\r\n") is [] or ['"', ..]);
     }
 }

@@ -171,6 +171,22 @@ public class JsonYamlToolTests
         }
     }
 
+    [Theory]
+    [InlineData("[{a: 1}, {b: 2}]")]
+    [InlineData("{a: [{b: 1}]}")]
+    public void Reads_short_yaml_that_looks_like_json(string yaml) => Assert.Equal("YAML to JSON", Convert(yaml).Note);
+
+    [Theory]
+    [InlineData("!!str$---/*09:300+1")]
+    [InlineData("...\ta---x!!str=={->..")]
+    public void Explains_a_mistake_that_the_library_does_not_expect(string yaml)
+    {
+        var problem = Convert(yaml).Problem;
+
+        Assert.NotNull(problem);
+        Assert.InRange(problem.Position, 0, yaml.Length);
+    }
+
     private static string RandomJson(Random random, int depth) =>
         random.Next(depth > 0 ? 6 : 4) switch
         {

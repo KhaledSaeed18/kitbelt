@@ -13,9 +13,10 @@ internal sealed record YamlSource(IReadOnlyList<JsonItem> Documents, bool HasCom
     /// <exception cref="YamlMistake">The text isn't YAML, or JSON has nothing like it.</exception>
     public static YamlSource Read(string text)
     {
+        var reader = new Reader(text);
+
         try
         {
-            var reader = new Reader(text);
             var documents = reader.ReadAll();
 
             return new YamlSource(documents, FindComments(text), reader.HasTags);
@@ -23,6 +24,11 @@ internal sealed record YamlSource(IReadOnlyList<JsonItem> Documents, bool HasCom
         catch (YamlException problem)
         {
             throw YamlMistake.From(text, problem);
+        }
+        catch (Exception problem) when (problem is ArgumentException or InvalidOperationException or FormatException)
+        {
+            // The library doesn't expect every mistake, such as a tag that isn't a web address.
+            throw new YamlMistake("Something here isn't YAML. Check the signs such as !, and the dots.", reader.Position);
         }
     }
 
@@ -61,6 +67,9 @@ internal sealed record YamlSource(IReadOnlyList<JsonItem> Documents, bool HasCom
         private long _repeated;
 
         public bool HasTags { get; private set; }
+
+        /// <summary>Where the last part that could be read starts.</summary>
+        public int Position => (int)Math.Clamp(_parser.Current?.Start.Index ?? 0, 0, text.Length);
 
         public List<JsonItem> ReadAll()
         {
