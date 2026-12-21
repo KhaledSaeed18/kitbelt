@@ -3,10 +3,10 @@ using System.Text;
 namespace Kitbelt.Tools.Base64;
 
 /// <param name="IsUtf16">Whether it was written with two bytes for each letter, as Windows does in places.</param>
-internal sealed record ReadText(string Text, bool IsUtf16);
+public sealed record ReadText(string Text, bool IsUtf16);
 
 /// <summary>Tells text from other bytes, such as a picture.</summary>
-internal static class TextBytes
+public static class TextBytes
 {
     private static readonly Encoding Utf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
     private static readonly Encoding Utf16 = new UnicodeEncoding(false, false, throwOnInvalidBytes: true);
