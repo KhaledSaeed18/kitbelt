@@ -75,6 +75,13 @@ internal sealed class Shell
         App.Toolbox.ToolOpened += Open;
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{tool.Name} is off", reason);
+
+        // What was typed, and what runs in the background, is worth more than a clean end.
+        Application.Current.UnhandledException += (_, mistake) =>
+        {
+            mistake.Handled = true;
+            _window.ShowProblem("Something in Kitbelt went wrong", mistake.Message, aboutSettings: false);
+        };
     }
 
     /// <summary>The shortcut that works right now, if any.</summary>
