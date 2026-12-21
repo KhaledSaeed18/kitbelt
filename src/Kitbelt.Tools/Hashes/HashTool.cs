@@ -86,12 +86,12 @@ public static partial class HashTool
             return AboutAll("CRC-32 doesn't take a key. Empty the box above, or show another hash.");
         }
 
-        var file = FileIn(input.Text);
+        var file = TypedFile.In(input.Text);
         List<Digest> digests;
 
         try
         {
-            using var data = file is null ? (Stream)new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : OpenShared(file);
+            using var data = file is null ? (Stream)new MemoryStream(Encoding.UTF8.GetBytes(input.Text)) : TypedFile.OpenShared(file);
 
             // A hash to compare with is looked for among all of them, whichever is shown.
             digests = Digests.Of(data, expected is null && show != All ? [show] : Digests.Names, key);
@@ -165,37 +165,6 @@ public static partial class HashTool
 
     [GeneratedRegex("^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){3,}$")]
     private static partial Regex InPairs();
-
-    /// <summary>Also opens a file that another program is writing to right now, such as a log.</summary>
-    private static FileStream OpenShared(FileInfo file) =>
-        file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
-    /// <summary>The file, when the input is the full path of one, as Explorer's "Copy as path" gives it.</summary>
-    private static FileInfo? FileIn(string text)
-    {
-        var path = text.Trim().Trim('"');
-
-        // A comment such as //example isn't a path, but Windows would look for a PC with that name. The same
-        // goes for \\server without a file.
-        if (path.Contains('\n')
-            || path.StartsWith("//", StringComparison.Ordinal)
-            || path.StartsWith(@"\\.\", StringComparison.Ordinal)
-            || !Path.IsPathFullyQualified(path)
-            || Path.GetPathRoot(path)!.Length >= path.Length - 1)
-        {
-            return null;
-        }
-
-        try
-        {
-            var file = new FileInfo(path);
-            return file.Exists ? file : null;
-        }
-        catch (Exception problem) when (problem is ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 
     private static string Write(byte[] bytes, string form) => form switch
     {
