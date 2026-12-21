@@ -24,6 +24,9 @@ public sealed record TextTool : Tool
     /// </summary>
     public Func<string, bool>? Fits { get; init; }
 
+    /// <summary>Whether a text that fits belongs in the field, such as a pattern, and not in the input.</summary>
+    public bool FitsInField { get; init; }
+
     /// <summary>
     /// For tools that make something new each time, such as ids: the name of a button that runs it again.
     /// </summary>

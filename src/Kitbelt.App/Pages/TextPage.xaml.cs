@@ -40,11 +40,11 @@ public sealed partial class TextPage : Page
     /// <summary>Raised when a text was handed to a tool, which may be on screen already.</summary>
     private static event Action<TextTool>? Handed;
 
-    /// <summary>Puts a text into the input of a tool, before or after its page is shown.</summary>
+    /// <summary>Puts a text where a tool wants it, before or after its page is shown.</summary>
     public static void Hand(TextTool tool, string text)
     {
-        var (_, field) = Typed.GetValueOrDefault(tool.Id, ("", ""));
-        Typed[tool.Id] = (WithSimpleLines(text), field);
+        var (input, field) = Typed.GetValueOrDefault(tool.Id, ("", ""));
+        Typed[tool.Id] = tool.FitsInField ? (input, text.Trim()) : (WithSimpleLines(text), field);
         Handed?.Invoke(tool);
     }
 
@@ -52,7 +52,16 @@ public sealed partial class TextPage : Page
 
     private void TakeHanded(TextTool tool)
     {
-        if (tool == _tool)
+        if (tool != _tool)
+        {
+            return;
+        }
+
+        if (tool.FitsInField)
+        {
+            Field.Text = Typed[tool.Id].Field;
+        }
+        else
         {
             SetInput(Typed[tool.Id].Input);
             Input.Select(_isInputCut ? 0 : Input.Text.Length, 0);
