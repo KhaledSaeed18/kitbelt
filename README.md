@@ -161,6 +161,15 @@ text.
 - Paste the path of a file into either box to compare what is in it.
 - Whether lines end with `\n` or `\r\n` makes no difference.
 
+**Projects** shows your projects, and what runs in each one.
+
+- A project is a folder with a Git repository. Kitbelt finds them by itself, up to four folders deep in your
+  user folder and three on your drives. Somewhere else, a project shows up while something runs in it.
+- Those where something runs come first, with their programs, ports and memory. The others show when Git
+  was last used in them.
+- **Open folder** opens it in Explorer. The menu of a row shows its processes, where you can end them,
+  opens its address in the browser, and copies its path.
+
 **Ports and processes** shows what runs on your PC, grouped by project, and ends it.
 
 - Type a port, such as `3000` or `localhost:3000`, to see what uses it, or that it is free. Names,
