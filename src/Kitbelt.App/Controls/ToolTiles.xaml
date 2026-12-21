@@ -32,14 +32,14 @@
                         <FontIcon FontSize="20" Glyph="{x:Bind Icon}" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock
-                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Style="{StaticResource StrongStyle}"
                                 Text="{x:Bind Name}"
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 MaxLines="2"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Style="{StaticResource CaptionStyle}"
                                 Text="{x:Bind Description}"
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>

@@ -29,7 +29,7 @@
             x:Name="Problem"
             AutomationProperties.LiveSetting="Polite"
             Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-            Style="{ThemeResource CaptionTextBlockStyle}"
+            Style="{StaticResource CaptionStyle}"
             Visibility="Collapsed" />
     </StackPanel>
 </UserControl>

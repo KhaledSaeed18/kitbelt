@@ -32,7 +32,7 @@
             <TextBlock
                 x:Name="HiddenNote"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{ThemeResource CaptionTextBlockStyle}"
+                Style="{StaticResource CaptionStyle}"
                 Text="You can show it again under Settings. Until then, its shortcut does nothing."
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />

@@ -4,6 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:core="using:Kitbelt.Core"
+    FontFamily="{ThemeResource ContentControlThemeFontFamily}"
     TabFocusNavigation="Cycle">
     <Grid>
         <Grid.Resources>
@@ -80,7 +81,7 @@
                                 <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Style="{StaticResource CaptionStyle}"
                                     Text="{x:Bind Description}"
                                     TextTrimming="CharacterEllipsis"
                                     TextWrapping="NoWrap" />
@@ -89,7 +90,7 @@
                                 Grid.Column="2"
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                Style="{StaticResource CaptionStyle}"
                                 Text="{x:Bind Group.Name}" />
                         </Grid>
                     </DataTemplate>

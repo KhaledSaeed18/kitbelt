@@ -18,14 +18,14 @@
             <TextBlock
                 x:Name="Label"
                 VerticalAlignment="Center"
-                Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                Style="{StaticResource StrongStyle}" />
             <TextBlock
                 x:Name="Note"
                 Grid.Column="1"
                 VerticalAlignment="Center"
                 AutomationProperties.LiveSetting="Polite"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{ThemeResource CaptionTextBlockStyle}"
+                Style="{StaticResource CaptionStyle}"
                 TextTrimming="CharacterEllipsis" />
             <Button
                 x:Name="ClearButton"

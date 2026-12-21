@@ -13,7 +13,7 @@
             <TextBlock
                 x:Name="ToolName"
                 AutomationProperties.HeadingLevel="Level1"
-                Style="{ThemeResource TitleTextBlockStyle}" />
+                Style="{StaticResource PageTitleStyle}" />
             <TextBlock
                 x:Name="Description"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
