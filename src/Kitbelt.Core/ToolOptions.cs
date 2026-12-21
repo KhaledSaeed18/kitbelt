@@ -24,8 +24,9 @@ public sealed class ToolOptions
 
     public void Choose(Tool tool, ToolOption option, string choice)
     {
-        // A copy, because the old one may be what the settings still hold.
-        var saved = _saved.ToDictionary(entry => entry.Key, entry => new Dictionary<string, string>(entry.Value));
+        // A copy, because the old one may be what the settings still hold. A file edited by hand can hold
+        // null in place of the options.
+        var saved = _saved.Where(entry => entry.Value is not null).ToDictionary(entry => entry.Key, entry => new Dictionary<string, string>(entry.Value));
         var options = saved.GetValueOrDefault(tool.Id) ?? [];
 
         if (choice == option.Choices[0])

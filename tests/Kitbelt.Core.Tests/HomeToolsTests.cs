@@ -62,6 +62,15 @@ public class HomeToolsTests
     }
 
     [Fact]
+    public void Skips_null_in_a_file_edited_by_hand()
+    {
+        _home.Restore([null!, "dice"], [null!, "coin-flip"]);
+
+        Assert.Equal([SampleTools.Dice], _home.Pinned);
+        Assert.Equal([SampleTools.CoinFlip], _home.Recent);
+    }
+
+    [Fact]
     public void Keeps_the_pin_of_a_tool_it_does_not_have()
     {
         _home.Restore(["from-the-future", "dice"], []);

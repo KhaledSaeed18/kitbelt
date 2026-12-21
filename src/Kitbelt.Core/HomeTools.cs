@@ -27,8 +27,9 @@ public sealed class HomeTools(IReadOnlyList<Tool> tools)
     /// <summary>Takes over what was saved.</summary>
     public void Restore(IEnumerable<string> pinned, IEnumerable<string> recent)
     {
-        _pinned = [.. pinned.Distinct()];
-        _recent = [.. recent.Distinct().Take(MaxRecent)];
+        // A file edited by hand can hold null in place of an id.
+        _pinned = [.. pinned.Where(id => id is not null).Distinct()];
+        _recent = [.. recent.Where(id => id is not null).Distinct().Take(MaxRecent)];
         Changed?.Invoke();
     }
 

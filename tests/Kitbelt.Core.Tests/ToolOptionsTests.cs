@@ -65,6 +65,15 @@ public class ToolOptionsTests
     }
 
     [Fact]
+    public void Survives_null_in_a_file_edited_by_hand()
+    {
+        _options.Restore(new() { ["json"] = null!, ["later"] = null! });
+        _options.Choose(Json, Indent, "Tabs");
+
+        Assert.Equal("Tabs", _options.Of(Json)["indent"]);
+    }
+
+    [Fact]
     public void Keeps_options_of_tools_it_does_not_know()
     {
         _options.Restore(new() { ["later"] = new() { ["size"] = "big" } });
