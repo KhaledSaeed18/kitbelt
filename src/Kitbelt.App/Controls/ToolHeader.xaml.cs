@@ -13,6 +13,10 @@ public sealed partial class ToolHeader : UserControl
     public ToolHeader()
     {
         InitializeComponent();
+
+        // The settings file can be edited while the page is open.
+        Loaded += (_, _) => App.Toolbox.Home.Changed += ShowPin;
+        Unloaded += (_, _) => App.Toolbox.Home.Changed -= ShowPin;
     }
 
     public void Show(Tool tool)
@@ -20,18 +24,18 @@ public sealed partial class ToolHeader : UserControl
         _tool = tool;
         ToolName.Text = tool.Name;
         Description.Text = tool.Description;
-        ShowPin(App.Toolbox.Home.IsPinned(tool));
+        ShowPin();
     }
 
     private void Pin_Click(object sender, RoutedEventArgs e)
     {
-        var pinned = !App.Toolbox.Home.IsPinned(_tool!);
-        App.Toolbox.Home.SetPinned(_tool!, pinned);
-        ShowPin(pinned);
+        App.Toolbox.Home.SetPinned(_tool!, !App.Toolbox.Home.IsPinned(_tool!));
+        ShowPin();
     }
 
-    private void ShowPin(bool pinned)
+    private void ShowPin()
     {
+        var pinned = App.Toolbox.Home.IsPinned(_tool!);
         PinIcon.Glyph = pinned ? "\uE77A" : "\uE718";
         PinText.Text = pinned ? "Unpin from home" : "Pin to home";
         AutomationProperties.SetName(Pin, PinText.Text);
