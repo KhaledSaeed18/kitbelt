@@ -6,4 +6,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Kitbelt.Core.Tests" />
   </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="BrushNames.txt" LogicalName="BrushNames.txt" />
+  </ItemGroup>
 </Project>
