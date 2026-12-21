@@ -53,8 +53,8 @@ public static class IdTool
             return Make(1, input.Options, now);
         }
 
-        // A UUID without hyphens can be all digits too, but it is 32 of them.
-        if (text.Length <= 6 && text.All(char.IsAsciiDigit))
+        // A ULID or a UUID without hyphens can be all digits too, but it is 26 or 32 of them.
+        if (text.Length < Ulid.Length && text.All(char.IsAsciiDigit))
         {
             return int.TryParse(text, CultureInfo.InvariantCulture, out var count) && count is >= 1 and <= Most
                 ? Make(count, input.Options, now)

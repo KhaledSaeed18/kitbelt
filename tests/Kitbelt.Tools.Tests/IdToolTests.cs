@@ -20,6 +20,14 @@ public class IdToolTests
         Assert.Equal("Random", result.Note);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("10001")]
+    [InlineData("1000000")]
+    [InlineData("99999999999")]
+    public void Says_how_many_are_possible(string text) =>
+        Assert.Equal("Type a number from 1 to 10,000.", Run(text).Problem?.Message);
+
     [Fact]
     public void Makes_as_many_as_typed()
     {
