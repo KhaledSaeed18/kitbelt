@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Kitbelt.App/Kitbelt.App.csproj" />
+    <Project Path="src/Kitbelt.Cli/Kitbelt.Cli.csproj" />
     <Project Path="src/Kitbelt.Core/Kitbelt.Core.csproj" />
     <Project Path="src/Kitbelt.Tools/Kitbelt.Tools.csproj" />
   </Folder>
