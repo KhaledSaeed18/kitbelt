@@ -46,6 +46,9 @@ public sealed record BackgroundEnd(string Name)
 
     /// <summary>Stops when this is gone.</summary>
     public WatchedThing? While { get; init; }
+
+    /// <summary>What a screen reader says for it in a list.</summary>
+    public override string ToString() => Detail is null ? Name : $"{Name}, {Detail}";
 }
 
 /// <param name="While">What to say meanwhile, such as "While port 3000 is in use".</param>

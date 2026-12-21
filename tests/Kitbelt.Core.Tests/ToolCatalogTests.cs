@@ -32,6 +32,9 @@ public class ToolCatalogTests
         Assert.Equal([ToolGroups.Text, ToolGroups.Everyday], _catalog.GroupsWithTools);
 
     [Fact]
+    public void Screen_readers_hear_only_the_name() => Assert.Equal("Dice", $"{SampleTools.Dice}");
+
+    [Fact]
     public void Two_tools_cannot_share_an_id() =>
         Assert.Throws<ArgumentException>(() => new ToolCatalog(ToolGroups.All, [SampleTools.Dice, SampleTools.Dice]));
 

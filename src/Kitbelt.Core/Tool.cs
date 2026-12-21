@@ -25,6 +25,9 @@ public record Tool
     public IReadOnlyList<string> OtherWords { get; init; } = [];
 
     public IReadOnlyList<ToolOption> Options { get; init; } = [];
+
+    /// <summary>What a screen reader says for it in a list.</summary>
+    public sealed override string ToString() => Name;
 }
 
 /// <summary>Something the user can choose for a tool. The first choice is the default.</summary>
