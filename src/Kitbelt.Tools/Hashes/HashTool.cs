@@ -118,6 +118,7 @@ public static partial class HashTool
                 : file is not null ? $"Of the file, {Size(size)}"
                 : input.Data is not null ? $"Of the input, {Size(size)}"
                 : "Of the text, as UTF-8",
+            IsNo = expected is not null && match is null,
         };
     }
 

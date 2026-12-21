@@ -54,7 +54,7 @@ public static class CompareTool
         {
             return input.Text.Length == input.Second.Length
                 ? TextResult.Empty
-                : new TextResult("") { Note = "Needs two texts" };
+                : new TextResult("") { Note = "Needs two texts", IsNo = true };
         }
 
         string first;
@@ -109,6 +109,7 @@ public static class CompareTool
             Note = way != Lists && ignore == Nothing && new Sameness(true, false).AreSame(first, second) ? "Only spaces differ"
                 : way != Lists && ignore == Nothing && new Sameness(false, true).AreSame(first, second) ? "Only capitals differ"
                 : $"{Number(report.Added)} added, {Number(report.Removed)} removed",
+            IsNo = true,
         };
     }
 

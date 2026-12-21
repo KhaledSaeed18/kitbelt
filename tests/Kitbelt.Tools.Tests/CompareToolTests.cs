@@ -138,6 +138,14 @@ public class CompareToolTests
     }
 
     [Fact]
+    public void Answers_no_when_something_differs()
+    {
+        Assert.True(Run("a", "b").IsNo);
+        Assert.False(Run("a", "a").IsNo);
+        Assert.False(Run("a", "A", ignore: "Capital letters").IsNo);
+    }
+
+    [Fact]
     public void Waits_for_both_texts()
     {
         Assert.Equal(TextResult.Empty, Run("", ""));

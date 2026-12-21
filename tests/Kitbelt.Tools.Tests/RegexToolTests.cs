@@ -188,6 +188,14 @@ public class RegexToolTests
         Assert.StartsWith("This pattern is too long", Run(new string('a', 50_001), "a").Problem?.Message);
 
     [Fact]
+    public void Answers_no_when_nothing_is_found()
+    {
+        Assert.True(Run("b", "a").IsNo);
+        Assert.False(Run("a", "a").IsNo);
+        Assert.False(Run("s/b/c/", "a").IsNo);
+    }
+
+    [Fact]
     public void Gives_nothing_until_there_is_something_to_do()
     {
         Assert.Equal(TextResult.Empty, Run("", ""));

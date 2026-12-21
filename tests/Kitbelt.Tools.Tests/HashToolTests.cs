@@ -69,6 +69,7 @@ public class HashToolTests
         var result = Run("hello", field: expected);
 
         Assert.Equal("Matches SHA-256", result.Note);
+        Assert.False(result.IsNo);
         Assert.Matches($"(?m)^SHA-256 +{HelloSha256}$", result.Text);
     }
 
@@ -82,6 +83,7 @@ public class HashToolTests
         var result = Run("hello!", field: HelloSha256);
 
         Assert.Equal("Matches none", result.Note);
+        Assert.True(result.IsNo);
     }
 
     [Fact]

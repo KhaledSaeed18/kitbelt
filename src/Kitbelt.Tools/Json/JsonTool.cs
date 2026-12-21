@@ -83,7 +83,7 @@ public static class JsonTool
 
         if (found.Count == 0)
         {
-            return new TextResult("") { Note = "Nothing found" };
+            return new TextResult("") { Note = "Nothing found", IsNo = true };
         }
 
         // A path that can only lead to one value gives that value, and any other path a list.

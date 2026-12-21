@@ -60,6 +60,12 @@ public sealed record TextResult(string Text)
     /// <summary>Three or four words about the result, such as how much was found. There isn't room for more.</summary>
     public string? Note { get; init; }
 
+    /// <summary>
+    /// Whether the answer to what was asked is no, such as when nothing was found or a signature is wrong.
+    /// Scripts need to know.
+    /// </summary>
+    public bool IsNo { get; init; }
+
     /// <summary>Why there is no result.</summary>
     public TextProblem? Problem { get; init; }
 }

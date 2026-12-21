@@ -64,6 +64,8 @@ public static partial class JwtTool
                 ? "Encrypted. Only the receiver can read it."
                 : writer.Write(token.Payload);
 
+            var isValidNow = signature.IsValid == true && token.Payload is not null && Validity(token.Payload, now) is null;
+
             return new TextResult(part switch
             {
                 OnlyHeader => writer.Write(token.Header),
@@ -84,6 +86,8 @@ public static partial class JwtTool
                     : signature.IsValid == false ? token.Signature.Length == 0 ? "No signature" : "Signature is wrong"
                     : Validity(token.Payload, now)
                     ?? (signature.IsValid == true ? "Signature is valid" : "Signature not checked"),
+                // Without a key, nobody asked whether it is valid.
+                IsNo = !string.IsNullOrWhiteSpace(input.Field) && !isValidNow,
             };
         }
         catch (TokenMistake mistake)

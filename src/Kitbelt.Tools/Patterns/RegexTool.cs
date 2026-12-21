@@ -57,7 +57,7 @@ public static class RegexTool
     {
         if (input.Field.Length == 0)
         {
-            return input.Text.Length == 0 ? TextResult.Empty : new TextResult("") { Note = "Needs a pattern" };
+            return input.Text.Length == 0 ? TextResult.Empty : new TextResult("") { Note = "Needs a pattern", IsNo = true };
         }
 
         if (input.Field.Length > MaxPattern)
@@ -159,6 +159,7 @@ public static class RegexTool
         return new TextResult(result.ToString())
         {
             Note = count == 0 ? "Nothing found" : count == 1 ? "1 match" : $"{Number(count)} matches",
+            IsNo = count == 0,
         };
     }
 

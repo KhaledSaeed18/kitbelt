@@ -263,6 +263,19 @@ public class JwtToolTests
 
     private static HashAlgorithmName HashOf(string algorithm) => new("SHA" + algorithm[2..]);
 
+    [Fact]
+    public void Answers_no_only_when_a_key_was_given()
+    {
+        var expired = WithSecret("""{"exp":1797768000}""");
+        var valid = WithSecret("{}");
+
+        Assert.False(Run(expired).IsNo);
+        Assert.False(Run(valid).IsNo);
+        Assert.False(Run(valid, "s").IsNo);
+        Assert.True(Run(valid, "x").IsNo);
+        Assert.True(Run(expired, "s").IsNo);
+    }
+
     private static TextResult Run(string token, string key = "", string part = "Everything") =>
         JwtTool.Run(new TextInput(token, key, new Dictionary<string, string> { ["part"] = part }), Now, TimeZoneInfo.Utc);
 }

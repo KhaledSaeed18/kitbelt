@@ -201,6 +201,13 @@ public class JsonToolTests
     public void Shows_the_broken_line_of_json_lines() =>
         Assert.Equal(15, Run("{\"a\": 1}\n{\"a\": }").Problem?.Position);
 
+    [Fact]
+    public void Answers_no_when_a_path_finds_nothing()
+    {
+        Assert.True(Run("{}", "$.a").IsNo);
+        Assert.False(Run("""{"a":null}""", "$.a").IsNo);
+    }
+
     private static TextResult Run(
         string text, string path = "", string indent = "2 spaces", string order = "Keep their order") =>
         JsonTool.Tool.Run(new(text, path, new Dictionary<string, string> { ["indent"] = indent, ["order"] = order }));
