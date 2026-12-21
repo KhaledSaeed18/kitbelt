@@ -27,8 +27,9 @@ internal sealed partial record Token(JsonItem Header, JsonItem? Payload, byte[] 
     public static Token Read(string text)
     {
         // Mails and terminals break long lines, so the spaces go, but every letter remembers its place.
-        var found = Around().Match(text).Groups["token"];
-        var places = Enumerable.Range(found.Index, found.Length).Where(at => !char.IsWhiteSpace(text[at])).ToArray();
+        var start = Before().Match(text).Length;
+        var end = text.AsSpan().TrimEnd(" \t\r\n\"'`,;").Length;
+        var places = Enumerable.Range(start, Math.Max(0, end - start)).Where(at => !char.IsWhiteSpace(text[at])).ToArray();
         var token = string.Concat(places.Select(at => text[at]));
         var parts = token.Split('.');
 
@@ -38,7 +39,7 @@ internal sealed partial record Token(JsonItem Header, JsonItem? Payload, byte[] 
                 parts.Length == 1
                     ? "This isn't a JWT. One has three parts with dots between them."
                     : $"A JWT has three parts with dots between them, and this has {parts.Length}.",
-                found.Index);
+                start);
         }
 
         var starts = new int[parts.Length];
@@ -107,6 +108,6 @@ internal sealed partial record Token(JsonItem Header, JsonItem? Payload, byte[] 
         System.Buffers.SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_");
 
     /// <summary>A token is often copied with the header of a request, or with quotes.</summary>
-    [GeneratedRegex(@"^\s*(authorization\s*:)?\s*[""'`]?(bearer\s)?\s*[""'`]?(?<token>.*?)[""'`,;\s]*\z", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
-    private static partial Regex Around();
+    [GeneratedRegex(@"^\s*(authorization\s*:)?\s*[""'`]?(bearer\s)?\s*[""'`]?", RegexOptions.IgnoreCase)]
+    private static partial Regex Before();
 }

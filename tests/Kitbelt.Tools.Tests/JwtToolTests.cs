@@ -228,6 +228,27 @@ public class JwtToolTests
         Assert.True(Run(Sign("ES256", "{}", _ => [1]), key).Problem?.InField);
     }
 
+    [Theory]
+    [InlineData("{not json}")]
+    [InlineData("\"quoted\"")]
+    [InlineData("back\\nslash")]
+    [InlineData(" spaces ")]
+    public void Takes_a_secret_exactly_as_typed(string secret)
+    {
+        var token = Sign("HS256", "{}", data => HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), data));
+
+        Assert.Equal("Signature is valid", Run(token, secret).Note);
+    }
+
+    [Fact]
+    public void Is_quick_with_many_spaces()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        Assert.NotNull(Run("a" + new string(' ', 200_000) + "b").Problem);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(3), $"It took {clock.Elapsed}.");
+    }
+
     private static string WithSecret(string payload) => Sign("HS256", payload, data => HMACSHA256.HashData("s"u8, data));
 
     private static string Sign(string algorithm, string payload, Func<byte[], byte[]> sign, string more = "\"typ\":\"JWT\"")

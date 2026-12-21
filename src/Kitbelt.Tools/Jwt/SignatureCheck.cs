@@ -20,6 +20,15 @@ internal static partial class SignatureCheck
     /// <exception cref="KeyMistake">The key doesn't fit, or can't be read.</exception>
     public static bool IsValid(Token token, string key)
     {
+        // A secret can hold anything, also quotes or a {, so it is tried as it is first. A public key is
+        // never a secret, because then anyone could sign with it.
+        var isPublic = Pem().IsMatch(key) || key.Contains("\"kty\"", StringComparison.Ordinal);
+
+        if (token.Algorithm[..2] == "HS" && !isPublic && IsMadeWith(token, Encoding.UTF8.GetBytes(key)))
+        {
+            return true;
+        }
+
         // Keys in .env files have \n in place of the line ends.
         var text = key.Trim().Trim('"', '\'').Replace("\\n", "\n").Trim();
         var jwk = text.StartsWith('{') ? FindJwk(text, token) : null;
