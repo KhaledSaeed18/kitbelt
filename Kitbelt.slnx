@@ -6,6 +6,7 @@
     <Project Path="src/Kitbelt.Tools/Kitbelt.Tools.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Kitbelt.Cli.Tests/Kitbelt.Cli.Tests.csproj" />
     <Project Path="tests/Kitbelt.Core.Tests/Kitbelt.Core.Tests.csproj" />
     <Project Path="tests/Kitbelt.Tools.Tests/Kitbelt.Tools.Tests.csproj" />
   </Folder>
