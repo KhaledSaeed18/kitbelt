@@ -13,6 +13,7 @@ public partial class App : Application
         _options = options;
         _name = name;
         InitializeComponent();
+        Appearance = new Appearance(isModeFixed: options.Theme is not null);
 
         if (options.Theme is { } theme)
         {
@@ -21,6 +22,8 @@ public partial class App : Application
     }
 
     public static Toolbox Toolbox { get; internal set; } = null!;
+
+    public static Appearance Appearance { get; private set; } = null!;
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
