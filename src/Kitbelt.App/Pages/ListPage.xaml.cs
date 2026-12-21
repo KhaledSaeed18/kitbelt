@@ -16,6 +16,9 @@ public sealed partial class ListPage : Page
     private static readonly TimeSpan ReadEvery = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan ShowSuccessFor = TimeSpan.FromSeconds(5);
 
+    // What another list wants to be searched for here, until the page is shown.
+    private static string _handed = "";
+
     private readonly ListLines _lines = [];
     private readonly DispatcherTimer _readAgain = new() { Interval = ReadEvery };
     private readonly DispatcherTimer _hideOutcome = new() { Interval = ShowSuccessFor };
@@ -52,6 +55,9 @@ public sealed partial class ListPage : Page
         Header.Show(_tool);
         Options.Show(_tool);
         Search.PlaceholderText = _tool.SearchHint;
+        Search.Text = _handed;
+        Search.Select(_handed.Length, 0);
+        _handed = "";
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -183,12 +189,12 @@ public sealed partial class ListPage : Page
         }
     }
 
-    /// <summary>Delete does the same as the button of the row.</summary>
+    /// <summary>Delete does the same as a button that ends or removes something. Those ask first.</summary>
     private void List_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == VirtualKey.Delete
             && e.OriginalSource is ListViewItem item
-            && List.ItemFromContainer(item) is ListLine { Row.Main: { } action })
+            && List.ItemFromContainer(item) is ListLine { Row.Main: DoAction { Question: not null } action })
         {
             e.Handled = true;
             Ask(action, item);
@@ -253,9 +259,9 @@ public sealed partial class ListPage : Page
     /// <summary>
     /// Asks first when the action wants that. The question keeps its row, even when the list moves on.
     /// </summary>
-    private void Ask(DoAction action, FrameworkElement place)
+    private void Ask(RowAction action, FrameworkElement place)
     {
-        if (action.Question is not { } question)
+        if (action is not DoAction { Question: { } question })
         {
             Do(action);
             return;
@@ -313,6 +319,7 @@ public sealed partial class ListPage : Page
         {
             CopyAction copy => Copy(copy.Text),
             OpenAction open => Open(open.Target),
+            ShowAction show => Show(show),
             DoAction other => await Task.Run(() => RunSafely(other)),
             _ => null,
         };
@@ -360,6 +367,17 @@ public sealed partial class ListPage : Page
         {
             Do(next);
         }
+    }
+
+    private static ActionResult? Show(ShowAction show)
+    {
+        if (App.Toolbox.Catalog.Tools.FirstOrDefault(tool => tool.Id == show.ToolId) is { } tool)
+        {
+            _handed = show.Search;
+            App.Toolbox.Open(tool);
+        }
+
+        return null;
     }
 
     private static ActionResult Copy(string text) =>

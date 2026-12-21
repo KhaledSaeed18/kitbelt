@@ -49,7 +49,7 @@ public class PortsToolTests
     [Fact]
     public void Offers_to_end_only_what_it_can()
     {
-        Assert.NotNull(Row("node").Main?.Question);
+        Assert.NotNull(Assert.IsType<DoAction>(Row("node").Main).Question);
         Assert.Null(Row("System").Main);
         Assert.Null(Row("Kitbelt").Main);
     }

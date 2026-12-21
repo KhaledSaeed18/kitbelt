@@ -45,7 +45,7 @@ public sealed record ListRow(string Id, string Name)
     public int? ExactNumber { get; init; }
 
     /// <summary>What its button does.</summary>
-    public DoAction? Main { get; init; }
+    public RowAction? Main { get; init; }
 
     /// <summary>What its menu offers.</summary>
     public IReadOnlyList<RowAction> More { get; init; } = [];
@@ -58,6 +58,9 @@ public sealed record CopyAction(string Name, string Text) : RowAction(Name);
 
 /// <param name="Target">A folder, a file or a web address.</param>
 public sealed record OpenAction(string Name, string Target) : RowAction(Name);
+
+/// <summary>Shows another list tool, with something typed into its search.</summary>
+public sealed record ShowAction(string Name, string ToolId, string Search) : RowAction(Name);
 
 /// <summary>Anything else.</summary>
 /// <param name="Run">Never called on the thread of the window.</param>
