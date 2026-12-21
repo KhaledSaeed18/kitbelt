@@ -64,11 +64,16 @@ Windows**. Kitbelt then waits next to the clock, without opening its window.
 
 ## Make it yours
 
-Right-click a tool and choose **Customize** to give it another name, move it to another group or hide it.
-Search still finds a renamed tool by its original name.
+Right-click a tool and choose **Customize** to give it another name, move it to another group, hide it, or
+give it a shortcut. Search still finds a renamed tool by its original name.
+
+A shortcut opens its tool from any app, also while Kitbelt's window is closed. Click into the box and press
+the keys, such as Ctrl+Alt+J. Keys that another app or tool already has are refused, and so are those that
+most apps need themselves, such as Ctrl+C. The shortcut for search is under **Settings**.
 
 **Settings**, at the bottom of the menu, lists every tool with a switch. A tool that is off is in neither
-the menu, the home page nor search. It keeps its pin and its options for when you turn it on again.
+the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
+turn it on again.
 
 ## Tools
 
@@ -222,6 +227,7 @@ as soon as you save it.
   "hidden": ["hashes"],
   "names": { "regex": "Patterns" },
   "groups": { "json": "mine" },
+  "shortcuts": { "json": "Ctrl+Alt+J" },
   "tools": {
     "json": { "indent": "4 spaces" }
   }
