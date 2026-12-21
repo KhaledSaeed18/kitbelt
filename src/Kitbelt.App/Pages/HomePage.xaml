@@ -9,17 +9,17 @@
         <ScrollViewer x:Name="Filled">
             <StackPanel
                 x:Name="Parts"
-                Padding="{StaticResource PagePadding}"
+                Padding="{ThemeResource PagePadding}"
                 XYFocusKeyboardNavigation="Enabled">
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level1"
-                    Style="{ThemeResource TitleTextBlockStyle}"
+                    Style="{StaticResource PageTitleStyle}"
                     Text="Home" />
 
                 <StackPanel x:Name="PinnedPart" Margin="0,16,0,0" Spacing="8">
                     <TextBlock
                         AutomationProperties.HeadingLevel="Level2"
-                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Style="{StaticResource StrongStyle}"
                         Text="Pinned" />
                     <controls:ToolTiles x:Name="PinnedTiles" CanReorder="True" />
                 </StackPanel>
@@ -27,7 +27,7 @@
                 <StackPanel x:Name="RecentPart" Margin="0,16,0,0" Spacing="8">
                     <TextBlock
                         AutomationProperties.HeadingLevel="Level2"
-                        Style="{ThemeResource BodyStrongTextBlockStyle}"
+                        Style="{StaticResource StrongStyle}"
                         Text="Last used" />
                     <controls:ToolTiles x:Name="RecentTiles" />
                 </StackPanel>
@@ -48,7 +48,7 @@
                 Glyph="&#xE718;" />
             <TextBlock
                 HorizontalAlignment="Center"
-                Style="{ThemeResource SubtitleTextBlockStyle}"
+                Style="{StaticResource SubtitleStyle}"
                 Text="Your tools will show up here" />
             <TextBlock
                 x:Name="EmptyText"

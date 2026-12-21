@@ -7,11 +7,11 @@
     xmlns:core="using:Kitbelt.Core"
     xmlns:local="using:Kitbelt.Pages">
     <ScrollViewer x:Name="Scroller">
-        <StackPanel Padding="{StaticResource PagePadding}" XYFocusKeyboardNavigation="Enabled">
+        <StackPanel Padding="{ThemeResource PagePadding}" XYFocusKeyboardNavigation="Enabled">
             <TextBlock
                 x:Name="GroupName"
                 AutomationProperties.HeadingLevel="Level1"
-                Style="{ThemeResource TitleTextBlockStyle}" />
+                Style="{StaticResource PageTitleStyle}" />
 
             <ItemsControl x:Name="Sections" IsTabStop="False">
                 <ItemsControl.ItemTemplate>
@@ -19,7 +19,7 @@
                         <StackPanel Margin="0,16,0,0" Spacing="8">
                             <TextBlock
                                 AutomationProperties.HeadingLevel="Level2"
-                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                Style="{StaticResource StrongStyle}"
                                 Text="{x:Bind Name}"
                                 Visibility="{x:Bind local:GroupPage.WhenNamed(Name)}" />
                             <controls:ToolTiles Tools="{x:Bind Tools}" />
