@@ -171,22 +171,11 @@ public sealed partial class TextPage : Page
 
         if (result.Problem is { } problem)
         {
-            ProblemPlace.Text = Describe(problem);
+            ProblemPlace.Text = problem.PlaceIn(_tool, Input.Text) ?? "";
             ProblemMessage.Text = problem.Message;
             ProblemPlace.Visibility = ShowProblem.Visibility =
                 problem.IsAboutAll ? Visibility.Collapsed : Visibility.Visible;
         }
-    }
-
-    private string Describe(TextProblem problem)
-    {
-        if (problem.InField)
-        {
-            return $"{_tool.Field!.Name}, character {problem.Position + 1}";
-        }
-
-        var before = Input.Text.AsSpan(0, Math.Min(problem.Position, Input.Text.Length));
-        return $"Line {before.Count('\n') + 1}, character {before.Length - before.LastIndexOf('\n')}";
     }
 
     private void ShowProblem_Click(object sender, RoutedEventArgs e)

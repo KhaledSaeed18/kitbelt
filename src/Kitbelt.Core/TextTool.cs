@@ -79,4 +79,21 @@ public sealed record TextProblem(string Message, int Position, bool InField = fa
 {
     /// <summary>Whether it is about all of the text, such as a picture where text should be, and not one place.</summary>
     public bool IsAboutAll { get; init; }
+
+    /// <summary>Where to look, such as "Line 2, character 5". Null when it is about all of the text.</summary>
+    public string? PlaceIn(TextTool tool, string text)
+    {
+        if (IsAboutAll)
+        {
+            return null;
+        }
+
+        if (InField)
+        {
+            return $"{tool.Field!.Name}, character {Position + 1}";
+        }
+
+        var before = text.AsSpan(0, Math.Min(Position, text.Length));
+        return $"Line {before.Count('\n') + 1}, character {before.Length - before.LastIndexOf('\n')}";
+    }
 }
