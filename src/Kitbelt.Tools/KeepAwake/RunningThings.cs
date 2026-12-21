@@ -12,7 +12,8 @@ internal static class RunningThings
     /// <param name="self">The number of Kitbelt's own process, which is always there.</param>
     public static IReadOnlyList<BackgroundEnd> Find(Snapshot snapshot, string typed, int self)
     {
-        var words = typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        string[] words =
+            [.. typed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(TypedPort.Short)];
         if (words.Length == 0)
         {
             return [];

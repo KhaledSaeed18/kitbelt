@@ -30,9 +30,11 @@ public static class KeepAwakeTool
             new("4 hours") { After = TimeSpan.FromHours(4) },
         ],
         Search = new(
-            "While something is running",
-            "Type a port or the name of a program",
-            typed => RunningThings.Find(Snapshot.Take(), typed, Environment.ProcessId),
+            "For another time, or while something is running",
+            "Type 45 min, a port or the name of a program",
+            typed => TypedTime.Read(typed) is { } time
+                ? [time]
+                : RunningThings.Find(Snapshot.Take(), typed, Environment.ProcessId),
             typed => $"Nothing that runs now fits \"{typed}\"."),
         Start = options => new PowerRequest("Keep awake is on in Kitbelt", options[Screen] == ScreenStaysOn),
     };

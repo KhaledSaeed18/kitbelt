@@ -24,6 +24,7 @@ public class RunningThingsTests
     [InlineData("node shop", "node in shop|Port 3000 node in shop|Port 3001 node in shop")]
     [InlineData("3000", "Port 3000 node in shop")]
     [InlineData("port 300", "Port 3000 node in shop|Port 3001 node in shop")]
+    [InlineData("localhost:3001", "Port 3001 node in shop")]
     [InlineData("CODE", "Code")]
     [InlineData("kitbelt", "")]
     [InlineData("  ", "")]
