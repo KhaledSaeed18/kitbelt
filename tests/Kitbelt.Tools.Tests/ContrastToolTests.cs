@@ -12,6 +12,14 @@ public class ContrastToolTests
     [InlineData("black, white", "21:1", "readable")]
     [InlineData("fff #fff", "1:1", "too weak")]
     [InlineData("color: rgb(119, 119, 119); background: rgb(255 255 255);", "4.47:1", "only for large text")]
+    [InlineData("color: #777; background-color: #fff", "4.47:1", "only for large text")]
+    [InlineData("777 on fff", "4.47:1", "only for large text")]
+    [InlineData("hsl(0, 0%, 46.7%) on white", "4.47:1", "only for large text")]
+    [InlineData("hsl(210, 50%, 40%) on white", "5.99:1", "readable")]
+    [InlineData("HSL(210deg 50% 40%) on hsl(0 0 100)", "5.99:1", "readable")]
+    [InlineData("oklch(56.91% 0 0) on oklch(1 0 0)", "4.47:1", "only for large text")]
+    [InlineData("oklch(62.8% 0.25768 29.23) on white", "3.99:1", "only for large text")]
+    [InlineData("oklch(0.628 64.42% 29.23deg) on white", "3.99:1", "only for large text")]
     public void Typed_colors_give_the_ratio(string typed, string ratio, string remark)
     {
         var result = Typed(typed)!;
@@ -26,7 +34,20 @@ public class ContrastToolTests
     [InlineData("#77777780 white")]
     [InlineData("rgb(300, 0, 0) white")]
     [InlineData("rgba(0, 0, 0, 0.5) white")]
-    [InlineData("hsl(0, 0%, 50%) on white")]
+    [InlineData("rgba(119, 0, 0, .5) on white")]
+    [InlineData("rgb(100 0 0 / 50%) on #fff")]
+    [InlineData("rgb(10%, 20%, 30%) on #fff")]
+    [InlineData("hsl(210 50% 40% / 50%) on white")]
+    [InlineData("hsla(210, 50%, 40%, 1) on white")]
+    [InlineData("hsl(210, 150%, 40%) on white")]
+    [InlineData("oklch(55 0.12 250) on white")]
+    [InlineData("oklch(0.55 0.12 250 / .5) on white")]
+    [InlineData("oklab(0.55 0.123 0.100) on white")]
+    [InlineData("color(display-p3 1 0.123 0) on white 100")]
+    [InlineData("red #777 on white")]
+    [InlineData("gray-500 on 123456")]
+    [InlineData("font-size 100 add")]
+    [InlineData("bad on ace")]
     [InlineData("blackboard white")]
     public void Anything_else_is_not_guessed(string typed) => Assert.Null(Typed(typed));
 

@@ -1,12 +1,11 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Kitbelt.Core;
 using Kitbelt.Tools.ColorPicker;
 
 namespace Kitbelt.Tools.ContrastCheck;
 
 /// <summary>Says whether a text can be read on its background, as the guidelines for the web (WCAG 2.2) count it.</summary>
-public static partial class ContrastTool
+public static class ContrastTool
 {
     // https://www.w3.org/TR/WCAG22/#contrast-minimum, #contrast-enhanced and #non-text-contrast
     private const double LargeOrIcon = 3;
@@ -27,7 +26,7 @@ public static partial class ContrastTool
         Aim = ScreenAim.TwoPixels,
         ClickNote = "Click the background",
         Read = Read,
-        Typing = new("Or type two colors, such as #777 on white", "It takes two colors, in HEX, as rgb(), or black and white.", ReadTyped),
+        Typing = new("Or type two colors, such as #777 on white", "It takes two solid colors, in HEX, as rgb(), hsl() or oklch(), or black and white.", ReadTyped),
     };
 
     private static ScreenResult Read(ScreenSpot spot, IReadOnlyDictionary<string, string> options)
@@ -36,11 +35,8 @@ public static partial class ContrastTool
         return spot.First is { } text ? Check(spot.Picture[text.X, text.Y], color) : new("Click the text") { Color = color };
     }
 
-    private static ScreenResult? ReadTyped(string typed)
-    {
-        var colors = Colors().Matches(typed).Select(ToColor).ToArray();
-        return colors is [{ } text, { } background] ? Check(text, background) : null;
-    }
+    private static ScreenResult? ReadTyped(string typed) =>
+        TypedColors.Read(typed) is [var text, var background] ? Check(text, background) : null;
 
     private static ScreenResult Check(Rgb text, Rgb background)
     {
@@ -95,23 +91,4 @@ public static partial class ContrastTool
 
         return Rgb.Contrast(new(0, 0, 0), background) >= Normal ? new(0, 0, 0) : new(255, 255, 255);
     }
-
-    private static Rgb? ToColor(Match match) =>
-        match.Value.ToLowerInvariant() switch
-        {
-            "black" => new Rgb(0, 0, 0),
-            "white" => new Rgb(255, 255, 255),
-            _ when match.Groups["part"].Captures is { Count: 3 } parts =>
-                parts.All(part => int.Parse(part.Value, CultureInfo.InvariantCulture) <= 255)
-                    ? new Rgb(Part(parts[0]), Part(parts[1]), Part(parts[2]))
-                    : null,
-            var hex => Rgb.FromHex(hex),
-        };
-
-    private static byte Part(Capture part) => byte.Parse(part.Value, CultureInfo.InvariantCulture);
-
-    [GeneratedRegex(
-        @"(?<![\w#])(?:#?(?:[0-9a-f]{6}|[0-9a-f]{3})|black|white)(?!\w)|(?<!\w)rgb\(\s*(?<part>[0-9]{1,3})(?:[\s,]+(?<part>[0-9]{1,3})){2}\s*\)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex Colors();
 }
