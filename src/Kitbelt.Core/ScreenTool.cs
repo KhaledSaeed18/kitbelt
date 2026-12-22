@@ -52,6 +52,9 @@ public enum ScreenAim
     /// <summary>Two pixels that are the corners of an area. It gets a frame.</summary>
     Area,
 
+    /// <summary>A part of an app, such as a button.</summary>
+    Part,
+
     /// <summary>A click takes the window there, and a drag takes an area.</summary>
     AreaOrWindow,
 }
@@ -74,9 +77,23 @@ public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
     /// <summary>The window there, or the whole screen where there is none. Only for tools that take windows.</summary>
     public ScreenArea? Window { get; init; }
 
+    /// <summary>
+    /// What the window there consists of, only for tools that take parts. Null while it is still being read, and
+    /// empty when there is no window or it says nothing.
+    /// </summary>
+    public IReadOnlyList<ScreenPart>? Parts { get; init; }
+
     /// <summary>The display scaling there, 1 for 100%. Of two pixels it is that of the first.</summary>
     public double Scale { get; init; } = 1;
 }
+
+/// <summary>Something in a window that the app describes, such as a button or a text.</summary>
+/// <param name="Id">What the developers call it. Often empty.</param>
+public sealed record ScreenPart(string Role, string Name, string Id, ScreenArea Area);
+
+/// <summary>A line with a text next to it, to show how far apart two things are.</summary>
+/// <param name="Line">One pixel wide in one of the two directions.</param>
+public sealed record ScreenGap(ScreenArea Line, string Text);
 
 /// <summary>Words that Windows sees as one line. One row on the screen can be several of them.</summary>
 public sealed record ScreenLine(IReadOnlyList<ScreenWord> Words);
@@ -89,6 +106,12 @@ public sealed record ScreenResult(string Text)
 {
     /// <summary>What it means, in two or three words. It is shown while the user aims, and never copied.</summary>
     public string? Remark { get; init; }
+
+    /// <summary>What gets a frame while the user aims, for tools that take parts.</summary>
+    public ScreenArea? Marked { get; init; }
+
+    /// <summary>Lines to show around it.</summary>
+    public IReadOnlyList<ScreenGap> Gaps { get; init; } = [];
 
     /// <summary>Why there is nothing to copy.</summary>
     public string? Problem { get; init; }

@@ -3,21 +3,24 @@ using Kitbelt.Core;
 
 namespace Kitbelt.Native;
 
+/// <param name="Handle">What Windows calls it.</param>
+internal readonly record struct FoundWindow(nint Handle, ScreenArea Area);
+
 /// <summary>Finds where the windows of other apps are.</summary>
 internal static class WindowAreas
 {
     /// <param name="all">The part of the desktop with all screens.</param>
     /// <returns>The highest one first, counted from the start of <paramref name="all"/>, and without what is off screen.</returns>
-    public static IReadOnlyList<ScreenArea> Find(ScreenArea all)
+    public static IReadOnlyList<FoundWindow> Find(ScreenArea all)
     {
-        var found = new List<ScreenArea>();
+        var found = new List<FoundWindow>();
 
         EnumWindows(
             (window, _) =>
             {
                 if (IsSeen(window) && AreaOf(window, all) is { } area)
                 {
-                    found.Add(area);
+                    found.Add(new(window, area));
                 }
 
                 return true;

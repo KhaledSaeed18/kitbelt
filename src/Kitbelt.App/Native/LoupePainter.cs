@@ -11,6 +11,7 @@ internal static class LoupePainter
     private static readonly Rgb Edge = new(120, 120, 120);
     private static readonly Rgb Text = new(255, 255, 255);
     private static readonly Rgb SoftText = new(200, 200, 200);
+    private static readonly Rgb Gap = new(209, 36, 47);
     private static readonly Rgb Black = new(0, 0, 0);
 
     /// <param name="place">Where to paint, counted from the start of the picture.</param>
@@ -38,6 +39,28 @@ internal static class LoupePainter
     {
         Frame(context, area, line, line, Text);
         Frame(context, area, 2 * line, line, Black);
+    }
+
+    /// <summary>A line with a sign next to it that says how long it is.</summary>
+    public static void MarkGap(nint context, LoupeLayout layout, ScreenGap gap)
+    {
+        const int bold = 600;
+        var line = gap.Line;
+        var isFlat = line.Height == 1;
+        var thick = layout.Scaled(2);
+        var width = layout.Scaled(10 + (8 * gap.Text.Length));
+        var height = layout.Scaled(18);
+        var sign = isFlat
+            ? new ScreenArea(line.Left + ((line.Width - width) / 2), line.Top - height - layout.Scaled(2), width, height)
+            : new ScreenArea(line.Right + layout.Scaled(4), line.Top + ((line.Height - height) / 2), width, height);
+
+        Fill(context, isFlat ? line with { Height = thick } : line with { Width = thick }, Gap);
+        Fill(context, sign, Gap);
+
+        // The box for the text is a little wider, because a font can be wider than expected.
+        Write(
+            context, gap.Text, Text, layout.Scaled(12), bold,
+            new Box(sign.Left + layout.Scaled(5), sign.Top, sign.Right + layout.Scaled(5), sign.Bottom));
     }
 
     /// <summary>Past the edge of the screen there is nothing to show, so that part stays black.</summary>

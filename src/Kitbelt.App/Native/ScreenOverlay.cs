@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Kitbelt.Core;
@@ -35,7 +36,8 @@ internal sealed class ScreenOverlay
     private readonly Func<ScreenSpot, ScreenResult> _read;
     private readonly Func<Chosen, Task<Picked>> _pick;
     private readonly ScreenAim _aim;
-    private readonly IReadOnlyList<ScreenArea> _windows;
+    private readonly IReadOnlyList<FoundWindow> _windows;
+    private readonly ConcurrentDictionary<nint, IReadOnlyList<ScreenPart>> _parts = [];
     private readonly nint _window;
     private readonly nint _previous;
 
@@ -57,7 +59,7 @@ internal sealed class ScreenOverlay
         ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note)
     {
         _aim = aim;
-        _windows = aim == ScreenAim.AreaOrWindow ? WindowAreas.Find(picture.Area) : [];
+        _windows = aim is ScreenAim.AreaOrWindow or ScreenAim.Part ? WindowAreas.Find(picture.Area) : [];
         _picture = picture;
         _read = read;
         _pick = pick;
@@ -78,6 +80,15 @@ internal sealed class ScreenOverlay
         if (_window == 0)
         {
             throw new Win32Exception();
+        }
+
+        if (aim == ScreenAim.Part)
+        {
+            foreach (var window in _windows)
+            {
+                // Each by itself, because an app that hangs would hold up the others.
+                Task.Run(() => ReadParts(window));
+            }
         }
     }
 
@@ -147,6 +158,10 @@ internal sealed class ScreenOverlay
             case Message.EraseBackground:
             // The window covers screens with different scaling and must not change its size.
             case Message.ScalingChanged:
+                return true;
+
+            case Message.PartsRead when !_picked:
+                MoveTo(_x, _y);
                 return true;
 
             case Message.Timer:
@@ -271,12 +286,13 @@ internal sealed class ScreenOverlay
         }
     }
 
-    private bool TakesTwo => _aim != ScreenAim.Pixel;
+    private bool TakesTwo => _aim is ScreenAim.TwoPixels or ScreenAim.Area or ScreenAim.AreaOrWindow;
 
     private bool IsDragged() =>
         _start is { } start && Math.Max(Math.Abs(_x - start.X), Math.Abs(_y - start.Y)) >= _layout.Scaled(DragDistance);
 
     private ScreenArea? Marked() =>
+        _aim == ScreenAim.Part ? _result.Marked :
         _start is { } start && (_aim == ScreenAim.Area || (_aim == ScreenAim.AreaOrWindow && (_isStartedByKey || _isSecondPress || IsDragged())))
             ? ScreenArea.Between(start.X, start.Y, _x, _y)
             : WindowThere();
@@ -289,15 +305,44 @@ internal sealed class ScreenOverlay
             return null;
         }
 
+        return HighestThere()?.Area ?? _screen;
+    }
+
+    private FoundWindow? HighestThere()
+    {
         foreach (var window in _windows)
         {
-            if (_x >= window.Left && _x < window.Right && _y >= window.Top && _y < window.Bottom)
+            if (window.Area.Contains(_x, _y))
             {
                 return window;
             }
         }
 
-        return _screen;
+        return null;
+    }
+
+    /// <summary>Null while the window is still being read.</summary>
+    private IReadOnlyList<ScreenPart>? PartsThere() =>
+        HighestThere() is { } window ? _parts.GetValueOrDefault(window.Handle) : [];
+
+    private async Task ReadParts(FoundWindow window)
+    {
+        // Browsers describe a page only after someone asked for it once.
+        const int untilTheyAnswer = 400;
+
+        for (var round = 1; round <= 2; round++)
+        {
+            var parts = PartReader.Read(window, _picture.Area);
+
+            // What the first one found stays when the window is gone by now.
+            if (parts.Count > 0 || round == 1)
+            {
+                _parts[window.Handle] = parts;
+                PostMessageW(_window, Message.PartsRead, 0, 0);
+            }
+
+            await Task.Delay(untilTheyAnswer);
+        }
     }
 
     /// <summary>What the frame around the area takes. Empty when there is none.</summary>
@@ -306,9 +351,19 @@ internal sealed class ScreenOverlay
         // The other corner can be on a screen with a different scaling.
         var frame = 2 * new LoupeLayout(_start?.Scale ?? _scale).Scaled(1);
 
-        return Marked() is { } area
-            ? new(area.Left - frame, area.Top - frame, area.Width + (2 * frame), area.Height + (2 * frame))
-            : default;
+        if (Marked() is not { } area)
+        {
+            return default;
+        }
+
+        if (_aim == ScreenAim.Part && _result.Gaps.Count > 0)
+        {
+            // The texts next to the lines need some more space.
+            area = _result.Gaps.Aggregate(area, (all, gap) => all.With(gap.Line));
+            frame = _layout.Scaled(80);
+        }
+
+        return new(area.Left - frame, area.Top - frame, area.Width + (2 * frame), area.Height + (2 * frame));
     }
 
     /// <summary>Reads the pixel and puts the zoomed-in view next to it, in the size for that screen.</summary>
@@ -331,6 +386,11 @@ internal sealed class ScreenOverlay
         _scale = dpi / 96.0;
         _layout = new LoupeLayout(_scale);
         _loupe = _layout.Beside(_x, _y, _screen);
+
+        if (_aim == ScreenAim.Part)
+        {
+            return _read(new ScreenSpot(_picture, _x, _y) { Parts = PartsThere(), Scale = _scale });
+        }
 
         var marked = Marked();
         var isWindow = marked is not null && marked == WindowThere();
@@ -419,6 +479,11 @@ internal sealed class ScreenOverlay
             if (Marked() is { } area)
             {
                 LoupePainter.MarkArea(context, area, new LoupeLayout(_start?.Scale ?? _scale).Scaled(1));
+
+                foreach (var gap in _result.Gaps)
+                {
+                    LoupePainter.MarkGap(context, _layout, gap);
+                }
             }
 
             LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _aim is ScreenAim.Area or ScreenAim.TwoPixels && _start is null ? "Esc to cancel" : _note);
@@ -448,6 +513,7 @@ internal sealed class ScreenOverlay
         public const uint LeftUp = 0x0202;
         public const uint RightUp = 0x0205;
         public const uint ScalingChanged = 0x02E0;
+        public const uint PartsRead = 0x8001;
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]

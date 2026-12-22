@@ -7,6 +7,18 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
 
     public int Bottom => Top + Height;
 
+    public bool Contains(int x, int y) => x >= Left && x < Right && y >= Top && y < Bottom;
+
+    public bool Contains(ScreenArea other) =>
+        other.Left >= Left && other.Right <= Right && other.Top >= Top && other.Bottom <= Bottom;
+
+    /// <summary>The smallest area that has both in it.</summary>
+    public ScreenArea With(ScreenArea other)
+    {
+        int left = Math.Min(Left, other.Left), top = Math.Min(Top, other.Top);
+        return new(left, top, Math.Max(Right, other.Right) - left, Math.Max(Bottom, other.Bottom) - top);
+    }
+
     /// <summary>From one pixel to another one, in any direction. Both are a part of it.</summary>
     public static ScreenArea Between(int x, int y, int otherX, int otherY) =>
         new(Math.Min(x, otherX), Math.Min(y, otherY), Math.Abs(x - otherX) + 1, Math.Abs(y - otherY) + 1);
