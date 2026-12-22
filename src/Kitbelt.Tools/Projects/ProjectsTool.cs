@@ -104,7 +104,7 @@ public static class ProjectsTool
 
     private static Moment At(DateTime time) => new(new DateTimeOffset(time).ToUnixTimeSeconds(), 0);
 
-    private static OpenAction Open(Project project) => new("Open folder", project.Folder);
+    private static OpenAction Open(Project project) => OpenAction.ForFolder("Open folder", project.Folder);
 
     private static CopyAction CopyPath(Project project) => new("Copy its path", project.Folder);
 

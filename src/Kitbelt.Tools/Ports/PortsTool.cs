@@ -146,7 +146,7 @@ public static class PortsTool
 
         if (process.Folder is { } folder)
         {
-            yield return new OpenAction("Open its folder", folder);
+            yield return OpenAction.ForFolder("Open its folder", folder);
         }
 
         if (process.Command is { } command)

@@ -66,7 +66,7 @@ public class ProjectsToolTests
     [Fact]
     public void Offers_what_fits_a_project()
     {
-        Assert.Equal(new OpenAction("Open folder", Shop), Row(Shop).Main);
+        Assert.Equal(new OpenAction("Open folder", Shop + @"\"), Row(Shop).Main);
         Assert.Equal(
             ["Show its processes", "Open localhost:3000", "Open localhost:9229", "Copy its path"],
             Row(Shop).More.Select(action => action.Name));

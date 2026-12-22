@@ -57,7 +57,15 @@ public abstract record RowAction(string Name);
 public sealed record CopyAction(string Name, string Text) : RowAction(Name);
 
 /// <param name="Target">A folder, a file or a web address.</param>
-public sealed record OpenAction(string Name, string Target) : RowAction(Name);
+public sealed record OpenAction(string Name, string Target) : RowAction(Name)
+{
+    /// <summary>
+    /// Opens a folder. Without a \ at the end, Windows would rather start shop.bat than open the folder shop
+    /// next to it.
+    /// </summary>
+    public static OpenAction ForFolder(string name, string folder) =>
+        new(name, Path.EndsInDirectorySeparator(folder) ? folder : folder + Path.DirectorySeparatorChar);
+}
 
 /// <summary>Shows another list tool, with something typed into its search.</summary>
 public sealed record ShowAction(string Name, string ToolId, string Search) : RowAction(Name);
