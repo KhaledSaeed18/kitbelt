@@ -43,7 +43,7 @@ internal sealed record Arguments(
             var equals = argument.IndexOf('=');
             var name = equals < 0 ? argument : argument[..equals];
             var id = name.StartsWith("--", StringComparison.Ordinal) ? name[2..].ToLowerInvariant() : "";
-            var option = tool.Options.FirstOrDefault(option => option.Id == id);
+            var option = tool.Options.FirstOrDefault(option => option.Id == id && !option.IsOnlyForApp);
             var isField = tool is TextTool { Field: { } known } && known.Id == id;
 
             if (option is null && !isField)

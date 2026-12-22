@@ -31,8 +31,10 @@ public class KitbeltCommandTests
 
             Assert.Equal(0, ran.Code);
             Assert.Equal(ran.Output, Ran.With("help", tool.Command).Output);
-            Assert.All(tool.Options, option => Assert.Contains($"--{option.Id} ", ran.Output));
-            Assert.All(tool.Options.SelectMany(option => option.Choices), choice => Assert.Contains(choice, ran.Output));
+            Assert.All(tool.Options, option => Assert.Equal(!option.IsOnlyForApp, ran.Output.Contains($"--{option.Id} ")));
+            Assert.All(
+                tool.Options.Where(option => !option.IsOnlyForApp).SelectMany(option => option.Choices),
+                choice => Assert.Contains(choice, ran.Output));
         });
 
     [Theory]
@@ -53,6 +55,7 @@ public class KitbeltCommandTests
 
     [Theory]
     [InlineData("There is no option --colour", "json", "{}", "--colour", "red")]
+    [InlineData("There is no option --alert", "sessions", "--alert", "Never")]
     [InlineData("There is no option -i", "json", "{}", "-i")]
     [InlineData("--indent needs one of these", "json", "{}", "--indent")]
     [InlineData("--path needs something behind it", "json", "{}", "--path")]

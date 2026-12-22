@@ -40,6 +40,7 @@ internal static class Help
             _ => " [search]",
         };
         var result = new StringBuilder($"{tool.Name}: {tool.Description}.\n\n  kitbelt {tool.Command}{usage}");
+        var options = tool.Options.Where(option => !option.IsOnlyForApp).ToArray();
         var parts = new List<(string Name, string Meaning, IReadOnlyList<string> Choices)>();
 
         if (text?.Field is { } field)
@@ -47,7 +48,7 @@ internal static class Help
             parts.Add(($"--{field.Id}", field.IsOftenFile ? $"{field.Hint}, or a file with it" : field.Hint, []));
         }
 
-        parts.AddRange(tool.Options.Select(option => ($"--{option.Id}", option.Name, option.Choices)));
+        parts.AddRange(options.Select(option => ($"--{option.Id}", option.Name, option.Choices)));
 
         var width = parts.Select(part => part.Name.Length).DefaultIfEmpty().Max() + 2;
         var hint = text?.InputHint ?? (tool as ListTool)?.SearchHint;
@@ -64,7 +65,7 @@ internal static class Help
             }
         }
 
-        if (tool.Options.Count > 0)
+        if (options.Length > 0)
         {
             result.Append("\nPart of a choice is enough, when no other one has it.\n");
         }
