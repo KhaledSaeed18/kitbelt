@@ -185,11 +185,21 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>The search box takes the free part of the title bar, next to the buttons on both sides.</summary>
+    /// <summary>
+    /// The search box takes the free part of the title bar, next to the buttons on both sides. In a narrow
+    /// window only its icon fits.
+    /// </summary>
     private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        SearchButton.Width = Math.Clamp(e.NewSize.Width - 360, 150, 400);
-        SearchShortcut.Visibility = SearchButton.Width < 220 ? Visibility.Collapsed : Visibility.Visible;
+        const int iconOnly = 40;
+        const int leftButtons = 242;
+
+        // The title bar keeps this many units free for the buttons of Windows, not pixels, at any scaling.
+        var room = Math.Min(e.NewSize.Width - leftButtons - AppWindow.TitleBar.RightInset, 400);
+
+        SearchButton.Width = room < 130 ? iconOnly : room;
+        SearchText.Visibility = room < 130 ? Visibility.Collapsed : Visibility.Visible;
+        SearchShortcut.Visibility = room < 220 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)

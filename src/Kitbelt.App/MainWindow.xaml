@@ -53,6 +53,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon FontSize="14" Glyph="&#xE721;" />
                     <TextBlock
+                        x:Name="SearchText"
                         Grid.Column="1"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Text="Search tools"
