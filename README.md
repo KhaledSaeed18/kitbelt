@@ -70,7 +70,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 14 so far. Open one to see all it can do. Twelve of them also work [in a terminal](#in-a-terminal).
+There are 15 so far. Open one to see all it can do. Thirteen of them also work [in a terminal](#in-a-terminal).
 
 ### Text and data
 
@@ -250,6 +250,23 @@ you type. What you paste stays on your PC and is never saved.
 Keep awake goes on while the window is closed. The icon next to the clock tells what is on, and its menu
 turns it off.
 
+### AI agents
+
+<details>
+<summary><b>Sessions</b> shows which session of Claude Code, Codex or OpenCode needs you, works or is idle.</summary>
+
+- Sessions show up by themselves, with what needs you first. Kitbelt only reads the files that the agents keep about
+  their sessions, and changes nothing in their settings.
+- **Show** brings the window of a session to the front, such as its terminal. The menu of a row opens its folder,
+  copies its path and shows its processes.
+- Windows tells you within seconds when a session needs you, also while Kitbelt's window is closed. A click on the
+  message opens the list.
+- Under Options you choose to hear also when work of more than 30 seconds is done, or nothing at all.
+- Codex and OpenCode don't note down that they wait for a permission, so such a session shows as working. Theirs stay
+  in the list for half an hour after they were last used, or for a day while the agent is open in that folder.
+
+</details>
+
 ### Screen and interfaces
 
 Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
@@ -308,7 +325,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects** and **Ports and processes** are also a command. Install it in the folder of Kitbelt:
+The text tools, **Projects**, **Ports and processes** and **Sessions** are also a command.
+Install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -331,11 +349,13 @@ kitbelt jwt token.txt --key public.pem
 kitbelt compare old.txt new.txt
 kitbelt uuid 5 --kind 7
 kitbelt ports 3000
+kitbelt sessions
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
-app, and part of a choice is enough: `--kind 7` means **UUID version 7, sorted by time**. The command always starts
-from the defaults and doesn't read your settings, so a choice in the app never changes what a script does.
+app, except for alerts, and part of a choice is enough: `--kind 7` means **UUID version 7, sorted by time**. The
+command always starts from the defaults and doesn't read your settings, so a choice in the app never changes what a
+script does.
 
 - **Input.** If there is a file with that name, it is read, and anything else is taken as the text itself. What is
   missing comes from the pipe, and `-` stands for it, as in `git show HEAD:a.txt | kitbelt compare - a.txt`.
@@ -428,8 +448,8 @@ as soon as you save it.
 }
 ```
 
-Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects` and `mine`, for **My
-tools**. Whatever is empty under `look` is automatic.
+Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects`, `agents`
+and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
 
 ## How it is built
 
@@ -488,7 +508,6 @@ A running Kitbelt locks its own files, so quit it before you build again.
 ## Where it is heading
 
 - **Your own tools.** A script in any language can become a tool with its own page and shortcut.
-- **Agent sessions.** See which AI agent is waiting for you, grouped under the project it works on.
 - **More tools**, such as measuring something on screen or installing a build on an Android device.
 
 ## Take part

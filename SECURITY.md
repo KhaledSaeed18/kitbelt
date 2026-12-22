@@ -40,13 +40,18 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - It runs with the rights of the user, and never asks for those of an administrator.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
 - What is typed or pasted into a tool is never written to disk.
+- For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
+  folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
+  their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
+  of Windows show the name and the folder of a session.
 - It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
   started with.
 - It writes to the registry only for **Start with Windows**, in the user's own part of it.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
-- The `kitbelt` command reads the files and the pipe it is given, and what runs on the PC. It writes only to its
+- The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
+  `kitbelt sessions` the same files of the agents. It writes only to its
   output, doesn't touch the settings, and never ends a process.
 
 ## In scope
@@ -56,6 +61,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A token, a signature or a hash shown as valid when it isn't, also by the exit code of the command.
 - A text that makes Kitbelt hang, or fill the memory of the PC.
 - A settings file that does more than change settings.
+- A name or a file of an agent's session that makes Kitbelt do anything but show it.
 
 ## Out of scope
 
