@@ -16,7 +16,7 @@ public static class InspectorTool
         Group = ToolGroups.Screen,
         Section = "Measure and inspect",
         Icon = "\uE773",
-        OtherWords = ["inspect element", "spacing", "padding", "accessibility", "ui automation", "control"],
+        OtherWords = ["inspect element", "spacing", "padding", "margin", "dev tools", "accessibility", "ui automation", "control"],
         Options = [ScreenUnit.Option],
         Start = "Inspect",
         Hint = "Point at a button, a text or anything else in an app, and click. The size is copied.",

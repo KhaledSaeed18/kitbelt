@@ -2,7 +2,7 @@ using Kitbelt.Core;
 
 namespace Kitbelt.Tools.Tests;
 
-/// <summary>What people type to find a tool, when it is neither its name nor one of its other words.</summary>
+/// <summary>What people type to find a tool when they don't know its name.</summary>
 public class SearchTests
 {
     private static readonly ToolSearch Search = new(ToolList.All);
@@ -14,5 +14,17 @@ public class SearchTests
     [InlineData("tme", "dates")]
     [InlineData("hsh", "hashes")]
     [InlineData("jtw", "jwt")]
+    [InlineData("take screenshot", "screenshot")]
+    [InlineData("screen grab", "screenshot")]
+    [InlineData("crop", "screenshot")]
+    [InlineData("redact", "screenshot")]
+    [InlineData("read text from image", "screen-text")]
+    [InlineData("text from picture", "screen-text")]
+    [InlineData("margin", "inspector")]
+    [InlineData("dev tools", "inspector")]
+    [InlineData("magnifying glass", "loupe")]
+    [InlineData("legibility", "contrast")]
+    [InlineData("new prompt", "prompts")]
+    [InlineData("snippets", "prompts")]
     public void Puts_the_tool_first(string typed, string id) => Assert.Equal(id, Search.Find(typed)[0].Id);
 }

@@ -16,7 +16,7 @@ public static class LoupeTool
         Group = ToolGroups.Screen,
         Section = "Measure and inspect",
         Icon = "\uE8A3",
-        OtherWords = ["magnifier", "zoom", "enlarge", "magnify"],
+        OtherWords = ["magnifier", "zoom", "enlarge", "magnify", "magnifying glass"],
         Options = [new(Zoom, "Larger by", "4 times", "2 times", "8 times", "16 times")],
         On = "The loupe follows the pointer",
         Off = "The loupe is off",

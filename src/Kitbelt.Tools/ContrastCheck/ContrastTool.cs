@@ -20,7 +20,7 @@ public static class ContrastTool
         Group = ToolGroups.Screen,
         Section = "Measure and inspect",
         Icon = "\uE7A1",
-        OtherWords = ["wcag", "readable", "contrast ratio", "a11y", "color contrast"],
+        OtherWords = ["wcag", "readable", "contrast ratio", "a11y", "color contrast", "legibility"],
         Start = "Check colors on the screen",
         Hint = "Click a pixel of the text, then one of its background. The contrast is copied.",
         Aim = ScreenAim.TwoPixels,

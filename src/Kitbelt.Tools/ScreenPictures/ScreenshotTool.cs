@@ -13,7 +13,7 @@ public static class ScreenshotTool
         Group = ToolGroups.Screen,
         Section = "Images",
         Icon = "\uE722",
-        OtherWords = ["screen capture", "snip", "annotate", "blur", "print screen"],
+        OtherWords = ["screen capture", "snip", "annotate", "blur", "print screen", "take screenshot", "screen grab", "crop", "redact"],
         Start = "Take a screenshot",
         Hint = "Click a window, or drag over a part of the screen. The picture is copied, and you can draw on it here.",
         Aim = ScreenAim.AreaOrWindow,
