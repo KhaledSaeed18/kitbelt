@@ -43,7 +43,7 @@ public sealed partial class MainWindow : Window
             new PointerEventHandler(Root_PointerPressed),
             handledEventsToo: true);
         App.Toolbox.Arranged += BuildMenu;
-        App.Toolbox.ToolOpened += tool => Show(PageOf(tool), tool);
+        App.Toolbox.ToolOpened += ShowTool;
         App.Toolbox.SettingsOpened += ShowSettings;
 
         BuildMenu();
@@ -114,6 +114,18 @@ public sealed partial class MainWindow : Window
         if (!Equals(_shown, content))
         {
             PageFrame.Navigate(page, content);
+        }
+    }
+
+    private void ShowTool(Tool tool)
+    {
+        var isAgain = Equals(_shown, tool);
+        Show(PageOf(tool), tool);
+
+        if (isAgain)
+        {
+            // The page doesn't start over, but what is typed next is meant for its search.
+            (PageFrame.Content as ListPage)?.TakeFocus();
         }
     }
 

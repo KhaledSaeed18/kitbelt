@@ -89,6 +89,16 @@ public sealed partial class ListPage : Page
         }
     }
 
+    /// <summary>For a tool that is opened while it is already on screen. The next letter starts a new search.</summary>
+    public void TakeFocus()
+    {
+        if (!IsWindowOpen())
+        {
+            Search.Focus(FocusState.Programmatic);
+            Search.SelectAll();
+        }
+    }
+
     private void Start()
     {
         Search.Focus(FocusState.Programmatic);
