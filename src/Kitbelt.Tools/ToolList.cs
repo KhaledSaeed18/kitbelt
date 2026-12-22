@@ -37,5 +37,6 @@ public static class ToolList
         PortsTool.Tool,
         KeepAwakeTool.Tool,
         SessionsTool.Tool,
+        UsageTool.Tool,
     ];
 }
