@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 22 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 23 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -336,6 +336,18 @@ are in where it is.
 </details>
 
 <details>
+<summary><b>Inspector</b> shows the size, the role and the spacing of any part of an app.</summary>
+
+- Point at a button, a text or anything else. It gets a frame, and lines show how many pixels it is to what is around it.
+- A click copies the size, such as `100 × 32`. The page also lists the role, the name, the id and all four gaps.
+- A gap goes to the nearest edge: of a neighbor, or of the part that everything lies in.
+- Under Options you choose whether to count as at 100% display scaling, as CSS and design tools do.
+- It knows what apps tell screen readers, so it also shows a missing name or a wrong role. An app that tells nothing, or
+  that runs as administrator, may only show its window or nothing at all.
+
+</details>
+
+<details>
 <summary><b>Contrast check</b> tells whether a text can be read on its background.</summary>
 
 - Click a pixel of the text, then one of its background. The ratio is copied, such as `4.54:1`. Small letters are smoothed
@@ -593,7 +605,7 @@ It is one of four kinds, and its page comes with it:
 |---|---|---|
 | Text | a function that gets a text and returns one | JSON |
 | List | a function that returns rows | Ports and processes |
-| Screen | a function that says what is at a pixel, at two, or in an area | Color picker |
+| Screen | a function that says what is at a pixel, at two, in an area, or in a part of an app | Color picker |
 | Background | how to start, and when to stop | Keep awake |
 
 The tests cover the core, the tools and the command. They also check the limits that keep the app simple: a short menu,
