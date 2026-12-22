@@ -16,8 +16,11 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
+                <!-- Its row is switched off, and high contrast would turn the heading gray. -->
                 <TextBlock
                     AutomationProperties.HeadingLevel="Level2"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                    HighContrastAdjustment="None"
                     Style="{StaticResource StrongStyle}"
                     Text="{x:Bind Section.Name, Mode=OneWay}" />
                 <TextBlock
