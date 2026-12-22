@@ -83,6 +83,13 @@ internal static class UrlDecoder
     /// </summary>
     private static int PlusIsSpaceFrom(string text)
     {
+        // An address for mail or a phone number has no forms, and people do have a + in both.
+        if (text.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)
+            || text.StartsWith("tel:", StringComparison.OrdinalIgnoreCase))
+        {
+            return text.Length;
+        }
+
         var isAddress = text.Contains("://", StringComparison.Ordinal) || text.StartsWith('/');
 
         if (!isAddress)

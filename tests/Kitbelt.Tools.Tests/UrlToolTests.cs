@@ -102,6 +102,12 @@ public class UrlToolTests
     [Fact]
     public void Gives_nothing_for_nothing() => Assert.Equal("", Run("").Text);
 
+    [Theory]
+    [InlineData("mailto:a+b@c.d?subject=x%20y+z", "mailto:a+b@c.d?subject=x y+z")]
+    [InlineData("tel:+1%20555", "tel:+1 555")]
+    public void Keeps_a_plus_in_mail_addresses_and_phone_numbers(string text, string expected) =>
+        Assert.Equal(expected, Run(text).Text);
+
     private static TextResult Run(
         string text,
         string way = "Decide by itself",
