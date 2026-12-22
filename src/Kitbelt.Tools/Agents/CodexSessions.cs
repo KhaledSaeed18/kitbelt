@@ -10,38 +10,57 @@ namespace Kitbelt.Tools.Agents;
 /// </summary>
 internal sealed class CodexSessions
 {
-    // The folders are named after the day on which a session began.
+    // The folders are named after the day on which a session began. Most of those that go on began lately,
+    // and looking through all folders takes longer.
     private const int DaysBack = 7;
+    private static readonly TimeSpan LookEverywhereEvery = TimeSpan.FromMinutes(1);
 
     // Logs can have many megabytes, and the end tells what happens now.
     private const int StartBytes = 512 * 1024;
     private const int EndBytes = 256 * 1024;
 
+    private const string Logs = "rollout-*.jsonl";
+
     private readonly Dictionary<string, Log> _logs = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, string> _names = [];
     private DateTime _namesFrom;
+    private string[] _older = [];
+    private DateTime _lookedEverywhere;
 
     public IEnumerable<AgentSession> Read(string folder, Programs programs, DateTime now)
     {
-        var logs = new List<(string Path, DateTime Written)>();
+        var sessions = Path.Combine(folder, "sessions");
+        var paths = new List<string>();
 
         for (var back = 0; back <= DaysBack; back++)
         {
             var day = now.ToLocalTime().Date.AddDays(-back).ToString("yyyy/MM/dd", CultureInfo.InvariantCulture);
-            var place = Path.Combine(folder, "sessions", day.Replace('/', Path.DirectorySeparatorChar));
+            var place = Path.Combine(sessions, day.Replace('/', Path.DirectorySeparatorChar));
 
             if (Directory.Exists(place))
             {
-                // The time in the folder is old while a file is open, so each one is asked itself.
-                logs.AddRange(Directory.EnumerateFiles(place, "rollout-*.jsonl").Select(path => (path, File.GetLastWriteTimeUtc(path))));
+                paths.AddRange(Directory.EnumerateFiles(place, Logs));
             }
+        }
+
+        if (now - _lookedEverywhere >= LookEverywhereEvery && Directory.Exists(sessions))
+        {
+            _older =
+            [
+                .. Directory.EnumerateFiles(sessions, Logs, new EnumerationOptions { RecurseSubdirectories = true })
+                    .Where(path => SessionAge.IsShown(File.GetLastWriteTimeUtc(path), now, isRunning: true)),
+            ];
+            _lookedEverywhere = now;
         }
 
         ReadNames(Path.Combine(folder, "session_index.jsonl"));
 
-        foreach (var (path, written) in logs)
+        foreach (var path in paths.Union(_older))
         {
-            if (ReadLog(path, written) is not { Start: { } start } log)
+            // The time in the folder is old while a file is open, so each one is asked itself.
+            var written = File.GetLastWriteTimeUtc(path);
+
+            if (!SessionAge.IsShown(written, now, isRunning: true) || ReadLog(path, written) is not { Start: { } start } log)
             {
                 continue;
             }

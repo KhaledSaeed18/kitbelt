@@ -152,9 +152,17 @@ public sealed class AgentSessionsTests : IDisposable
     }
 
     [Fact]
+    public void Shows_an_old_codex_session_that_goes_on()
+    {
+        CodexFrom("user", Now, [Event("task_started", Now)], daysAgo: 40);
+
+        Assert.Equal(AgentState.Working, Assert.Single(new CodexSessions().Read(_folder, Nothing, Now)).State);
+    }
+
+    [Fact]
     public void Leaves_out_agents_that_codex_started()
     {
-        CodexFrom("subagent", Now, Event("task_started", Now));
+        CodexFrom("subagent", Now, [Event("task_started", Now)]);
 
         Assert.Empty(new CodexSessions().Read(_folder, Nothing, Now));
     }
@@ -216,15 +224,15 @@ public sealed class AgentSessionsTests : IDisposable
 
     private string Codex(DateTime written, params string[] events) => CodexFrom("user", written, events);
 
-    private string CodexFrom(string source, DateTime written, params string[] events)
+    private string CodexFrom(string source, DateTime written, string[] events, int daysAgo = 2, string id = "c1")
     {
-        // Written today, in a session that began the day before yesterday.
-        var day = Path.Combine([_folder, "sessions", .. Now.ToLocalTime().AddDays(-2).ToString("yyyy MM dd", CultureInfo.InvariantCulture).Split(' ')]);
-        var path = Path.Combine(Directory.CreateDirectory(day).FullName, "rollout-1.jsonl");
+        // The folder is that of the day on which the session began.
+        var day = Path.Combine([_folder, "sessions", .. Now.ToLocalTime().AddDays(-daysAgo).ToString("yyyy MM dd", CultureInfo.InvariantCulture).Split(' ')]);
+        var path = Path.Combine(Directory.CreateDirectory(day).FullName, $"rollout-{id}.jsonl");
 
         File.WriteAllLines(path,
         [
-            $$$"""{"type":"session_meta","payload":{"id":"c1","cwd":"C:\\code\\shop","thread_source":"{{{source}}}"}}""",
+            $$$"""{"type":"session_meta","payload":{"id":"{{{id}}}","cwd":"C:\\code\\shop","thread_source":"{{{source}}}"}}""",
             """{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>"}]}}""",
             """{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Add a\nsearch"}]}}""",
             .. events,
