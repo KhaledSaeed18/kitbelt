@@ -46,17 +46,21 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
+- The `kitbelt` command reads the files and the pipe it is given, and what runs on the PC. It writes only to its
+  output, doesn't touch the settings, and never ends a process.
 
 ## In scope
 
 - Pasted text that is saved, logged, sent, or shown to another app.
 - A text or a file that runs code, or that makes Kitbelt open or end something without a click.
-- A token or a signature shown as valid when it isn't.
+- A token, a signature or a hash shown as valid when it isn't, also by the exit code of the command.
 - A text that makes Kitbelt hang, or fill the memory of the PC.
 - A settings file that does more than change settings.
 
 ## Out of scope
 
+- Secrets that are typed as a part of a command. They stay in the history of the terminal, and other programs of
+  the same user can see them. Give the command a file instead.
 - An attacker who already runs programs as the same user, or as an administrator.
 - What another program does with a text after it was copied to the clipboard.
 - Weak algorithms that Kitbelt shows on purpose, such as MD5 and SHA-1 in **Hashes**.

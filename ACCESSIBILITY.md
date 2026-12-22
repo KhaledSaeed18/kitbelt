@@ -11,6 +11,8 @@ report a barrier. A barrier is a bug.
   the arrow keys, and Enter copies.
 - **Screen readers.** It uses the standard controls of Windows. Buttons, boxes and headings have names, search
   says which tool is selected, and results and mistakes are marked to be read out when they change.
+- **In a terminal.** The text tools and the lists also work as a command, `kitbelt`. It writes plain text without
+  colors, one line for each row, and never waits for a key.
 - **Text before color.** What is wrong, what matches and what differs is always said in words or signs too.
 - **Contrast.** Text in the Terracotta colors has a contrast of at least 4.5 to 1, light and dark. An accent
   color of your own is made lighter or darker until it has that too.
@@ -20,6 +22,7 @@ report a barrier. A barrier is a bug.
 ## Known limitations
 
 - Kitbelt hasn't been tested from start to end with a screen reader such as Narrator or NVDA.
+- The `kitbelt` command hasn't been tested with a screen reader either.
 - It hasn't been tested with the high contrast themes of Windows.
 - The color picker shows a picture of the screen, which a screen reader can't describe.
 - The size of the text can't be set in Kitbelt itself, only in Windows.
