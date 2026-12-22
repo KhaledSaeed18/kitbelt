@@ -35,6 +35,26 @@ public class JsonPathTests
         Assert.True(JsonItem.CompareNumbers(other, one) > 0);
     }
 
+    [Theory]
+    [InlineData("""{"a": 1, "b": [2]}""", """{"b": [2.0], "a": 1}""", true)]
+    [InlineData("""{"a": 1}""", """{"a": 1, "b": 2}""", false)]
+    [InlineData("""{"a": 1}""", """{"b": 1}""", false)]
+    [InlineData("""{"a": 1, "a": 2}""", """{"a": 1, "a": 2}""", true)]
+    [InlineData("""{"a": 1, "a": 2}""", """{"a": 2}""", true)]
+    [InlineData("[1, 2]", "[1]", false)]
+    public void Compares_objects_by_what_is_in_them(string one, string other, bool isSame) =>
+        Assert.Equal(isSame, JsonSource.Read(one).Root.SameAs(JsonSource.Read(other).Root));
+
+    [Fact]
+    public void Compares_large_objects_at_once()
+    {
+        var item = JsonSource.Read($"{{{string.Join(',', Enumerable.Range(0, 50_000).Select(number => $"\"k{number}\": {number}"))}}}").Root;
+        var clock = Stopwatch.StartNew();
+
+        Assert.True(item.SameAs(item));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2), $"It took {clock.Elapsed}.");
+    }
+
     [Fact]
     public void Stops_when_a_path_finds_far_too_much()
     {

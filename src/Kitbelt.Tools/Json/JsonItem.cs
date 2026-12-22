@@ -37,7 +37,7 @@ internal sealed class JsonItem(JsonKind kind, string written = "")
 
     public bool SameAs(JsonItem other)
     {
-        if (Kind != other.Kind || Entries.Count != other.Entries.Count)
+        if (Kind != other.Kind || (Kind == JsonKind.Array && Entries.Count != other.Entries.Count))
         {
             return false;
         }
@@ -47,9 +47,26 @@ internal sealed class JsonItem(JsonKind kind, string written = "")
             JsonKind.Text => Text == other.Text,
             JsonKind.Number => CompareNumbers(this, other) == 0,
             JsonKind.Array => Entries.Zip(other.Entries).All(pair => pair.First.Value.SameAs(pair.Second.Value)),
-            JsonKind.Object => Entries.All(entry => other.Find(entry.Name!)?.SameAs(entry.Value) == true),
+            JsonKind.Object => HasSameEntries(ByName(), other.ByName()),
             _ => true,
         };
+    }
+
+    private static bool HasSameEntries(Dictionary<string, JsonItem> one, Dictionary<string, JsonItem> other) =>
+        one.Count == other.Count
+        && one.All(entry => other.TryGetValue(entry.Key, out var value) && value.SameAs(entry.Value));
+
+    /// <summary>Looking up each name from the start would take seconds for a large object.</summary>
+    private Dictionary<string, JsonItem> ByName()
+    {
+        var values = new Dictionary<string, JsonItem>(Entries.Count);
+
+        foreach (var entry in Entries)
+        {
+            values[entry.Name!] = entry.Value;
+        }
+
+        return values;
     }
 
     /// <summary>The value with this name. When a name is there twice, the last one counts, as in JavaScript.</summary>
