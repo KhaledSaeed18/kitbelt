@@ -75,6 +75,12 @@ public sealed partial class TextPage : Page
     {
         // The page before this one may have had an older version of a tool of the user's own.
         Open((TextTool)App.Toolbox.Arrangement.Current((TextTool)e.Parameter));
+
+        // From one text tool to the next, the page stays on screen and isn't loaded again.
+        if (IsLoaded)
+        {
+            Input.FocusAll();
+        }
     }
 
     private void Open(TextTool tool)
@@ -112,12 +118,6 @@ public sealed partial class TextPage : Page
         else
         {
             Update();
-        }
-
-        // From one text tool to the next, the page stays on screen and isn't loaded again.
-        if (IsLoaded)
-        {
-            Input.FocusAll();
         }
     }
 

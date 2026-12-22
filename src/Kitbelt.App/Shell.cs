@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Kitbelt.Core;
 using Kitbelt.Native;
 using Kitbelt.Tools;
+using Kitbelt.Tools.Own;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
@@ -19,6 +20,9 @@ internal sealed class Shell
     private readonly WindowsStart _start;
     private readonly MainWindow _window;
     private readonly string? _toolsProblem;
+    private readonly IReadOnlyList<Tool> _builtIn;
+    private readonly OwnToolsWatcher _ownWatcher;
+    private OwnToolList _own;
     private SearchWindow? _search;
     private ShortcutPlan _plan = new(new Dictionary<Shortcut, Tool?>(), []);
     private string? _shortcutProblem;
@@ -34,13 +38,19 @@ internal sealed class Shell
 
         try
         {
-            App.Toolbox = new Toolbox(options.ToolsFile is { } file ? ReadTools(file) : ToolList.All);
+            _builtIn = options.ToolsFile is { } file ? ReadTools(file) : ToolList.All;
+            _ = new ToolCatalog(ToolGroups.All, _builtIn);
         }
         catch (Exception wrong) when (wrong is ToolFileException or ArgumentException)
         {
-            App.Toolbox = new Toolbox(ToolList.All);
+            _builtIn = ToolList.All;
             _toolsProblem = wrong.Message;
         }
+
+        _own = ReadOwn();
+        App.Toolbox = new Toolbox([.. _builtIn, .. _own.Tools]);
+        _ownWatcher = new OwnToolsWatcher(options.SettingsFolder);
+        _ownWatcher.Changed += UseOwn;
 
         _start = new WindowsStart(options.HasUsualSettings ? "Kitbelt" : name, options);
         _window = new MainWindow();
@@ -159,6 +169,16 @@ internal sealed class Shell
         {
             ShowWindow();
         }
+    }
+
+    private OwnToolList ReadOwn() => OwnTools.Read(OwnTools.FolderIn(SettingsFolder.Current), _builtIn);
+
+    /// <summary>A tool of the user's own is new, different or gone.</summary>
+    private void UseOwn()
+    {
+        _own = ReadOwn();
+        App.Toolbox.Use([.. _builtIn, .. _own.Tools]);
+        UseShortcuts();
     }
 
     /// <summary>Applies the settings, at the start and whenever the file was edited.</summary>
@@ -299,6 +319,13 @@ internal sealed class Shell
         else if (_start.Problem is not null)
         {
             _window.ShowProblem("Windows doesn't let Kitbelt change what starts with it", _start.Problem, aboutSettings: false);
+        }
+        else if (_own.Problems.Count > 0)
+        {
+            _window.ShowProblem(
+                _own.Problems.Count == 1 ? "A tool of your own can't be used" : "Some tools of your own can't be used",
+                string.Join('\n', _own.Problems.Select(problem => $"{problem.Key}: {problem.Value}")),
+                aboutSettings: false);
         }
         else
         {
