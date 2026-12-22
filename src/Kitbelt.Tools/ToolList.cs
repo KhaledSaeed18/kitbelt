@@ -9,6 +9,7 @@ using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
+using Kitbelt.Tools.Measure;
 using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
@@ -34,6 +35,7 @@ public static class ToolList
         RegexTool.Tool,
         CompareTool.Tool,
         ColorPickerTool.Tool,
+        MeasureTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
