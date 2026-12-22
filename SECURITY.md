@@ -39,7 +39,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
 
 - It runs with the rights of the user, and never asks for those of an administrator.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
-- What is typed or pasted into a tool is never written to disk.
+- What is typed or pasted into a tool is never written to disk, except for a prompt you save in **Prompts**. That is a
+  normal text file in `prompts`, in the folder with the settings, and it isn't encrypted. Deleting one moves it to the
+  Recycle Bin.
 - For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
@@ -56,12 +58,13 @@ This is what it is meant to do. Anything beyond it is worth a report.
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
-  `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. It writes only to its
-  output, doesn't touch the settings, and never ends a process.
+  `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. `kitbelt prompts` reads
+  the saved prompts, and shows their names and first words. The command writes only to its output, doesn't touch the
+  settings, and never ends a process.
 
 ## In scope
 
-- Pasted text that is saved, logged, sent, or shown to another app.
+- Pasted text that is saved without a click on Save, logged, sent, or shown to another app.
 - A text or a file that runs code, or that makes Kitbelt open or end something without a click.
 - A token, a signature or a hash shown as valid when it isn't, also by the exit code of the command.
 - A text that makes Kitbelt hang, or fill the memory of the PC.

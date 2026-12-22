@@ -34,6 +34,7 @@ body:
         - Sessions
         - Usage
         - Agent files
+        - Prompts
         - Somewhere else
     validations:
       required: true
