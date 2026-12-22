@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Kitbelt.Core;
 using Kitbelt.Native;
 using Kitbelt.Tools;
@@ -323,8 +324,19 @@ internal sealed class Shell
     /// <summary>
     /// Nobody waits for a hidden window, so it is a good moment to give back what large texts took.
     /// </summary>
-    private static void FreeMemory() =>
-        Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
+    private static void FreeMemory() => Task.Run(() =>
+    {
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+
+        // Windows takes back what isn't in use, and gives it again as soon as it is needed.
+        SetProcessWorkingSetSize(GetCurrentProcess(), -1, -1);
+    });
+
+    [DllImport("kernel32.dll")]
+    private static extern nint GetCurrentProcess();
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetProcessWorkingSetSize(nint process, nint minimum, nint maximum);
 
     private void OpenSettings()
     {
