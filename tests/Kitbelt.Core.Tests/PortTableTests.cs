@@ -7,11 +7,9 @@ namespace Kitbelt.Core.Tests;
 public class PortTableTests
 {
     [Theory]
-    [InlineData("127.0.0.1", true)]
-    [InlineData("0.0.0.0", false)]
-    [InlineData("::1", true)]
-    [InlineData("::", false)]
-    public void Finds_a_server_and_who_can_reach_it(string address, bool local)
+    [InlineData("127.0.0.1")]
+    [InlineData("::1")]
+    public void Finds_a_server_that_only_this_pc_can_reach(string address)
     {
         using var server = new TcpListener(IPAddress.Parse(address), 0);
         server.Start();
@@ -19,7 +17,19 @@ public class PortTableTests
         var port = Find(PortProtocol.Tcp, server.LocalEndpoint);
 
         Assert.Equal(IPAddress.Parse(address), port.Address);
-        Assert.Equal(local, port.IsLocal);
+        Assert.True(port.IsLocal);
+    }
+
+    // Windows itself listens on port 135. Opening such a port here would make its firewall ask.
+    [Theory]
+    [InlineData("0.0.0.0")]
+    [InlineData("::")]
+    public void Finds_a_server_that_others_can_reach(string address)
+    {
+        var port = Assert.Single(PortTable.Read(), port =>
+            port.Protocol == PortProtocol.Tcp && port.Number == 135 && port.Address.Equals(IPAddress.Parse(address)));
+
+        Assert.False(port.IsLocal);
     }
 
     [Theory]
