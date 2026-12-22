@@ -37,6 +37,12 @@ To try your change without touching your own settings, give the app another sett
 dotnet run -c Release --project src/Kitbelt.App -- --settings $env:TEMP\kitbelt-try
 ```
 
+To try the command without installing it:
+
+```powershell
+dotnet run -c Release --project src/Kitbelt.Cli -- json package.json
+```
+
 A running Kitbelt locks its own files, so quit it before you build. The other options are in the README under
 [Work on it](README.md#work-on-it).
 
@@ -46,8 +52,9 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 |---|---|
 | `src/Kitbelt.Core` | the catalog behind the menu, search, settings, shortcuts and the look, without any interface code |
 | `src/Kitbelt.Tools` | the tools, one folder for each |
+| `src/Kitbelt.Cli` | the `kitbelt` command, made from the same tools |
 | `src/Kitbelt.App` | the windows, the pages, the tray icon and what talks to Windows |
-| `tests` | tests for the core and the tools |
+| `tests` | tests for the core, the tools and the command |
 | `design` | scripts that draw the icon and the pictures of the README |
 
 ## What Kitbelt holds on to
@@ -67,10 +74,13 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 
 1. Make a folder in `src/Kitbelt.Tools`, and describe the tool there: its name, its group, other words
    people search for, its options, and the function that does the work. `Url/UrlTool.cs` is a short example.
-2. Add it to `ToolList.cs`. The menu, its page and search then show it by themselves.
+2. Add it to `ToolList.cs`. The menu, its page and search then show it by themselves, and so does the `kitbelt`
+   command. If its id is long, give it a short `Command` to type.
 3. If it clearly recognizes a text, set `Fits`, so that pasting the text into search suggests it.
-4. Test the function: normal texts, empty ones, broken ones, and very large ones.
-5. Describe it in the README.
+4. If the answer can be no, such as when nothing is found, set `IsNo`, so scripts get exit code 1. Messages have to
+   make sense in a terminal too, so they don't mention boxes or buttons.
+5. Test the function: normal texts, empty ones, broken ones, and very large ones.
+6. Describe it in the README.
 
 ## Style
 
