@@ -25,6 +25,20 @@ public class ToolSearchTests
     public void Puts_the_best_match_first(string typed, string name) =>
         Assert.Equal(name, _search.Find(typed)[0].Name);
 
+    [Fact]
+    public void Survives_a_tool_that_fails_on_a_text()
+    {
+        TextTool Make(string id, Func<string, bool> fits) => new()
+        {
+            Id = id, Name = id, Description = id, Group = ToolGroups.Text, Icon = "\uE8A5", InputHint = "",
+            Fits = fits, Run = _ => TextResult.Empty,
+        };
+
+        var search = new ToolSearch([Make("broken", _ => throw new InvalidOperationException()), Make("fine", _ => true)]);
+
+        Assert.Equal("fine", Assert.Single(search.FindFor("text")).Id);
+    }
+
     [Theory]
     [InlineData("ketle", "Tea timer")]
     [InlineData("kettel", "Tea timer")]

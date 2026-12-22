@@ -23,7 +23,20 @@ public sealed class ToolSearch
     public IReadOnlyList<TextTool> FindFor(string text) =>
         string.IsNullOrWhiteSpace(text)
             ? []
-            : [.. _textTools.Where(tool => tool.Fits?.Invoke(text) == true).Take(MaxResults)];
+            : [.. _textTools.Where(tool => Fits(tool, text)).Take(MaxResults)];
+
+    /// <summary>A bug in one tool must not end the app while someone only searches.</summary>
+    private static bool Fits(TextTool tool, string text)
+    {
+        try
+        {
+            return tool.Fits?.Invoke(text) == true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
 
     /// <summary>The best matches. Equally good ones keep the order of the tool list.</summary>
     public IReadOnlyList<Tool> Find(string text)
