@@ -1,4 +1,5 @@
 using Kitbelt.Core;
+using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
@@ -35,5 +36,6 @@ public static class ToolList
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
+        SessionsTool.Tool,
     ];
 }

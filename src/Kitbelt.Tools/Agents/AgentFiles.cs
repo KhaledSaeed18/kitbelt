@@ -17,6 +17,9 @@ internal sealed record AgentFolders(string Claude, string Codex, string OpenCode
             Path.Combine(Chosen("XDG_DATA_HOME") ?? Path.Combine(home, ".local", "share"), "opencode"));
     }
 
+    /// <summary>Whether any agent was ever used on this PC.</summary>
+    public bool Exist() => Directory.Exists(Claude) || Directory.Exists(Codex) || Directory.Exists(OpenCode);
+
     private static string? Chosen(string variable) =>
         Environment.GetEnvironmentVariable(variable) is { Length: > 0 } folder ? folder : null;
 }
