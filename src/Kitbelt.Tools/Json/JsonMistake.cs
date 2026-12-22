@@ -46,6 +46,11 @@ internal sealed class JsonMistake(string message, int position) : Exception(mess
             };
         }
 
+        if (found is '[' or '{' && !afterValue && open.Count > JsonSource.MaxDepth)
+        {
+            return new("There are more than 1,000 brackets inside each other here, which is too much for Kitbelt.", at);
+        }
+
         if (found is '“' or '”' or '„' or '‘' or '’')
         {
             return new("Curly quotes don't work in JSON. Use straight ones: \".", at);
@@ -87,8 +92,9 @@ internal sealed class JsonMistake(string message, int position) : Exception(mess
         }
 
         var word = WordAt(text, start);
-        return word.Length > 0
-            ? new($"{word} isn't a JSON value. Names and texts need double quotes.", start)
+        return word.Length > 0 ? new($"{word} isn't a JSON value. Names and texts need double quotes.", start)
+            : start < text.Length && (char.IsAsciiDigit(text[start]) || text[start] is '-' or '+' or '.')
+                ? new("This isn't a number as JSON writes it, such as 12, -0.5 or 1e3.", at)
             : new(Clean(problem), at);
     }
 

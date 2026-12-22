@@ -129,7 +129,11 @@ public class JsonToolTests
     [InlineData("[\"C:^\\dir\"]", "\\d isn't an escape")]
     [InlineData("{} ^{}", "ends before this")]
     [InlineData("1 ^2", "ends before this")]
-    [InlineData("[0^1]", "")]
+    [InlineData("[0^1]", "This isn't a number")]
+    [InlineData("-^-x", "This isn't a number")]
+    [InlineData("[^+1]", "This isn't a number")]
+    [InlineData("[^.5]", "This isn't a number")]
+    [InlineData("2026^-12-20", "This isn't a number")]
     [InlineData("^hello", "hello isn't a JSON value")]
     public void Explains_a_mistake_and_where_it_is(string marked, string expected)
     {
@@ -147,8 +151,13 @@ public class JsonToolTests
     public void Reads_very_deep_json() => Assert.Null(Run(new string('[', 900) + new string(']', 900)).Problem);
 
     [Fact]
-    public void Survives_json_that_is_too_deep() =>
-        Assert.NotNull(Run(new string('[', 100_000) + new string(']', 100_000)).Problem);
+    public void Survives_json_that_is_too_deep()
+    {
+        var problem = Run(new string('[', 100_000) + new string(']', 100_000)).Problem;
+
+        Assert.StartsWith("There are more than 1,000 brackets", problem?.Message);
+        Assert.Equal(1000, problem?.Position);
+    }
 
     [Fact]
     public void Gives_a_single_value_for_a_path_to_one() =>
