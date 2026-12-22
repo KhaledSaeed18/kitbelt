@@ -19,7 +19,7 @@ public sealed record StartOptions(string? ToolsFile, ApplicationTheme? Theme, st
         ValueOf("--tools", arguments),
         Enum.TryParse<ApplicationTheme>(ValueOf("--theme", arguments), ignoreCase: true, out var theme) ? theme : null,
         Path.TrimEndingDirectorySeparator(
-            Path.GetFullPath(ValueOf("--settings", arguments) ?? DefaultSettingsFolder)),
+            Path.GetFullPath(ValueOf("--settings", arguments) is { } folder && !string.IsNullOrWhiteSpace(folder) ? folder : DefaultSettingsFolder)),
         arguments.Contains(Hidden));
 
     private static string DefaultSettingsFolder =>

@@ -8,15 +8,13 @@ public sealed class Storage
 {
     private const int MaxTries = 10;
 
-    private readonly FileSystemWatcher _watcher;
+    private readonly FileSystemWatcher? _watcher;
     private readonly DispatcherQueueTimer _pause;
     private int _tries;
     private bool _isDifferent;
 
     public Storage(string folder)
     {
-        Directory.CreateDirectory(folder);
-
         Settings = new(Path.Combine(folder, "settings.json"), SettingsJson.Readable.Settings);
         Memory = new(Path.Combine(folder, "memory.json"), SettingsJson.Readable.Memory, isEdited: false);
         Settings.Load();
@@ -61,11 +59,19 @@ public sealed class Storage
         // The watcher calls from another thread. A lambda, because WinUI can't take _pause.Start itself.
         void Restart() => queue.TryEnqueue(() => _pause.Start());
 
-        _watcher = new FileSystemWatcher(folder, "settings.json");
-        _watcher.Changed += (_, _) => Restart();
-        _watcher.Created += (_, _) => Restart();
-        _watcher.Renamed += (_, _) => Restart();
-        _watcher.EnableRaisingEvents = true;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            _watcher = new FileSystemWatcher(folder, "settings.json");
+            _watcher.Changed += (_, _) => Restart();
+            _watcher.Created += (_, _) => Restart();
+            _watcher.Renamed += (_, _) => Restart();
+            _watcher.EnableRaisingEvents = true;
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            // Without the folder, Kitbelt still works. Saving failed too, so the window says why.
+        }
     }
 
     /// <summary>Raised when the settings file was changed by hand.</summary>
