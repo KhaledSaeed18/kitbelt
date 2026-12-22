@@ -3,7 +3,7 @@ using Kitbelt.Core;
 
 namespace Kitbelt.Tools.ColorPicker;
 
-/// <summary>Writes a color the way CSS reads it.</summary>
+/// <summary>Writes a color the way CSS reads it, and reads it back.</summary>
 internal static class ColorText
 {
     public static string Hex(Rgb color) => $"#{color.Red:x2}{color.Green:x2}{color.Blue:x2}";
@@ -47,6 +47,44 @@ internal static class ColorText
         return string.Create(
             CultureInfo.InvariantCulture, $"oklch({Math.Round(lightness * 100, 2)}% {chroma} {hue})");
     }
+
+    /// <param name="hue">In degrees. After a full circle it starts again.</param>
+    /// <param name="saturation">From 0 to 1, as is the lightness.</param>
+    public static Rgb FromHsl(double hue, double saturation, double lightness)
+    {
+        // https://www.w3.org/TR/css-color-4/#hsl-to-rgb
+        return new(Part(0), Part(8), Part(4));
+
+        byte Part(int at)
+        {
+            var place = (((at + (hue / 30)) % 12) + 12) % 12;
+            var range = saturation * Math.Min(lightness, 1 - lightness);
+            return Byte(lightness - (range * Math.Max(-1, Math.Min(Math.Min(place - 3, 9 - place), 1))));
+        }
+    }
+
+    /// <summary>A color that the screen can't show becomes the closest one for each of red, green and blue.</summary>
+    /// <param name="lightness">From 0 to 1.</param>
+    /// <param name="hue">In degrees.</param>
+    public static Rgb FromOklch(double lightness, double chroma, double hue)
+    {
+        var a = chroma * Math.Cos(hue * Math.PI / 180);
+        var b = chroma * Math.Sin(hue * Math.PI / 180);
+        var l = Math.Pow(lightness + (0.3963377774 * a) + (0.2158037573 * b), 3);
+        var m = Math.Pow(lightness - (0.1055613458 * a) - (0.0638541728 * b), 3);
+        var s = Math.Pow(lightness - (0.0894841775 * a) - (1.2914855480 * b), 3);
+
+        return new(
+            Shown((4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s)),
+            Shown((-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s)),
+            Shown((-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s)));
+
+        static byte Shown(double value) =>
+            Byte(value <= 0.0031308 ? value * 12.92 : (1.055 * Math.Pow(value, 1 / 2.4)) - 0.055);
+    }
+
+    /// <param name="part">From 0 to 1. The tiny bit makes a half that isn't exact go up as well.</param>
+    private static byte Byte(double part) => (byte)Math.Clamp(Round((part * 255) + 1e-9), 0, 255);
 
     private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 

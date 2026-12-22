@@ -58,26 +58,24 @@ public class ColorTextTests
         }
     }
 
+    [Theory]
+    [InlineData(210, 50, 40, "#336699")]
+    [InlineData(-150, 50, 40, "#336699")]
+    [InlineData(570, 50, 40, "#336699")]
+    [InlineData(0, 0, 50, "#808080")]
+    [InlineData(0, 100, 50, "#ff0000")]
+    [InlineData(120, 100, 50, "#00ff00")]
+    [InlineData(240, 100, 50, "#0000ff")]
+    [InlineData(300, 100, 100, "#ffffff")]
+    public void Reads_hsl_like_css(double hue, double saturation, double lightness, string hex) =>
+        Assert.Equal(hex, ColorText.Hex(ColorText.FromHsl(hue, saturation / 100, lightness / 100)));
+
     private static Rgb ReadOklch(string text)
     {
         var parts = text["oklch(".Length..^1].Split(' ')
             .Select(part => double.Parse(part.TrimEnd('%'), CultureInfo.InvariantCulture))
             .ToArray();
-        var lightness = parts[0] / 100;
-        var a = parts[1] * Math.Cos(parts[2] * Math.PI / 180);
-        var b = parts[1] * Math.Sin(parts[2] * Math.PI / 180);
-        var l = Math.Pow(lightness + (0.3963377774 * a) + (0.2158037573 * b), 3);
-        var m = Math.Pow(lightness - (0.1055613458 * a) - (0.0638541728 * b), 3);
-        var s = Math.Pow(lightness - (0.0894841775 * a) - (1.2914855480 * b), 3);
 
-        return new Rgb(
-            Part((4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s)),
-            Part((-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s)),
-            Part((-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s)));
-
-        static byte Part(double value) => (byte)Math.Clamp(
-            Math.Round(255 * (value <= 0.0031308 ? value * 12.92 : (1.055 * Math.Pow(value, 1 / 2.4)) - 0.055)),
-            0,
-            255);
+        return ColorText.FromOklch(parts[0] / 100, parts[1], parts[2]);
     }
 }
