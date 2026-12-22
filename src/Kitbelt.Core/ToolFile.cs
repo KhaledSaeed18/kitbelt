@@ -22,7 +22,7 @@ public static class ToolFile
         }
     }
 
-    private static Tool ToTool(ToolEntry entry) => new()
+    private static Tool ToTool(ToolEntry? entry) => entry is null ? throw new ToolFileException("There is a null in the list, and not a tool.") : new()
     {
         Id = entry.Id,
         Name = entry.Name,
@@ -31,7 +31,7 @@ public static class ToolFile
             ?? throw new ToolFileException($"\"{entry.Name}\" has an unknown group, \"{entry.Group}\"."),
         Section = entry.Section,
         Icon = ToIcon(entry),
-        OtherWords = entry.OtherWords,
+        OtherWords = [.. entry.OtherWords.Where(word => word is not null)],
     };
 
     private static string ToIcon(ToolEntry entry) =>
@@ -63,6 +63,7 @@ internal sealed record ToolEntry
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     ReadCommentHandling = JsonCommentHandling.Skip,
-    AllowTrailingCommas = true)]
+    AllowTrailingCommas = true,
+    RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(ToolEntry[]))]
 internal sealed partial class ToolFileJson : JsonSerializerContext;

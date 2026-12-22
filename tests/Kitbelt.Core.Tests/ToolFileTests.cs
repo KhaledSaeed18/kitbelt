@@ -37,11 +37,20 @@ public sealed class ToolFileTests : IDisposable
 
     [Theory]
     [InlineData("not json")]
+    [InlineData("[null]")]
+    [InlineData("""[{ "id": "dice", "name": null, "description": "", "group": "everyday", "icon": "E8A5" }]""")]
     [InlineData("""[{ "id": "dice" }]""")]
     [InlineData("""[{ "id": "dice", "name": "Dice", "description": "", "group": "attic", "icon": "E8A5" }]""")]
     [InlineData("""[{ "id": "dice", "name": "Dice", "description": "", "group": "everyday", "icon": "dice" }]""")]
     public void Explains_a_file_it_cannot_use(string content) =>
         Assert.NotEmpty(Assert.Throws<ToolFileException>(() => Read(content)).Message);
+
+    [Fact]
+    public void Leaves_out_other_words_that_are_null() =>
+        Assert.Equal(["roll"], Assert.Single(Read("""
+            [{ "id": "dice", "name": "Dice", "description": "", "group": "everyday", "icon": "E8A5",
+               "otherWords": [null, "roll"] }]
+            """)).OtherWords);
 
     [Fact]
     public void Explains_a_missing_file() =>
