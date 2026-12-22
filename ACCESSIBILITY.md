@@ -17,13 +17,14 @@ report a barrier. A barrier is a bug.
 - **Contrast.** Text in the Terracotta colors has a contrast of at least 4.5 to 1, light and dark. An accent
   color of your own is made lighter or darker until it has that too.
 - **Your own look.** Light or dark, the accent, the fonts, and one of its own for inputs and results.
-- **High contrast.** With a high contrast theme of Windows, Kitbelt is meant to leave the colors to the theme.
+- **High contrast.** With a high contrast theme of Windows, Kitbelt leaves the colors to the theme, also when you
+  chose colors of your own.
 
 ## Known limitations
 
 - Kitbelt hasn't been tested from start to end with a screen reader such as Narrator or NVDA.
 - The `kitbelt` command hasn't been tested with a screen reader either.
-- It hasn't been tested with the high contrast themes of Windows.
+- High contrast was tested with one dark theme of Windows, not with the light one.
 - The color picker shows a picture of the screen, which a screen reader can't describe.
 - The size of the text can't be set in Kitbelt itself, only in Windows.
 - The interface is only in English.
