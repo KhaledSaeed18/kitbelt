@@ -106,6 +106,7 @@ you type. What you paste stays on your PC and is never saved.
 - Type a city above the boxes to see the same moment there. Letters such as `EST`, `CET` or `JST` work too,
   but not `BST` or `IST`, which stand for more than one zone.
 - Paste a list of dates and choose one form under Options to convert them all at once.
+- 12 digits such as `202612201530` are read as milliseconds, and it says so. Write `20261220T1530` for the date.
 - The time zones come from Windows, so they are as up to date as your PC.
 
 </details>
