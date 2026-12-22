@@ -15,6 +15,7 @@ body:
         - Search, the menu or the home page
         - Settings, shortcuts or the look
         - Starting, the tray icon or Start with Windows
+        - The kitbelt command in a terminal
         - Building from source
         - JSON
         - JSON and YAML
@@ -53,7 +54,7 @@ body:
     id: steps
     attributes:
       label: How to see it again
-      description: The steps, with the text you pasted and the options you chose.
+      description: The steps, with the text you pasted and the options you chose. For the command, the whole line and your terminal.
       placeholder: |
         1. Open Regex
         2. Type the pattern ...
@@ -65,7 +66,7 @@ body:
     id: commit
     attributes:
       label: Commit
-      description: What `git log -1 --format=%h` shows in the folder of Kitbelt.
+      description: What `git log -1 --format=%h` shows in the folder of Kitbelt, or `kitbelt --version`.
       placeholder: 31ccf1e
     validations:
       required: true

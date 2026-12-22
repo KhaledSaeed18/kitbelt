@@ -11,6 +11,7 @@ body:
         - A change to a tool
         - Search, the menu or the home page
         - Settings, shortcuts or the look
+        - The kitbelt command in a terminal
         - Something else
     validations:
       required: true
