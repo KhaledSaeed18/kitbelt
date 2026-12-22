@@ -62,6 +62,8 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 - **Simple first.** Easy to use and easy to find comes before any feature. The tests in
   `SimplicityTests.cs` keep the menu and the sections short, and make sure that search finds the right tool.
 - **Tools of the same kind look and work the same.** A new tool uses one of the pages that exist.
+- **One page shows many tools, one after the other.** Nothing of one tool may show up at the next: no text,
+  no result and no undo.
 - **What someone pastes stays theirs.** It is never saved, never logged and never sent anywhere. Kitbelt makes
   no network requests.
 - **Settings are never lost.** A settings file with a mistake in it is explained, and not overwritten.
