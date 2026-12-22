@@ -33,6 +33,7 @@ body:
         - Keep awake
         - Sessions
         - Usage
+        - Agent files
         - Somewhere else
     validations:
       required: true

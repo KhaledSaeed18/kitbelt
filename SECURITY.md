@@ -45,6 +45,10 @@ This is what it is meant to do. Anything beyond it is worth a report.
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
   of Windows show the name and the folder of a session.
 - For **Usage** it reads the logs of the same agents, and takes only times, folders, ids and numbers of tokens from them.
+- For **Agent files** it reads the settings, instructions and skills of the same agents in the user's folder, in projects
+  and in the folders above them. Settings can hold keys. Of an MCP server or a hook it shows only the name, the program
+  it starts or the host it is at, and when a hook runs. It never shows or remembers arguments, environment variables,
+  headers or full addresses, starts nothing that is written there, and changes none of these files.
 - It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
   started with.
 - It writes to the registry only for **Start with Windows**, in the user's own part of it.
@@ -52,7 +56,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
-  `kitbelt sessions` and `kitbelt usage` the same files of the agents. It writes only to its
+  `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. It writes only to its
   output, doesn't touch the settings, and never ends a process.
 
 ## In scope
@@ -63,6 +67,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A text that makes Kitbelt hang, or fill the memory of the PC.
 - A settings file that does more than change settings.
 - A name or a file of an agent's session that makes Kitbelt do anything but show it.
+- A key, a password, an argument or a full address from the settings of an agent that shows up in **Agent files**.
 
 ## Out of scope
 
