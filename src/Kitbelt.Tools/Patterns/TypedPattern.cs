@@ -105,7 +105,8 @@ internal sealed partial record TypedPattern(string Pattern, string? Replacement,
                 Add("(?", at);
                 i += 2;
             }
-            else if (kind == PartKind.Open && rest.StartsWith("(?P=") && rest.IndexOf(')') is > 4 and var close)
+            else if (kind == PartKind.Open && rest.StartsWith("(?P=")
+                && rest.IndexOf(')') is > 4 and var close && IsName(rest[4..close]))
             {
                 Add($@"\k<{rest[4..close]}>", at);
                 while (parts[i].Start < at + close)
@@ -125,6 +126,20 @@ internal sealed partial record TypedPattern(string Pattern, string? Replacement,
 
         places.Add(end);
         return new TypedPattern(pattern.ToString(), replacement, flags, isExact) { Places = [.. places] };
+    }
+
+    /// <summary>In (?P=a\) or (?P=a[), the bracket doesn't close the group.</summary>
+    private static bool IsName(ReadOnlySpan<char> text)
+    {
+        foreach (var letter in text)
+        {
+            if (!char.IsLetterOrDigit(letter) && letter != '_')
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static RegexOptions? ReadFlags(string letters)

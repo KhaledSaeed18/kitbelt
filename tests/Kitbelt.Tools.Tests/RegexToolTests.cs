@@ -119,6 +119,8 @@ public class RegexToolTests
     [InlineData("s/a)/b/", 3, "There is no ( for this )")]
     [InlineData("(?P<n>a)(b", 8, "This ( is never closed")]
     [InlineData("(?P<n>a)(?P=x)", 8, "There is no group")]
+    [InlineData(@"(?P=a\)", 2, "")]
+    [InlineData("(?P=a[)", 5, "This [ is never closed")]
     public void Points_at_a_mistake(string pattern, int position, string message)
     {
         // Also while there is no text yet.
