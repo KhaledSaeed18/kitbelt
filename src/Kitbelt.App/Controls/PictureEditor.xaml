@@ -2,48 +2,53 @@
 <UserControl
     x:Class="Kitbelt.Controls.PictureEditor"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:controls="using:Kitbelt.Controls"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <ToggleButton
-                x:Name="ArrowButton"
-                Click="Mark_Click"
-                Content="Arrow"
-                IsChecked="True"
-                ToolTipService.ToolTip="Drag to where it points" />
-            <ToggleButton
-                x:Name="NumberButton"
-                Click="Mark_Click"
-                Content="Number"
-                ToolTipService.ToolTip="Click where it goes" />
-            <ToggleButton
-                x:Name="HideButton"
-                Click="Mark_Click"
-                Content="Hide"
-                ToolTipService.ToolTip="Drag over what nobody should see" />
-            <Button
-                x:Name="UndoButton"
-                Margin="0,0,16,0"
-                Click="Undo_Click"
-                Content="Undo"
-                IsEnabled="False">
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="Z" Modifiers="Control" />
-                </Button.KeyboardAccelerators>
-            </Button>
-            <Button
-                x:Name="CopyButton"
-                MinWidth="76"
-                AutomationProperties.Name="Copy the picture"
-                Click="Copy_Click"
-                Content="Copy" />
-            <Button
-                x:Name="SaveButton"
-                MinWidth="76"
-                AutomationProperties.Name="Save the picture"
-                Click="Save_Click"
-                Content="Save" />
-        </StackPanel>
+        <controls:WrappingRow Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ToggleButton
+                    x:Name="ArrowButton"
+                    Click="Mark_Click"
+                    Content="Arrow"
+                    IsChecked="True"
+                    ToolTipService.ToolTip="Drag to where it points" />
+                <ToggleButton
+                    x:Name="NumberButton"
+                    Click="Mark_Click"
+                    Content="Number"
+                    ToolTipService.ToolTip="Click where it goes" />
+                <ToggleButton
+                    x:Name="HideButton"
+                    Click="Mark_Click"
+                    Content="Hide"
+                    ToolTipService.ToolTip="Drag over what nobody should see" />
+                <Button
+                    x:Name="UndoButton"
+                    Margin="0,0,16,0"
+                    Click="Undo_Click"
+                    Content="Undo"
+                    IsEnabled="False">
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="Z" Modifiers="Control" />
+                    </Button.KeyboardAccelerators>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="CopyButton"
+                    MinWidth="76"
+                    AutomationProperties.Name="Copy the picture"
+                    Click="Copy_Click"
+                    Content="Copy" />
+                <Button
+                    x:Name="SaveButton"
+                    MinWidth="76"
+                    AutomationProperties.Name="Save the picture"
+                    Click="Save_Click"
+                    Content="Save" />
+            </StackPanel>
+        </controls:WrappingRow>
         <TextBlock
             x:Name="Problem"
             AutomationProperties.LiveSetting="Polite"
