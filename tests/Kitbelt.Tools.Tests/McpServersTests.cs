@@ -103,6 +103,47 @@ public sealed class McpServersTests : IDisposable
     }
 
     [Fact]
+    public void Reads_the_servers_of_codex()
+    {
+        _pc.Write("me/.codex/config.toml", """
+            model = "x"
+            [mcp_servers.github]
+            command = "npx"
+            args = ["-y", "x"]
+            [mcp_servers.github.env]
+            KEY = "a"
+            [mcp_servers."my docs. new"]
+            url = 'https://mcp.example.com/mcp'
+            enabled = false
+            [mcp_servers.other]
+            command = 'C:\tools\run.exe'
+            startup_timeout_sec = 1.5
+            [projects.'C:\code\shop']
+            trust_level = "trusted"
+            """);
+        _pc.Write("me/shop/.codex/config.toml", "[mcp_servers.a]\ncommand = \"npx\"\nenv = { KEY = \"SECRET-1 }");
+
+        Assert.Equal(
+            ["github: Codex, starts npx", "my docs. new: Codex, at mcp.example.com, off", "other: Codex, starts run.exe"],
+            ForAll());
+        Assert.Equal(["config.toml: Codex, can't be read: line 3"], In("me/shop"));
+        Assert.Empty(In("me/shop", isStart: false));
+        Assert.Equal([@"C:\code\shop"], CodexSettings.From(File.ReadAllText(_pc.PathOf("me/.codex/config.toml"))).Folders);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("mcp_servers = 5")]
+    [InlineData("mcp_servers = [1, 1979-05-27, nan]")]
+    [InlineData("[[mcp_servers]]\ncommand = 'npx'")]
+    public void Finds_no_servers_in_other_toml(string text)
+    {
+        _pc.Write("me/.codex/config.toml", text);
+
+        Assert.Empty(ForAll());
+    }
+
+    [Fact]
     public void Notices_a_change_and_a_file_that_is_too_large()
     {
         State("""{"mcpServers": {"a": {}}}""");

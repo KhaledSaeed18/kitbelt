@@ -80,6 +80,7 @@ internal static class McpServers
         return
         [
             .. Items(homes.ClaudeState, Claude, claude?.Value?.Servers, claude?.Problem),
+            .. ForCodex(homes.Codex, files),
             .. ForOpenCode(homes.OpenCode, files),
         ];
     }
@@ -102,8 +103,16 @@ internal static class McpServers
         [
             .. Items(homes.ClaudeState, Claude, SwitchOff(project?.Servers, project?.Off), null),
             .. Items(shared, Claude, SwitchOff(servers?.Value?.Servers, project?.OffInFile), servers?.Problem),
+            .. ForCodex(Path.Combine(place.Folder, ".codex"), files),
             .. openCode,
         ];
+    }
+
+    private static IEnumerable<AgentItem> ForCodex(string folder, SettingsFiles files)
+    {
+        var path = Path.Combine(folder, CodexSettings.FileName);
+
+        return files.Read(path, CodexSettings.From) is { } file ? Items(path, Codex, file.Value?.Servers, file.Problem) : [];
     }
 
     /// <summary>It reads both files when both are there.</summary>

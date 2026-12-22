@@ -6,6 +6,8 @@
   <ItemGroup>
     <!-- Reads YAML. Its license is in THIRD-PARTY-NOTICES.md. -->
     <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <!-- Reads TOML. Its license is there too. -->
+    <PackageReference Include="Tomlyn" Version="2.11.6" />
   </ItemGroup>
 
   <ItemGroup>
