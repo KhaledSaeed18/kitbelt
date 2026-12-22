@@ -9,7 +9,7 @@ if (-not ($titles -join '').Trim()) {
 }
 
 foreach ($title in $titles) {
-    # Splits é into e and its accent, so that the accent can go.
+    # Splits a letter with an accent into both, so that the accent can go.
     $plain = $title.ToLowerInvariant().Normalize('FormD') -replace '\p{Mn}', ''
     ($plain -replace '[^a-z0-9]+', $separator).Trim($separator)
 }

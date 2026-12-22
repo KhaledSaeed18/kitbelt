@@ -32,6 +32,14 @@ public sealed class ScriptRunTests : IDisposable
     [InlineData("a.py", "import sys\nsys.stdout.reconfigure(newline='')\nsys.stdin.reconfigure(newline='')\nsys.stdout.write(sys.stdin.read())")]
     public void A_text_comes_back_as_it_was_whatever_is_in_it(string script, string code)
     {
+        var program = ScriptRun.WithProgram(script).Split(' ')[0];
+
+        // Not everyone who builds Kitbelt has Node and Python. The build on GitHub has both.
+        if (program != "powershell" && Run($"{program} --version", "").Code != 0)
+        {
+            return;
+        }
+
         File.WriteAllText(Path.Combine(_folder, script), code);
 
         var result = Run(script, Hard);
