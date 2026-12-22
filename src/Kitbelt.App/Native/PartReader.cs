@@ -1,20 +1,25 @@
 using System.Runtime.InteropServices;
 using Kitbelt.Core;
+using Kitbelt.Tools.Inspect;
 
 namespace Kitbelt.Native;
 
 /// <summary>
 /// Reads what a window consists of, with UI Automation, the part of Windows that screen readers use as well.
-/// It never asks for the value of a box, because that can be a password.
+/// It never asks for the value of a box, because that can be a password, and leaves out the name of what was typed.
 /// </summary>
 internal static class PartReader
 {
     // https://learn.microsoft.com/windows/win32/winauto/uiauto-automation-element-propids
     private const int Place = 30001;
+    private const int Type = 30003;
     private const int Role = 30004;
     private const int Name = 30005;
     private const int Id = 30011;
     private const int IsOffScreen = 30022;
+    private const int HasValue = 30043;
+    private const int IsReadOnly = 30046;
+    private const int Aria = 30102;
 
     // Enough for any window, and it ends for an app that never does.
     private const int Most = 20_000;
@@ -28,10 +33,10 @@ internal static class PartReader
             const int everythingInIt = 7;
             const int onlyWhatWasRead = 0;
             var automation = (IAutomation)Activator.CreateInstance(
-                Type.GetTypeFromCLSID(new Guid("e22ad333-b25f-460c-83d0-0581107395c9"), throwOnError: true)!)!;
+                System.Type.GetTypeFromCLSID(new Guid("e22ad333-b25f-460c-83d0-0581107395c9"), throwOnError: true)!)!;
             var request = automation.CreateCacheRequest();
 
-            foreach (var property in (int[])[Place, Role, Name, Id, IsOffScreen])
+            foreach (var property in (int[])[Place, Type, Role, Name, Id, IsOffScreen, HasValue, IsReadOnly, Aria])
             {
                 request.AddProperty(property);
             }
@@ -54,23 +59,30 @@ internal static class PartReader
     private static void Add(IElement element, FoundWindow window, ScreenArea all, List<ScreenPart> parts)
     {
         // Not one method that calls itself, because a page can be nested very deep.
-        var next = new Stack<IElement>([element]);
+        var next = new Stack<(IElement Element, bool IsInBox)>([(element, false)]);
 
-        while (next.TryPop(out var current) && parts.Count < Most)
+        while (next.TryPop(out var place) && parts.Count < Most)
         {
+            var (current, isInBox) = place;
+            var type = current.GetCachedPropertyValue(Type) as int? ?? 0;
+
             // The window itself comes first. Windows counts the invisible edge for resizing as a part of it.
             var area = parts.Count == 0 ? window.Area : AreaOf(current, all);
 
             if (area is { } found && current.GetCachedPropertyValue(IsOffScreen) is not true)
             {
-                parts.Add(new(TextOf(current, Role), TextOf(current, Name), TextOf(current, Id), found));
+                var name = isInBox || TypedText.IsEditable(type, TextOf(current, Aria)) ? "" : TextOf(current, Name);
+                parts.Add(new(TextOf(current, Role), name, TextOf(current, Id), found));
             }
 
             if (current.GetCachedChildren() is { } children)
             {
+                isInBox |= TypedText.IsBox(
+                    type, current.GetCachedPropertyValue(HasValue) is true && current.GetCachedPropertyValue(IsReadOnly) is false);
+
                 for (var at = children.GetLength() - 1; at >= 0; at--)
                 {
-                    next.Push(children.GetElement(at));
+                    next.Push((children.GetElement(at), isInBox));
                 }
             }
         }
