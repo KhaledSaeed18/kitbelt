@@ -33,6 +33,13 @@ internal static class LoupePainter
         Describe(context, layout, zoomed, result, note);
     }
 
+    /// <summary>A frame around an area. It lies outside, so it covers nothing of what is measured.</summary>
+    public static void MarkArea(nint context, ScreenArea area, int line)
+    {
+        Frame(context, area, line, line, Text);
+        Frame(context, area, 2 * line, line, Black);
+    }
+
     /// <summary>Past the edge of the screen there is nothing to show, so that part stays black.</summary>
     private static void Zoom(nint context, ScreenPicture picture, int cell, ScreenArea zoomed, int x, int y)
     {

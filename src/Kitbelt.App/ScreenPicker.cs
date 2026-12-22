@@ -26,6 +26,7 @@ public sealed class ScreenPicker(ToolOptions options)
         {
             Problem = null;
             WithoutKitbelt(() => ScreenOverlay.Open(
+                tool.TakesArea,
                 spot => tool.Read(spot, chosen),
                 result => Pick(tool, result),
                 "Click to copy, Esc to cancel"));

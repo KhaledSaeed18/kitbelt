@@ -13,6 +13,9 @@ internal sealed class ScreenOverlay
     private const string ClassName = "Kitbelt.Screen";
     private const uint ShowResultFor = 1200;
 
+    // How far the pointer moves before it is a drag and not a click, at 100% scaling.
+    private const int DragDistance = 4;
+
     // Windows calls it for as long as the app runs, so it has to stay in memory.
     private static readonly WindowProcedure Procedure = Receive;
     private static bool _registered;
@@ -23,6 +26,7 @@ internal sealed class ScreenOverlay
     private readonly ScreenPicture _picture;
     private readonly Func<ScreenSpot, ScreenResult> _read;
     private readonly Func<ScreenResult, string> _pick;
+    private readonly bool _takesArea;
     private readonly nint _window;
     private readonly nint _previous;
 
@@ -30,14 +34,18 @@ internal sealed class ScreenOverlay
     private int _y;
     private ScreenResult _result;
     private string _note;
+    private Corner? _start;
+    private bool _isSecondPress;
+    private double _scale = 1;
     private LoupeLayout _layout = new(1);
     private ScreenArea _loupe;
     private bool _pressed;
     private bool _picked;
 
     private ScreenOverlay(
-        ScreenPicture picture, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        ScreenPicture picture, bool takesArea, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
     {
+        _takesArea = takesArea;
         _picture = picture;
         _read = read;
         _pick = pick;
@@ -64,11 +72,12 @@ internal sealed class ScreenOverlay
     private delegate nint WindowProcedure(nint window, uint message, nint wParam, nint lParam);
 
     /// <summary>Lets the user aim at a pixel, until a click, Enter or Esc.</summary>
+    /// <param name="takesArea">Whether it takes two pixels, the corners of an area.</param>
     /// <param name="read">What is at a pixel.</param>
     /// <param name="pick">Called for the pixel that was chosen. Returns what to say about it.</param>
     /// <param name="note">What to say while the user aims.</param>
     public static void Open(
-        Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        bool takesArea, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
     {
         // The last result may still be on screen.
         _open?.Close();
@@ -77,7 +86,7 @@ internal sealed class ScreenOverlay
 
         try
         {
-            _open = new ScreenOverlay(picture, read, pick, note);
+            _open = new ScreenOverlay(picture, takesArea, read, pick, note);
         }
         catch
         {
@@ -150,6 +159,8 @@ internal sealed class ScreenOverlay
                 _pressed = true;
                 SetCapture(_window);
                 MoveTo((short)lParam, (short)(lParam >> 16));
+                _isSecondPress = _start is not null;
+                Begin();
                 return true;
 
             // Only when the button is released, so the app below never sees half a click.
@@ -157,7 +168,13 @@ internal sealed class ScreenOverlay
                 _pressed = false;
                 ReleaseCapture();
                 MoveTo((short)lParam, (short)(lParam >> 16));
-                Pick();
+
+                // After a click on the first corner, the next one is on the other.
+                if (!_takesArea || _isSecondPress || IsDragged())
+                {
+                    Pick();
+                }
+
                 return true;
 
             case Message.RightUp when !_picked:
@@ -181,6 +198,9 @@ internal sealed class ScreenOverlay
                 break;
 
             // The Enter that opened the tool may still be held down.
+            case enter when !isRepeat && !_picked && _takesArea && _start is null:
+                Begin();
+                break;
             case enter when !isRepeat && !_picked:
                 Pick();
                 break;
@@ -211,10 +231,39 @@ internal sealed class ScreenOverlay
 
     private void MoveTo(int x, int y)
     {
-        var before = _loupe;
+        var before = (_loupe, Marked: MarkedPart());
         _result = Aim(x, y);
-        Repaint(before);
+        Repaint(before._loupe);
+        Repaint(before.Marked);
         Repaint(_loupe);
+        Repaint(MarkedPart());
+    }
+
+    /// <summary>Marks the first corner, for tools that take an area.</summary>
+    private void Begin()
+    {
+        if (_takesArea && _start is null)
+        {
+            _start = new(_x, _y, _scale);
+            MoveTo(_x, _y);
+        }
+    }
+
+    private bool IsDragged() =>
+        _start is { } start && Math.Max(Math.Abs(_x - start.X), Math.Abs(_y - start.Y)) >= _layout.Scaled(DragDistance);
+
+    private ScreenArea? Marked() =>
+        _start is { } start ? ScreenArea.Between(start.X, start.Y, _x, _y) : null;
+
+    /// <summary>What the frame around the area takes. Empty when there is none.</summary>
+    private ScreenArea MarkedPart()
+    {
+        // The other corner can be on a screen with a different scaling.
+        var frame = 2 * new LoupeLayout(_start?.Scale ?? 1).Scaled(1);
+
+        return Marked() is { } area
+            ? new(area.Left - frame, area.Top - frame, area.Width + (2 * frame), area.Height + (2 * frame))
+            : default;
     }
 
     /// <summary>Reads the pixel and puts the zoomed-in view next to it, in the size for that screen.</summary>
@@ -234,10 +283,11 @@ internal sealed class ScreenOverlay
         // Everything in the window is counted from the start of the picture.
         var screen = new ScreenArea(
             info.Left - all.Left, info.Top - all.Top, info.Right - info.Left, info.Bottom - info.Top);
-        _layout = new LoupeLayout(dpi / 96.0);
+        _scale = dpi / 96.0;
+        _layout = new LoupeLayout(_scale);
         _loupe = _layout.Beside(_x, _y, screen);
 
-        return _read(new ScreenSpot(_picture, _x, _y));
+        return _read(new ScreenSpot(_picture, _x, _y) { Area = Marked(), Scale = _start?.Scale ?? _scale });
     }
 
     private void Pick()
@@ -303,7 +353,13 @@ internal sealed class ScreenOverlay
 
             SetViewportOrgEx(context, -box.Left, -box.Top, 0);
             BitBlt(context, box.Left, box.Top, width, height, _picture.Context, box.Left, box.Top, copy);
-            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _note);
+
+            if (Marked() is { } area)
+            {
+                LoupePainter.MarkArea(context, area, new LoupeLayout(_start!.Value.Scale).Scaled(1));
+            }
+
+            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _takesArea && _start is null ? "Esc to cancel" : _note);
             BitBlt(screen, box.Left, box.Top, width, height, context, box.Left, box.Top, copy);
 
             SelectObject(context, before);
@@ -313,6 +369,9 @@ internal sealed class ScreenOverlay
 
         EndPaint(_window, ref paint);
     }
+
+    /// <summary>Where the user started to mark an area, with the display scaling there.</summary>
+    private readonly record struct Corner(int X, int Y, double Scale);
 
     private static class Message
     {
