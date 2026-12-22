@@ -15,6 +15,7 @@ using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
 using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.ScreenText;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.Yaml;
 
@@ -38,6 +39,7 @@ public static class ToolList
         ColorPickerTool.Tool,
         MeasureTool.Tool,
         ContrastTool.Tool,
+        ScreenTextTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
