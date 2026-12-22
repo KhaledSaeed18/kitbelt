@@ -46,6 +46,9 @@ internal static partial class YamlScalar
         return text.ToString();
     }
 
+    // Turning more digits than this into decimal ones takes long, and nobody counts that far. It stays a text.
+    private const int MaxHexDigits = 1000;
+
     /// <summary>The number as JSON writes it, with the same digits where that is possible.</summary>
     private static string? Number(string value)
     {
@@ -54,11 +57,15 @@ internal static partial class YamlScalar
             return value;
         }
 
-        if (HexOrOctal().IsMatch(value))
+        if (value.Length <= MaxHexDigits && HexOrOctal().IsMatch(value))
         {
-            var bits = value[1] == 'x' ? 4 : 3;
-            var number = value[2..].Aggregate(
-                BigInteger.Zero, (sum, digit) => (sum << bits) + Convert.ToInt32(digit.ToString(), 16));
+            // The 0 in front keeps the number above zero.
+            var number = value[1] == 'x'
+                ? BigInteger.Parse("0" + value[2..], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture)
+                : BigInteger.Parse(
+                    "0" + string.Concat(value.Skip(2).Select(digit => Convert.ToString(digit - '0', 2).PadLeft(3, '0'))),
+                    NumberStyles.AllowBinarySpecifier,
+                    CultureInfo.InvariantCulture);
             return number.ToString(CultureInfo.InvariantCulture);
         }
 

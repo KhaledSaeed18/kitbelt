@@ -37,6 +37,25 @@ public class JsonYamlToolTests
         Assert.Equal($"a: \"{text}\"", Convert($$"""{"a": "{{text}}"}""").Text);
 
     [Theory]
+    [InlineData("0x8000000000000000", "9223372036854775808")]
+    [InlineData("0xFFFFFFFFFFFFFFFFFF", "4722366482869645213695")]
+    [InlineData("0o7777777777777777777777777", "37778931862957161709567")]
+    public void Reads_large_hex_and_octal_numbers(string number, string expected) =>
+        Assert.Equal(expected, YamlScalar.Read(number).Written);
+
+    [Theory]
+    [InlineData("0x")]
+    [InlineData("0o")]
+    public void Keeps_a_far_too_long_number_as_a_text(string start)
+    {
+        var number = start + new string('7', 1_000_000);
+        var item = YamlScalar.Read(number);
+
+        Assert.Equal(JsonKind.Text, item.Kind);
+        Assert.Equal(number, item.Text);
+    }
+
+    [Theory]
     [InlineData("hello world")]
     [InlineData("https://example.com/a?b=c#d")]
     [InlineData("C:/code/shop")]
