@@ -26,6 +26,12 @@ internal static class IdReader
             return (bytes, true);
         }
 
+        // .NET would read 0x0e8400-... and +50e8400-... too, but those are typing mistakes.
+        if (!id.All(letter => char.IsAsciiHexDigit(letter) || letter is '-' or '{' or '}' or '(' or ')'))
+        {
+            return null;
+        }
+
         foreach (var format in (string[])["D", "N", "B", "P"])
         {
             if (Guid.TryParseExact(id, format, out var guid))

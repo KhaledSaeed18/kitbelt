@@ -142,6 +142,12 @@ public class IdToolTests
         Assert.Equal(position, problem?.Position);
     }
 
+    [Theory]
+    [InlineData("0x0e8400-e29b-41d4-a716-446655440000")]
+    [InlineData("+50e8400-e29b-41d4-a716-446655440000")]
+    [InlineData("0x0e8400e29b41d4a716446655440000")]
+    public void Never_corrects_a_typing_mistake(string text) => Assert.NotNull(Run(text).Problem);
+
     private static TextResult Run(string text, string kind = Random, string form = "As usual") =>
         IdTool.Run(
             new TextInput(text, "", new Dictionary<string, string> { ["kind"] = kind, ["form"] = form }),
