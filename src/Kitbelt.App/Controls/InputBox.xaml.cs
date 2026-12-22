@@ -14,12 +14,15 @@ public sealed partial class InputBox : UserControl
     // What the box made of the text. It turns rare line ends into usual ones, which would change a hash.
     private string? _shown;
 
+    // Counts the texts it started with, so that a slow paste doesn't end up in the next one.
+    private int _starts;
+
     public InputBox()
     {
         InitializeComponent();
     }
 
-    /// <summary>Raised after every change, by the user or by the page.</summary>
+    /// <summary>Raised after every change, by the user or by the page, but not by <see cref="StartWith"/>.</summary>
     public event Action? TextChanged;
 
     public string Text => _text;
@@ -32,7 +35,21 @@ public sealed partial class InputBox : UserControl
         Box.PlaceholderText = hint;
     }
 
+    /// <summary>Begins with a text, without a way back to what was there for another tool.</summary>
+    public void StartWith(string text)
+    {
+        _starts++;
+        Set(text, canUndo: false);
+        Box.ClearUndoRedoHistory();
+    }
+
     public void SetText(string text)
+    {
+        Set(text, canUndo: IsLoaded);
+        TextChanged?.Invoke();
+    }
+
+    private void Set(string text, bool canUndo)
     {
         var start = TextStart.Of(text);
 
@@ -40,7 +57,7 @@ public sealed partial class InputBox : UserControl
         _isCut = start.IsCut;
         Box.IsReadOnly = start.IsCut;
 
-        if (IsLoaded && !start.IsCut)
+        if (canUndo && !start.IsCut)
         {
             // Written like something typed, so Ctrl+Z brings back what was there.
             Box.SelectAll();
@@ -53,7 +70,7 @@ public sealed partial class InputBox : UserControl
 
         _shown = Box.Text;
         Note.Text = start.IsCut ? "Too long to edit here" : "";
-        Changed();
+        ClearButton.IsEnabled = text.Length > 0;
     }
 
     public void FocusAll()
@@ -80,12 +97,6 @@ public sealed partial class InputBox : UserControl
         Box.Select(Math.Min(position, Box.Text.Length), 1);
     }
 
-    private void Changed()
-    {
-        ClearButton.IsEnabled = _text.Length > 0;
-        TextChanged?.Invoke();
-    }
-
     private void Box_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (!_isCut && Box.Text != _shown)
@@ -95,7 +106,8 @@ public sealed partial class InputBox : UserControl
             _text = Box.Text.Replace('\r', '\n');
         }
 
-        Changed();
+        ClearButton.IsEnabled = _text.Length > 0;
+        TextChanged?.Invoke();
     }
 
     private async void Paste_Click(object sender, RoutedEventArgs e)
@@ -113,7 +125,9 @@ public sealed partial class InputBox : UserControl
     /// <summary>Puts the copied text in place of what is selected.</summary>
     private async Task Paste()
     {
-        if (await ClipboardText.Get() is not { } copied)
+        var starts = _starts;
+
+        if (await ClipboardText.Get() is not { } copied || starts != _starts)
         {
             return;
         }
