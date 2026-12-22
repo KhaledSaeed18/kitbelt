@@ -112,7 +112,7 @@ internal static class AgentFiles
         }
     }
 
-    private static FileStream Open(string path) =>
+    public static FileStream Open(string path) =>
         new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
     private static string[] Lines(FileStream file, int maxBytes)
