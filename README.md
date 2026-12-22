@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 18 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 19 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -324,6 +324,17 @@ are in where it is.
 
 </details>
 
+<details>
+<summary><b>Measure</b> tells how large something on the screen is, or how far apart.</summary>
+
+- Drag from one corner to the other, or click one and then the other. The size is copied, such as `300 × 170`, and the
+  page also shows the width, the height and the diagonal.
+- The first and the last pixel both count, and the zoomed-in view helps to hit them.
+- With the keyboard, go to a corner with the arrow keys and press <kbd>Enter</kbd>, then do the same for the other one.
+- Under Options you choose to count as at 100% display scaling, as CSS and design tools do.
+
+</details>
+
 ## Get Kitbelt
 
 You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
@@ -543,7 +554,7 @@ It is one of four kinds, and its page comes with it:
 |---|---|---|
 | Text | a function that gets a text and returns one | JSON |
 | List | a function that returns rows | Ports and processes |
-| Screen | a function that says what is at a pixel | Color picker |
+| Screen | a function that says what is at a pixel or in an area | Color picker |
 | Background | how to start, and when to stop | Keep awake |
 
 The tests cover the core, the tools and the command. They also check the limits that keep the app simple: a short menu,
@@ -572,7 +583,7 @@ A running Kitbelt locks its own files, so quit it before you build again.
 
 ## Where it is heading
 
-- **More tools**, such as measuring something on screen or installing a build on an Android device.
+- **More tools**, such as copying text out of a picture or installing a build on an Android device.
 
 ## Take part
 

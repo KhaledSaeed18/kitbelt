@@ -7,8 +7,8 @@ report a barrier. A barrier is a bug.
 ## What Kitbelt does
 
 - **Keyboard.** Search opens with a shortcut, and every tool opens from there without a mouse. Moving pinned
-  tools, choosing a shortcut and ending a process work with keys too. The color picker moves by one pixel with
-  the arrow keys, and Enter copies.
+  tools, choosing a shortcut and ending a process work with keys too. The color picker and Measure
+  move by one pixel with the arrow keys, and Enter does the same as a click.
 - **Screen readers.** It uses the standard controls of Windows. Buttons, boxes and headings have names, search
   says which tool is selected, and results and mistakes are marked to be read out when they change.
 - **In a terminal.** The text tools and the lists also work as a command, `kitbelt`. It writes plain text without
@@ -25,7 +25,7 @@ report a barrier. A barrier is a bug.
 - Kitbelt hasn't been tested from start to end with a screen reader such as Narrator or NVDA.
 - The `kitbelt` command hasn't been tested with a screen reader either.
 - High contrast was tested with one dark theme of Windows, not with the light one.
-- The color picker shows a picture of the screen, which a screen reader can't describe.
+- The color picker and Measure show a picture of the screen, which a screen reader can't describe.
 - The size of the text can't be set in Kitbelt itself, only in Windows.
 - The interface is only in English.
 
