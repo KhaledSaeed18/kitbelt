@@ -206,6 +206,30 @@ public class HashToolTests
         Assert.Contains("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", result.Text);
     }
 
+    [Theory]
+    [InlineData("SHA-256:{0}")]
+    [InlineData("SHA3-256:{0}")]
+    [InlineData("sha256={0}")]
+    [InlineData("sha-256=LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=")]
+    [InlineData("SHA-256: {0}")]
+    [InlineData("0x{0}")]
+    [InlineData("\"{0}\"")]
+    [InlineData("'sha256:{0}',")]
+    [InlineData("sha256=\"{0}\"")]
+    public void Knows_a_hash_with_a_label(string field)
+    {
+        var result = Run("hello", string.Format(System.Globalization.CultureInfo.InvariantCulture, field, HelloSha256));
+
+        // The hash decides, and not what the label calls it.
+        Assert.Equal("Matches SHA-256", result.Note);
+        Assert.False(result.IsNo);
+    }
+
+    [Theory]
+    [InlineData("NhCmhg==")]
+    [InlineData("crc32:3610a686")]
+    public void Knows_a_short_hash(string field) => Assert.Equal("Matches CRC-32", Run("hello", field).Note);
+
     private static TextResult Run(
         string text,
         string field = "",

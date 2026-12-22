@@ -24,6 +24,8 @@ public static partial class HashTool
     // The sizes of the hashes in bytes, from CRC-32 to SHA-512.
     private static readonly int[] Sizes = [4, 16, 20, 32, 48, 64];
 
+    private static readonly char[] Around = ['"', '\'', '`', ',', ';'];
+
     public static TextTool Tool { get; } = new()
     {
         Id = "hashes",
@@ -125,7 +127,7 @@ public static partial class HashTool
 
     /// <summary>
     /// A hash in hex or Base64. It may be pasted with the name of the file, as sha256sum writes it, or with
-    /// the name of the hash in front, as in sha256-... in HTML.
+    /// the name of the hash in front, as in sha256-... in HTML or SHA-256:..., with 0x, or in quotes.
     /// </summary>
     private static byte[]? ExpectedHash(string text)
     {
@@ -133,14 +135,20 @@ public static partial class HashTool
 
         foreach (var word in words)
         {
-            var hash = NamedHash().Replace(word, "");
-            byte[]? bytes = null;
+            var hash = word.Trim(Around);
 
             // Certificates and .NET write 2c:f2:4d or 2C-F2-4D.
-            if (InPairs().IsMatch(word))
+            if (!InPairs().IsMatch(hash))
             {
-                hash = word.Replace(":", "").Replace("-", "");
+                hash = NamedHash().Replace(hash, "").Trim(Around);
             }
+
+            if (InPairs().IsMatch(hash))
+            {
+                hash = hash.Replace(":", "").Replace("-", "");
+            }
+
+            byte[]? bytes = null;
 
             if (hash.Length % 2 == 0 && hash.All(char.IsAsciiHexDigit))
             {
@@ -166,7 +174,8 @@ public static partial class HashTool
         return null;
     }
 
-    [GeneratedRegex("^[A-Za-z0-9]{2,12}[:-]")]
+    /// <summary>The = that ends a short hash in Base64 has nothing behind it but another one.</summary>
+    [GeneratedRegex("^([A-Za-z0-9]{2,12}(-[0-9]{1,3})?[:=-](?![=]|$))?(0[xX])?")]
     private static partial Regex NamedHash();
 
     [GeneratedRegex("^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){3,}$")]
