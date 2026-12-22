@@ -64,14 +64,25 @@ internal static class AgentFiles
     }
 
     /// <summary>A text in an object, or null when there is none or it is empty.</summary>
-    public static string? TextOf(this JsonElement item, string name) =>
-        item.ValueKind == JsonValueKind.Object
-        && item.TryGetProperty(name, out var value)
-        && value.ValueKind == JsonValueKind.String
-        && value.GetString() is { } text
-        && !string.IsNullOrWhiteSpace(text)
-            ? text
-            : null;
+    public static string? TextOf(this JsonElement item, string name)
+    {
+        if (item.ValueKind != JsonValueKind.Object
+            || !item.TryGetProperty(name, out var value)
+            || value.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        try
+        {
+            return value.GetString() is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+        }
+        catch (InvalidOperationException)
+        {
+            // An agent that shortens a text can cut an emoji in two, and .NET doesn't read the half.
+            return null;
+        }
+    }
 
     public static long? NumberOf(this JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number)

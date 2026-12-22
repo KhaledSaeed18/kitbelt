@@ -40,6 +40,7 @@ public sealed class AgentUsageTests : IDisposable
     [InlineData("""{"type":"assistant","message":{"id":"a","usage":{"input_tokens":1""")]
     [InlineData("""{"type":"assistant","message":{"id":"a","usage":{"input_tokens":1}}}""")]
     [InlineData("""{"type":"assistant","timestamp":"soon","message":{"id":"a","usage":{"input_tokens":1}}}""")]
+    [InlineData("""{"type":"assistant","timestamp":"\ud83d","cwd":"\ud83d","message":{"id":"a","usage":{"input_tokens":1}}}""")]
     [InlineData("""{"type":"user","text":{"type":"assistant","usage":{"input_tokens":1}},"timestamp":"2026-12-22T12:00:00Z"}""")]
     [InlineData("""[{"type":"assistant","usage":{"input_tokens":1}}]""")]
     [InlineData("")]

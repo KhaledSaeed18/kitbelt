@@ -67,6 +67,14 @@ public sealed class AgentSessionsTests : IDisposable
         Assert.Equal(("shop", Shop, Started, AgentState.Idle), (session.Title, session.Folder, session.Since, session.State));
     }
 
+    [Fact]
+    public void Survives_a_name_that_ends_in_half_an_emoji()
+    {
+        Claude("7.json", """{"pid": 7, "cwd": "C:/code/shop", "name": "Fix \ud83d", "status": "busy"}""");
+
+        Assert.Equal("shop", Assert.Single(ClaudeSessions.Read(_folder, Running)).Title);
+    }
+
     [Theory]
     [InlineData("task_started", AgentState.Working)]
     [InlineData("task_complete", AgentState.Idle)]
