@@ -45,6 +45,8 @@ public class ToolSearchTests
     [InlineData("kettlle", "Tea timer")]
     [InlineData("kattle", "Tea timer")]
     [InlineData("tiemr", "Tea timer")]
+    [InlineData("ktt", "Tea timer")]
+    [InlineData("kte", "Tea timer")]
     public void Forgives_one_wrong_letter(string typed, string name) =>
         Assert.Equal(name, Assert.Single(_search.Find(typed)).Name);
 
@@ -53,6 +55,10 @@ public class ToolSearchTests
     [InlineData("   ")]
     [InlineData("?!")]
     [InlineData("xyz")]
+    [InlineData("kat")]
+    [InlineData("ekt")]
+    [InlineData("kex")]
+    [InlineData("kt")]
     [InlineData("dice kettle")]
     [InlineData("zz\ud83d")]
     public void Finds_nothing_when_nothing_fits(string typed) => Assert.Empty(_search.Find(typed));

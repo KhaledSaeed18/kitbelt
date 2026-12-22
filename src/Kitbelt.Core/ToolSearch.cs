@@ -164,7 +164,8 @@ public sealed class ToolSearch
 
     /// <summary>
     /// Whether a word starts with what was typed when one letter is wrong, missing, extra or
-    /// swapped with the next. Very short input has to be right, or it would match anything.
+    /// swapped with the next. In three letters the first has to be right, and one may be missing or
+    /// swapped, as in jsn. Shorter input has to be right, or it would match anything.
     /// </summary>
     private static bool StartsWithTypo(ReadOnlySpan<char> known, ReadOnlySpan<char> typed)
     {
@@ -174,7 +175,7 @@ public sealed class ToolSearch
             return true;
         }
 
-        if (typed.Length < 4 || same == known.Length)
+        if (typed.Length < 3 || same == known.Length || (typed.Length == 3 && same == 0))
         {
             return false;
         }
@@ -182,9 +183,9 @@ public sealed class ToolSearch
         var knownRest = known[same..];
         var typedRest = typed[same..];
 
-        return Starts(knownRest[1..], typedRest[1..])
-            || Starts(knownRest[1..], typedRest)
-            || Starts(knownRest, typedRest[1..])
+        return Starts(knownRest[1..], typedRest)
+            || (typed.Length > 3
+                && (Starts(knownRest[1..], typedRest[1..]) || Starts(knownRest, typedRest[1..])))
             || (knownRest.Length > 1 && typedRest.Length > 1
                 && knownRest[0] == typedRest[1] && knownRest[1] == typedRest[0]
                 && Starts(knownRest[2..], typedRest[2..]));
