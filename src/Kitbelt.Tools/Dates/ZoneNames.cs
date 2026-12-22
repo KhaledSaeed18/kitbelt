@@ -40,8 +40,9 @@ internal static class ZoneNames
             Close(list);
         }
 
-        // Names such as Etc/GMT+5 count backwards, and +5 is easier to type.
-        return [.. names.Where(id => !id.StartsWith("Etc/", StringComparison.Ordinal))];
+        // Names such as Etc/GMT+5 count backwards, and +5 is easier to type. Old names of three letters
+        // surprise: BST is Bangladesh there, and AST is Alaska. Zone knows those that are clear.
+        return [.. names.Where(id => !id.StartsWith("Etc/", StringComparison.Ordinal) && id.Length > 3)];
     }
 
     [DllImport("icu.dll", EntryPoint = "ucal_openTimeZones")]

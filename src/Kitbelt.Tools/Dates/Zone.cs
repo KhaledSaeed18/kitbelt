@@ -10,6 +10,7 @@ internal sealed partial record Zone(string Name, TimeZoneInfo Info)
     private static readonly Dictionary<string, int> Letters = new(StringComparer.OrdinalIgnoreCase)
     {
         ["EST"] = -5, ["EDT"] = -4, ["CST"] = -6, ["CDT"] = -5, ["MST"] = -7, ["MDT"] = -6, ["PST"] = -8, ["PDT"] = -7,
+        ["HST"] = -10, ["JST"] = 9,
         ["WET"] = 0, ["WEST"] = 1, ["CET"] = 1, ["CEST"] = 2, ["EET"] = 2, ["EEST"] = 3,
     };
 

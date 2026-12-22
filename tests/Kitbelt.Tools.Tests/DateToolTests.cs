@@ -137,6 +137,9 @@ public class DateToolTests
     [InlineData("utc-03:30", "2026-12-20T08:30:00-03:30")]
     [InlineData("pst", "2026-12-20T04:00:00-08:00")]
     [InlineData("gmt", "2026-12-20T12:00:00Z")]
+    [InlineData("jst", "2026-12-20T21:00:00+09:00")]
+    [InlineData("hst", "2026-12-20T02:00:00-10:00")]
+    [InlineData("fiji", "2026-12-21T00:00:00+12:00")]
     public void Finds_the_other_time_zone(string field, string date) =>
         Assert.Equal(date, Run("now", "Other time zone", field).Text);
 
@@ -144,6 +147,10 @@ public class DateToolTests
     [InlineData("", "Other time zone")]
     [InlineData("nowhere", "All forms")]
     [InlineData("+25", "All forms")]
+    [InlineData("BST", "All forms")]
+    [InlineData("IST", "All forms")]
+    [InlineData("ast", "All forms")]
+    [InlineData("SST", "All forms")]
     [InlineData("..\\x", "All forms")]
     public void Explains_a_missing_or_unknown_zone(string field, string form) =>
         Assert.True(Run("now", form, field).Problem?.InField);
