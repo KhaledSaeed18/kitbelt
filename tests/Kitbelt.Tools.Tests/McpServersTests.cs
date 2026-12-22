@@ -1,0 +1,112 @@
+using Kitbelt.Tools.Agents;
+
+namespace Kitbelt.Tools.Tests;
+
+public sealed class McpServersTests : IDisposable
+{
+    private readonly AgentFolder _pc = new();
+    private readonly SettingsFiles _files = new();
+
+    public void Dispose() => _pc.Dispose();
+
+    [Fact]
+    public void Reads_the_servers_of_claude()
+    {
+        State("""
+            {"mcpServers": {"github": {"command": "npx", "args": ["-y", "x"]}},
+             "projects": {"SHOP": {"mcpServers": {"docs": {"type": "http", "url": "https://mcp.example.com/mcp"}, "old one": {"command": "node"}},
+                                   "disabledMcpServers": ["old one", "github", "shared"], "disabledMcpjsonServers": ["files"]}}}
+            """);
+        _pc.Write("me/shop/.mcp.json", """{"mcpServers": {"files": {"command": "uvx"}, "shared": {"command": "uvx"}}}""");
+
+        Assert.Equal(["github: Claude Code, starts npx"], ForAll());
+        Assert.Equal(
+            [
+                "docs: Claude Code, at mcp.example.com",
+                "old one: Claude Code, starts node, off",
+                "files: Claude Code, starts uvx, off",
+                "shared: Claude Code, starts uvx",
+            ],
+            In("me/shop"));
+        Assert.Empty(In("me/other"));
+        Assert.Empty(In("me/shop", isStart: false));
+    }
+
+    [Theory]
+    [InlineData("{\n\"mcpServers\": {\n  \"a\": {\"env\": {\"KEY\": \"SECRET-1\" \"x\"}}}}", "can't be read: line 3")]
+    [InlineData("{\"mcpServers\": {\"a\": {\"env\": \"SECRET-1", "can't be read: line 1")]
+    [InlineData("SECRET-1", "can't be read: line 1")]
+    public void Says_which_line_is_wrong(string text, string problem)
+    {
+        _pc.Write("me/shop/.mcp.json", text);
+
+        Assert.Equal([$".mcp.json: Claude Code, {problem}"], In("me/shop"));
+    }
+
+    [Fact]
+    public void Survives_half_an_emoji() =>
+        Assert.Equal("can't be read", Assert.Throws<SettingsMistake>(() => SettingsFiles.Json("{\"a\": \"\ud83d\"}")).Message);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("[]")]
+    [InlineData("null")]
+    [InlineData("""{"mcpServers": []}""")]
+    [InlineData("""{"mcpServers": {"a": "npx", "b": null, "c": 5}}""")]
+    [InlineData("""{"mcpServers": {"\ud83d": {"command": "npx"}}}""")]
+    public void Finds_nothing_in_other_values(string text)
+    {
+        State(text);
+        _pc.Write("me/shop/.mcp.json", text);
+
+        Assert.Empty(ForAll());
+        Assert.Empty(In("me/shop"));
+    }
+
+    [Theory]
+    [InlineData("""{"command": 5, "url": []}""")]
+    [InlineData("""{"command": {"a": 1}}""")]
+    [InlineData("""{"command": [5]}""")]
+    [InlineData("""{"command": "\ud83d"}""")]
+    [InlineData("{}")]
+    public void Shows_a_server_that_says_nothing_about_itself(string server)
+    {
+        State($$"""{"mcpServers": {"a": {{server}}}, "projects": 5}""");
+
+        Assert.Equal(["a: Claude Code"], ForAll());
+    }
+
+    [Fact]
+    public void Notices_a_change_and_a_file_that_is_too_large()
+    {
+        State("""{"mcpServers": {"a": {}}}""");
+        Assert.Equal(["a: Claude Code"], ForAll());
+
+        State("""{"mcpServers": {"other": {}}}""");
+        Assert.Equal(["other: Claude Code"], ForAll());
+
+        State(new string(' ', 5 * 1024 * 1024) + "{}");
+        Assert.Equal([".claude.json: Claude Code, too large to read"], ForAll());
+
+        File.Delete(_pc.PathOf("me/.claude.json"));
+        Assert.Empty(ForAll());
+    }
+
+    [Fact]
+    public void Says_so_when_a_file_is_locked()
+    {
+        using var file = new FileStream(_pc.Write("me/.claude.json", "{}"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+
+        Assert.Equal([".claude.json: Claude Code, can't be read"], ForAll());
+    }
+
+    private void State(string text) =>
+        _pc.Write("me/.claude.json", text.Replace("SHOP", _pc.PathOf("me/shop").Replace('\\', '/'), StringComparison.Ordinal));
+
+    private string[] ForAll() => [.. McpServers.ForAll(_pc.Homes, _files).Select(Text)];
+
+    private string[] In(string folder, bool isStart = true) => [.. McpServers.In(_pc.Place(folder, isStart), _pc.Homes, _files).Select(Text)];
+
+    private static string Text(AgentItem item) =>
+        $"{item.Name}: {string.Join(", ", [.. item.Agents, .. new[] { item.About, item.IsOff ? "off" : null }.OfType<string>()])}";
+}
