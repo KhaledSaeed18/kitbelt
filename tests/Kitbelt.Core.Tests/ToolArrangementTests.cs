@@ -31,6 +31,23 @@ public class ToolArrangementTests
     }
 
     [Fact]
+    public void With_other_tools_what_the_user_chose_stays_also_for_one_that_comes_back()
+    {
+        var others = SampleTools.All.Where(tool => tool.Id != "dice").ToArray();
+        _arrangement.Change(SampleTools.Dice, "Cubes", ToolGroups.Mine, hidden: true);
+
+        _arrangement.Use(others);
+
+        Assert.Equal(others, _arrangement.All);
+        Assert.Null(_arrangement.Find("dice"));
+
+        _arrangement.Use(SampleTools.All);
+
+        Assert.Equal("Cubes", _arrangement.Find("dice")!.Name);
+        Assert.True(_arrangement.IsHidden(SampleTools.Dice));
+    }
+
+    [Fact]
     public void A_group_without_shown_tools_leaves_the_menu()
     {
         _arrangement.SetHidden(SampleTools.Distances, true);

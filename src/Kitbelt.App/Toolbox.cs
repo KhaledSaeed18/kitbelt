@@ -74,6 +74,9 @@ public sealed class Toolbox
     /// <summary>Raised when the settings page should be shown.</summary>
     public event Action? SettingsOpened;
 
+    /// <summary>Raised when the user added, changed or removed a tool of their own.</summary>
+    public event Action? OwnToolsChanged;
+
     /// <summary>Raised when the tools that are shown, their names or their groups are different.</summary>
     public event Action? Arranged;
 
@@ -81,6 +84,13 @@ public sealed class Toolbox
     {
         Home.MarkUsed(tool);
         ToolOpened?.Invoke(Arrangement.Current(tool));
+    }
+
+    /// <summary>Goes on with other tools. What is saved about each one stays.</summary>
+    public void Use(IReadOnlyList<Tool> tools)
+    {
+        Arrangement.Use(tools);
+        OwnToolsChanged?.Invoke();
     }
 
     public void OpenSettings() => SettingsOpened?.Invoke();

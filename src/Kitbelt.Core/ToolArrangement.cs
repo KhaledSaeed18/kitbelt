@@ -6,7 +6,7 @@ public sealed class ToolArrangement
     /// <summary>The heading for tools from other groups, on a page where every tool has one.</summary>
     public const string MovedSection = "Moved here";
 
-    private readonly IReadOnlyList<Tool> _tools;
+    private IReadOnlyList<Tool> _tools;
     private HashSet<string> _hidden = [];
 
     public ToolArrangement(IReadOnlyList<Tool> tools)
@@ -37,6 +37,14 @@ public sealed class ToolArrangement
 
     /// <summary>What opens a tool from anywhere, by tool id. A file edited by hand can hold anything here.</summary>
     public Dictionary<string, string> Shortcuts { get; private set; } = [];
+
+    /// <summary>Goes on with other tools. The names, groups and shortcuts of all stay, also of those that are gone.</summary>
+    public void Use(IReadOnlyList<Tool> tools)
+    {
+        _tools = tools;
+        Arrange();
+        Changed?.Invoke();
+    }
 
     /// <summary>Takes over what was saved.</summary>
     public void Restore(
