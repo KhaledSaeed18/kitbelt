@@ -229,6 +229,19 @@ public class CompareToolTests
         return lengths[first.Length, second.Length];
     }
 
+    [Theory]
+    [InlineData("Decide by itself")]
+    [InlineData("Word by word")]
+    public void Keeps_what_follows_a_change_at_the_very_top(string way)
+    {
+        var lines = string.Join('\n', Enumerable.Range(1, 30).Select(i => $"line {i}"));
+        var end = lines.Replace("line 30", "new");
+
+        Assert.Contains("line 1\n", Run(lines, "top\n" + end, way).Text);
+        Assert.Contains("line 3", Run(lines, "top\n" + end, way).Text);
+        Assert.DoesNotContain("line 15", Run(lines, "top\n" + end, way).Text);
+    }
+
     private static TextResult Run(
         string first,
         string second,

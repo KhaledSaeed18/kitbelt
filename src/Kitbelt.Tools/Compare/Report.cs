@@ -71,7 +71,7 @@ internal sealed record Report(string Text, int Added, int Removed)
 
         foreach (var change in changes)
         {
-            WriteSame(change.FirstStart, isStart: at == 0, isEnd: false);
+            WriteSame(change.FirstStart, isStart: change == changes[0], isEnd: false);
             removed += change.FirstEnd - change.FirstStart;
             added += change.SecondEnd - change.SecondStart;
 
@@ -152,7 +152,7 @@ internal sealed record Report(string Text, int Added, int Removed)
 
         foreach (var change in changes)
         {
-            WriteSame(change.FirstStart, isStart: at == 0, isEnd: false);
+            WriteSame(change.FirstStart, isStart: change == changes[0], isEnd: false);
 
             if (change.FirstEnd > change.FirstStart)
             {
