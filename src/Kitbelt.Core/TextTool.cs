@@ -21,6 +21,12 @@ public sealed record TextTool : Tool
     /// <summary>Whether it can take the bytes of a file as they are, which don't have to be text.</summary>
     public bool TakesBytes { get; init; }
 
+    /// <summary>
+    /// Whether it runs only when the user asks for it, because it may do more than show a result. It needs no
+    /// input then.
+    /// </summary>
+    public bool RunsWhenAsked { get; init; }
+
     /// <summary>Whether long lines of the result scroll sideways instead of going on below.</summary>
     public bool KeepLines { get; init; }
 
@@ -55,6 +61,9 @@ public sealed record TextInput(string Text, string Field, IReadOnlyDictionary<st
 
     /// <summary>Whether nothing more will be typed, so an empty text is meant to be empty.</summary>
     public bool IsComplete { get; init; }
+
+    /// <summary>Says when nobody waits for the result anymore. Only a tool that can take long looks at it.</summary>
+    public CancellationToken Stop { get; init; }
 
     /// <summary>The input as it came, in place of the text, for tools that take bytes.</summary>
     public Stream? Data { get; init; }

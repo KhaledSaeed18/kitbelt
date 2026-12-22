@@ -29,6 +29,9 @@ public record Tool
 
     public IReadOnlyList<ToolOption> Options { get; init; } = [];
 
+    /// <summary>Where a tool of the user's own is. Null for those that come with Kitbelt.</summary>
+    public string? Folder { get; init; }
+
     /// <summary>It stays the same tool when the user gives it another name or group.</summary>
     public virtual bool Equals(Tool? other) =>
         other is not null && EqualityContract == other.EqualityContract && Id == other.Id;

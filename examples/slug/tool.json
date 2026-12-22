@@ -1,0 +1,10 @@
+{
+  "name": "Make a slug",
+  "description": "Turns a title into the last part of an address",
+  "run": "slug.ps1",
+  "hint": "A title, or one in each line",
+  "words": ["address", "permalink"],
+  "options": [
+    { "name": "Separator", "choices": ["-", "_"] }
+  ]
+}
