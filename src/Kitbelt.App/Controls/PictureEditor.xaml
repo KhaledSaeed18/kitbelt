@@ -5,6 +5,32 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12">
         <StackPanel Orientation="Horizontal" Spacing="8">
+            <ToggleButton
+                x:Name="ArrowButton"
+                Click="Mark_Click"
+                Content="Arrow"
+                IsChecked="True"
+                ToolTipService.ToolTip="Drag to where it points" />
+            <ToggleButton
+                x:Name="NumberButton"
+                Click="Mark_Click"
+                Content="Number"
+                ToolTipService.ToolTip="Click where it goes" />
+            <ToggleButton
+                x:Name="HideButton"
+                Click="Mark_Click"
+                Content="Hide"
+                ToolTipService.ToolTip="Drag over what nobody should see" />
+            <Button
+                x:Name="UndoButton"
+                Margin="0,0,16,0"
+                Click="Undo_Click"
+                Content="Undo"
+                IsEnabled="False">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Z" Modifiers="Control" />
+                </Button.KeyboardAccelerators>
+            </Button>
             <Button
                 x:Name="CopyButton"
                 MinWidth="76"
@@ -28,7 +54,15 @@
             HorizontalAlignment="Left"
             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
             BorderThickness="1">
-            <Image x:Name="Picture" Stretch="Uniform" />
+            <Image
+                x:Name="Picture"
+                ManipulationMode="None"
+                PointerCanceled="Picture_PointerLost"
+                PointerCaptureLost="Picture_PointerLost"
+                PointerMoved="Picture_PointerMoved"
+                PointerPressed="Picture_PointerPressed"
+                PointerReleased="Picture_PointerReleased"
+                Stretch="Uniform" />
         </Border>
     </StackPanel>
 </UserControl>
