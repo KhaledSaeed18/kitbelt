@@ -151,12 +151,19 @@ public class DateToolTests
     [InlineData("jst", "2026-12-20T21:00:00+09:00")]
     [InlineData("hst", "2026-12-20T02:00:00-10:00")]
     [InlineData("fiji", "2026-12-21T00:00:00+12:00")]
+    [InlineData("São Paulo", "2026-12-20T09:00:00-03:00")]
+    [InlineData("zürich", "2026-12-20T13:00:00+01:00")]
+    [InlineData("India", "2026-12-20T17:30:00+05:30")]
+    [InlineData("germany", "2026-12-20T13:00:00+01:00")]
+    [InlineData("UK", "2026-12-20T12:00:00+00:00")]
     public void Finds_the_other_time_zone(string field, string date) =>
         Assert.Equal(date, Run("now", "Other time zone", field).Text);
 
     [Theory]
     [InlineData("", "Other time zone")]
     [InlineData("nowhere", "All forms")]
+    [InlineData("Brazil", "All forms")]
+    [InlineData("am", "All forms")]
     [InlineData("+25", "All forms")]
     [InlineData("BST", "All forms")]
     [InlineData("IST", "All forms")]

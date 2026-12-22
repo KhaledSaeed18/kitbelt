@@ -72,6 +72,11 @@ internal sealed partial record Zone(string Name, TimeZoneInfo Info)
             }
         }
 
+        if (ZoneNames.FindCountry(name) is { } country)
+        {
+            return new Zone(country.Name, country.Zone);
+        }
+
         // Windows lists some more cities, such as "(UTC+05:30) Chennai, Kolkata, Mumbai, New Delhi". Pacific
         // Time is there several times, and the one that most people mean is called "(US & Canada)".
         return TimeZoneInfo.GetSystemTimeZones()
