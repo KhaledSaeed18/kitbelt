@@ -18,6 +18,9 @@ public sealed record ScreenTool : Tool
     /// </summary>
     public Func<IReadOnlyList<ScreenLine>, IReadOnlyDictionary<string, string>, ScreenResult>? ReadText { get; init; }
 
+    /// <summary>Whether it keeps the picture of the area. Then a click copies that, and not the text.</summary>
+    public bool TakesPicture { get; init; }
+
     /// <summary>What the button on its page says.</summary>
     public required string Start { get; init; }
 
@@ -89,6 +92,9 @@ public sealed record ScreenResult(string Text)
 
     /// <summary>Why there is nothing to copy.</summary>
     public string? Problem { get; init; }
+
+    /// <summary>What was kept, for tools that take a picture.</summary>
+    public Screenshot? Screenshot { get; init; }
 
     /// <summary>Whether the text can have many lines, so the page needs a box for it.</summary>
     public bool IsLong { get; init; }

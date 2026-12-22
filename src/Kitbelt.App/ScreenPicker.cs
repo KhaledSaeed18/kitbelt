@@ -8,6 +8,8 @@ namespace Kitbelt;
 /// <summary>Lets the user aim with a screen tool, copies what they click, and remembers it until Kitbelt quits.</summary>
 public sealed class ScreenPicker(ToolOptions options)
 {
+    private const string InUse = "Not copied, the clipboard is in use";
+
     private readonly Dictionary<string, ScreenResult> _last = [];
 
     /// <summary>Raised when something was picked, or when aiming isn't possible.</summary>
@@ -56,10 +58,17 @@ public sealed class ScreenPicker(ToolOptions options)
             result = await ReadText(read, chosen, picked.Picture.Copy(marked), marked);
         }
 
+        if (tool.TakesPicture && picked.Area is { } part)
+        {
+            var screenshot = new Screenshot(picked.Picture.Copy(part), part.Width, part.Height, picked.Scale);
+            result = result with { Screenshot = screenshot };
+        }
+
         _last[tool.Id] = result;
-        var note = result.Text.Length == 0 ? "Nothing copied"
+        var note = result.Screenshot is { } taken ? await PictureFile.TryCopy(taken) ? "Copied, and in Kitbelt" : InUse
+            : result.Text.Length == 0 ? "Nothing copied"
             : ClipboardText.TrySet(result.Text.Replace("\n", "\r\n")) ? "Copied"
-            : "Not copied, the clipboard is in use";
+            : InUse;
         Changed?.Invoke();
 
         return new(result, note);

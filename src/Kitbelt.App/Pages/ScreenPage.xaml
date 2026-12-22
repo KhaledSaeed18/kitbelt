@@ -36,6 +36,8 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 TextWrapping="Wrap" />
 
+            <controls:PictureEditor x:Name="Editor" />
+
             <!-- Not wider than it is easy to read across. -->
             <Grid>
                 <Grid.ColumnDefinitions>

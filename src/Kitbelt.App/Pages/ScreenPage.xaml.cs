@@ -65,7 +65,8 @@ public sealed partial class ScreenPage : Page
 
         Note.Text = problem ?? (isUnclear ? _tool.Typing!.Unclear : result?.Problem ?? _tool.Hint);
         Note.Visibility = problem is null && result is { Problem: null } && !isUnclear ? Visibility.Collapsed : Visibility.Visible;
-        Result.Visibility = result is null or { Problem: not null } ? Visibility.Collapsed : Visibility.Visible;
+        Result.Visibility = result is null or { Problem: not null } or { Screenshot: not null } ? Visibility.Collapsed : Visibility.Visible;
+        Editor.Show(result?.Screenshot);
         Values.ItemsSource = result?.Values;
         Swatch.Visibility = result?.Color is null ? Visibility.Collapsed : Visibility.Visible;
 
