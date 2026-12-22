@@ -16,6 +16,9 @@ public sealed partial class ListPage : Page
     private static readonly TimeSpan ReadEvery = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan ShowSuccessFor = TimeSpan.FromSeconds(5);
 
+    // Nobody notices a shorter wait, and a text that is gone at once would only flicker.
+    private static readonly TimeSpan QuietFor = TimeSpan.FromMilliseconds(400);
+
     // What another list wants to be searched for here, until the page is shown.
     private static string _handed = "";
 
@@ -146,7 +149,14 @@ public sealed partial class ListPage : Page
 
             try
             {
-                var sections = await Task.Run(() => tool.Read(options));
+                var reading = Task.Run(() => tool.Read(options));
+
+                if (_sections is null && await Task.WhenAny(reading, Task.Delay(QuietFor)) != reading && visit == _visit)
+                {
+                    Nothing.Text = "Reading. The first time takes a moment.";
+                }
+
+                var sections = await reading;
 
                 if (visit == _visit)
                 {
