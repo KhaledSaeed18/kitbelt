@@ -241,6 +241,12 @@ public class JsonYamlToolTests
         _ => new JsonWriter(indent: null, sort: false).Write(item),
     };
 
+    [Theory]
+    [InlineData("""line\nx \ud83d""", "line\nx \\ud83d")]
+    [InlineData("""\udE00\t\"\\\/\u0041\ud83d\ude00 \uD83Dx""", "\\udE00\t\"\\/A😀 \\uD83Dx")]
+    public void Reads_everything_around_half_an_emoji(string written, string expected) =>
+        Assert.Equal(expected, JsonSource.Read($"\"{written}\"").Root.Text);
+
     private static TextResult Convert(string text, string indent = "2 spaces") =>
         JsonYamlTool.Tool.Run(new TextInput(text, "", new Dictionary<string, string> { ["indent"] = indent }));
 

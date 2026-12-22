@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 
@@ -10,7 +11,7 @@ namespace Kitbelt.Tools.Json;
 /// </param>
 internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasExtraComma)
 {
-    private const int MaxDepth = 1000;
+    public const int MaxDepth = 1000;
 
     public bool IsLines => Document.Entries.Count > 1;
 
@@ -195,8 +196,66 @@ internal sealed record JsonSource(JsonItem Document, bool HasComments, bool HasE
         }
         catch (InvalidOperationException)
         {
-            // Half an emoji, such as \ud83d alone. JSON allows it, but it stands for no character.
-            return written;
+            return UnescapeAllButHalves(written);
         }
+    }
+
+    /// <summary>
+    /// JSON allows half an emoji, such as \ud83d alone, but it stands for no character. So it stays as it is
+    /// written, and everything around it is read as usual.
+    /// </summary>
+    private static string UnescapeAllButHalves(string written)
+    {
+        var text = new StringBuilder(written.Length);
+
+        for (var at = 0; at < written.Length; at++)
+        {
+            if (written[at] != '\\')
+            {
+                text.Append(written[at]);
+                continue;
+            }
+
+            at++;
+
+            if (written[at] != 'u')
+            {
+                text.Append(written[at] switch
+                {
+                    'n' => '\n',
+                    'r' => '\r',
+                    't' => '\t',
+                    'b' => '\b',
+                    'f' => '\f',
+                    var other => other,
+                });
+                continue;
+            }
+
+            var letter = LetterAt(at + 1);
+            at += 4;
+
+            if (!char.IsSurrogate(letter))
+            {
+                text.Append(letter);
+            }
+            else if (char.IsHighSurrogate(letter)
+                && written.AsSpan(at + 1).StartsWith("\\u")
+                && LetterAt(at + 3) is var second
+                && char.IsLowSurrogate(second))
+            {
+                text.Append(letter).Append(second);
+                at += 6;
+            }
+            else
+            {
+                text.Append(written, at - 5, 6);
+            }
+        }
+
+        return text.ToString();
+
+        char LetterAt(int start) =>
+            (char)ushort.Parse(written.AsSpan(start, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
     }
 }
