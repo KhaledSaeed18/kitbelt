@@ -77,6 +77,32 @@ public sealed class McpServersTests : IDisposable
     }
 
     [Fact]
+    public void Reads_the_servers_of_opencode()
+    {
+        _pc.Write("me/.config/opencode/opencode.jsonc", """
+            {
+              // Two ways to write it, side by side.
+              "mcp": {
+                "timeout": {"startup": 5},
+                "servers": {
+                  "new": {"type": "local", "command": ["npx", "-y", "x"], "environment": {"A": "b"},},
+                  "resting": {"type": "remote", "url": "https://mcp.example.com/mcp", "disabled": true},
+                },
+                "old": {"type": "local", "command": ["uvx"], "enabled": false},
+              },
+            }
+            """);
+        _pc.Write("me/shop/opencode.json", """{"mcp": {"servers": {"type": "remote", "url": "https://a.example.com"}, "b": {"type": "local", "enabled": true}}}""");
+        _pc.Write("me/shop/.opencode/opencode.json", "{\n\"mcp\": SECRET-1");
+
+        Assert.Equal(["new: OpenCode, starts npx", "resting: OpenCode, at mcp.example.com, off", "old: OpenCode, starts uvx, off"], ForAll());
+
+        string[] shop = ["servers: OpenCode, at a.example.com", "b: OpenCode", "opencode.json: OpenCode, can't be read: line 2"];
+        Assert.Equal(shop, In("me/shop"));
+        Assert.Equal(shop, In("me/shop", isStart: false));
+    }
+
+    [Fact]
     public void Notices_a_change_and_a_file_that_is_too_large()
     {
         State("""{"mcpServers": {"a": {}}}""");

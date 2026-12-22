@@ -28,6 +28,13 @@ public sealed class AgentSecretsTests : IDisposable
     // The remembered files are in a tuple, which has fields.
     private static readonly JsonSerializerOptions WithFields = new() { IncludeFields = true };
 
+    private const string OpenCodeServers = """
+          "local": {"type": "local", "command": ["npx", "-y", "SECRET-1", "--key=SECRET-1"], "environment": {"KEY": "SECRET-1"}, "cwd": "SECRET-1"},
+          "whole": {"type": "local", "command": ["npx --key SECRET-1", "SECRET-1"]},
+          "remote": {"type": "remote", "url": "https://SECRET-1@mcp.example.com/SECRET-1", "headers": {"Authorization": "SECRET-1"},
+                     "oauth": {"client_id": "SECRET-1", "client_secret": "SECRET-1"}, "protocol": "SECRET-1"},
+        """;
+
     private readonly AgentFolder _pc = new();
 
     public void Dispose() => _pc.Dispose();
@@ -37,7 +44,7 @@ public sealed class AgentSecretsTests : IDisposable
     {
         WriteAll();
 
-        AssertNoSecrets(expectedServers: 12);
+        AssertNoSecrets(expectedServers: 27);
     }
 
     [Fact]
@@ -70,6 +77,9 @@ public sealed class AgentSecretsTests : IDisposable
                  "projects": {"{{shop}}": {"history": ["SECRET-1"], "mcpServers": {{JsonServers}} } } }
                 """),
             ("me/shop/.mcp.json", $$"""{"mcpServers": {{JsonServers}} }"""),
+            ("me/.config/opencode/opencode.jsonc", $$"""{"provider": "SECRET-1", /* SECRET-1 */ "mcp": {"servers": { {{OpenCodeServers}} } } }"""),
+            ("me/shop/opencode.json", $$"""{"mcp": { {{OpenCodeServers}} } }"""),
+            ("me/shop/.opencode/opencode.json", $$"""{"mcp": {"servers": { {{OpenCodeServers}} } } }"""),
         }.ToDictionary(file => _pc.Write(file.Name, file.Text), file => file.Text);
     }
 

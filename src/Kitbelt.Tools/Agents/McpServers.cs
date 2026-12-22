@@ -50,6 +50,26 @@ internal sealed record ClaudeState(IReadOnlyList<McpServer> Servers, IReadOnlyDi
 /// <param name="OffInFile">The same for those in .mcp.json.</param>
 internal sealed record ClaudeProject(IReadOnlyList<McpServer> Servers, IReadOnlySet<string> Off, IReadOnlySet<string> OffInFile);
 
+/// <summary>A file of which only the servers are of interest.</summary>
+internal sealed record ServerFile(IReadOnlyList<McpServer> Servers)
+{
+    /// <summary>The servers are in mcp.servers, and in older versions directly in mcp.</summary>
+    public static ServerFile OfOpenCode(string text)
+    {
+        var mcp = SettingsFiles.Json(text).ValueOf("mcp");
+        var servers = mcp.ValueOf("servers");
+
+        // In an older version, "servers" can also be the name of a server.
+        return IsServer(servers)
+            ? new(McpServer.In(mcp, IsOff))
+            : new([.. McpServer.In(servers, IsOff), .. McpServer.In(mcp, IsOff).Where(server => IsServer(mcp.ValueOf(server.Name)))]);
+    }
+
+    private static bool IsServer(JsonElement value) => value.TextOf("type") is "local" or "remote";
+
+    private static bool IsOff(JsonElement server) => server.YesOrNo("disabled") ?? server.YesOrNo("enabled") == false;
+}
+
 /// <summary>Finds the MCP servers of the agents.</summary>
 internal static class McpServers
 {
@@ -57,26 +77,40 @@ internal static class McpServers
     {
         var claude = files.Read(homes.ClaudeState, ClaudeState.From);
 
-        return Items(homes.ClaudeState, Claude, claude?.Value?.Servers, claude?.Problem);
+        return
+        [
+            .. Items(homes.ClaudeState, Claude, claude?.Value?.Servers, claude?.Problem),
+            .. ForOpenCode(homes.OpenCode, files),
+        ];
     }
 
     public static IEnumerable<AgentItem> In(AgentPlace place, AgentHomes homes, SettingsFiles files)
     {
+        // OpenCode looks in all folders above, and the others only where they are started.
+        AgentItem[] openCode = [.. ForOpenCode(place.Folder, files), .. ForOpenCode(Path.Combine(place.Folder, ".opencode"), files)];
+
         if (!place.IsStart)
         {
-            return [];
+            return openCode;
         }
 
         var project = files.Read(homes.ClaudeState, ClaudeState.From)?.Value?.Projects.GetValueOrDefault(place.Folder);
         var shared = Path.Combine(place.Folder, ".mcp.json");
-        var servers = files.Read(shared, text => new Holder(McpServer.In(SettingsFiles.Json(text).ValueOf("mcpServers"))));
+        var servers = files.Read(shared, text => new ServerFile(McpServer.In(SettingsFiles.Json(text).ValueOf("mcpServers"))));
 
         return
         [
             .. Items(homes.ClaudeState, Claude, SwitchOff(project?.Servers, project?.Off), null),
             .. Items(shared, Claude, SwitchOff(servers?.Value?.Servers, project?.OffInFile), servers?.Problem),
+            .. openCode,
         ];
     }
+
+    /// <summary>It reads both files when both are there.</summary>
+    private static IEnumerable<AgentItem> ForOpenCode(string folder, SettingsFiles files) =>
+        new[] { "opencode.json", "opencode.jsonc" }
+            .Select(name => Path.Combine(folder, name))
+            .SelectMany(path => files.Read(path, ServerFile.OfOpenCode) is { } file ? Items(path, OpenCode, file.Value?.Servers, file.Problem) : []);
 
     private static IEnumerable<McpServer>? SwitchOff(IEnumerable<McpServer>? servers, IReadOnlySet<string>? off) =>
         servers?.Select(server => off?.Contains(server.Name) == true ? server with { IsOff = true } : server);
@@ -90,6 +124,4 @@ internal static class McpServers
                 About = server.About,
                 IsOff = server.IsOff,
             });
-
-    private sealed record Holder(IReadOnlyList<McpServer> Servers);
 }
