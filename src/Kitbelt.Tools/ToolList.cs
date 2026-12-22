@@ -38,5 +38,6 @@ public static class ToolList
         KeepAwakeTool.Tool,
         SessionsTool.Tool,
         UsageTool.Tool,
+        AgentFilesTool.Tool,
     ];
 }

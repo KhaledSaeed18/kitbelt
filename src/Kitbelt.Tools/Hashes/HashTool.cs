@@ -191,7 +191,7 @@ public static partial class HashTool
         _ => Convert.ToHexStringLower(bytes),
     };
 
-    private static string Size(long bytes) => bytes switch
+    internal static string Size(long bytes) => bytes switch
     {
         1 => "1 byte",
         < 1024 => $"{bytes} bytes",

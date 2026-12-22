@@ -140,18 +140,15 @@ public sealed class AgentSecretsTests : IDisposable
     private void AssertNoSecrets(int expectedServers, int expectedHooks)
     {
         var files = new SettingsFiles();
-        var place = _pc.Place("me/shop");
-        AgentItem[] items =
-        [
-            .. McpServers.ForAll(_pc.Homes, files),
-            .. McpServers.In(place, _pc.Homes, files),
-            .. HookFiles.ForAll(_pc.Homes, files),
-            .. HookFiles.In(place, _pc.Homes, files),
-        ];
+        var sections = AgentFilesTool.List(_pc.Homes, [], files);
+        var rows = sections.SelectMany(section => section.Rows).ToArray();
+        var texts = sections.SelectMany(section => new[] { section.Id, section.Name, section.Note })
+            .Concat(rows.SelectMany(row => new[] { row.ToString(), row.Main?.ToString() }.Concat(row.More.Select(action => action.ToString()))));
 
-        Assert.All(items, item => Assert.DoesNotContain(Secret, $"{item} {string.Join(' ', item.Agents)}", StringComparison.OrdinalIgnoreCase));
-        Assert.True(items.Count(item => item.Kind == AgentItemKind.Server) >= expectedServers);
-        Assert.True(items.Count(item => item.Kind == AgentItemKind.Hook) >= expectedHooks);
+        // Everything that a row, its menu and the command can show, copy or open is in these.
+        Assert.All(texts, text => Assert.DoesNotContain(Secret, text ?? "", StringComparison.OrdinalIgnoreCase));
+        Assert.True(rows.Count(row => row.Mark == "MCP server") >= expectedServers);
+        Assert.True(rows.Count(row => row.Mark == "Hook") >= expectedHooks);
         AssertNotRemembered(files);
     }
 
