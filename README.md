@@ -239,8 +239,8 @@ you type. What you paste stays on your PC and is never saved.
 <details>
 <summary><b>Keep awake</b> stops your PC from going to sleep.</summary>
 
-- Choose a time or type one, such as `45 min`. Or type a port or a program to stay awake for as long
-  as it runs. A short restart of a server doesn't end it.
+- Choose a time or type one, such as `45 min`, `1h30` or `7 days`. Or type a port or a program to stay
+  awake for as long as it runs. A short restart of a server doesn't end it.
 - Kitbelt tells you when it ends by itself.
 - Under Options you choose whether the screen stays on too.
 - Closing the lid or choosing Sleep still works, and quitting Kitbelt ends it.
