@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Kitbelt.Controls"
     Loaded="Page_Loaded"
+    NavigationCacheMode="Required"
     PreviewKeyDown="Page_PreviewKeyDown"
     Unloaded="Page_Unloaded">
     <Grid Padding="{ThemeResource PagePadding}" RowSpacing="16">

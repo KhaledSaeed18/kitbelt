@@ -22,9 +22,7 @@ public sealed partial class TextPage : Page
 
     private TextTool _tool = null!;
     private TextResult _result = TextResult.Empty;
-
-    private bool _running;
-    private bool _outdated;
+    private Visit _visit = new();
 
     public TextPage()
     {
@@ -68,6 +66,7 @@ public sealed partial class TextPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _tool = (TextTool)e.Parameter;
+        _visit = new();
         var (input, second, field) = Typed.GetValueOrDefault(_tool.Id, ("", "", ""));
         var hasSecond = _tool.SecondInputHint is not null;
 
@@ -85,8 +84,24 @@ public sealed partial class TextPage : Page
         AutomationProperties.SetName(Field, _tool.Field?.Name ?? "");
 
         Field.Text = field;
-        Second.SetText(second);
-        Input.SetText(input);
+        Field.ClearUndoRedoHistory();
+        Second.StartWith(second);
+        Input.StartWith(input);
+        Arrange(Boxes.ActualWidth);
+        Update();
+
+        // From one text tool to the next, the page stays on screen and isn't loaded again.
+        if (IsLoaded)
+        {
+            Input.FocusAll();
+        }
+    }
+
+    /// <summary>The page waits for the next tool, without the result of this one.</summary>
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        _visit = new();
+        Show(TextResult.Empty);
     }
 
     /// <summary>The keyboard continues in the input, so pasting works at once.</summary>
@@ -114,43 +129,45 @@ public sealed partial class TextPage : Page
     /// <summary>Works in the background, and starts over when something changed in the meantime.</summary>
     private async void Update()
     {
-        _outdated = true;
+        var visit = _visit;
+        visit.IsOutdated = true;
 
-        if (_running)
+        if (visit.IsWorking)
         {
             return;
         }
 
-        _running = true;
+        visit.IsWorking = true;
 
-        while (_outdated)
+        while (visit.IsOutdated && visit == _visit)
         {
-            _outdated = false;
+            visit.IsOutdated = false;
 
+            var tool = _tool;
             var input = new TextInput(Input.Text, Field.Text, App.Toolbox.Options.Of(_tool)) { Second = Second.Text };
-            var result = await Task.Run(() => RunSafely(input));
+            var result = await Task.Run(() => RunSafely(tool, input));
 
-            if (!_outdated)
+            if (!visit.IsOutdated && visit == _visit)
             {
                 Show(result);
             }
         }
 
-        _running = false;
+        visit.IsWorking = false;
     }
 
     /// <summary>A mistake in one tool must not end Kitbelt, with everything that was typed into the others.</summary>
-    private TextResult RunSafely(TextInput input)
+    private static TextResult RunSafely(TextTool tool, TextInput input)
     {
         try
         {
-            return _tool.Run(input);
+            return tool.Run(input);
         }
         catch (Exception mistake)
         {
             return new TextResult("")
             {
-                Problem = new($"{_tool.Name} can't handle this. {mistake.Message}", 0) { IsAboutAll = true },
+                Problem = new($"{tool.Name} can't handle this. {mistake.Message}", 0) { IsAboutAll = true },
             };
         }
     }
@@ -200,8 +217,9 @@ public sealed partial class TextPage : Page
     private async void Field_Paste(object sender, TextControlPasteEventArgs e)
     {
         e.Handled = true;
+        var visit = _visit;
 
-        if (await ClipboardText.Get() is { } copied)
+        if (await ClipboardText.Get() is { } copied && visit == _visit)
         {
             Field.SelectedText = copied.Trim().ReplaceLineEndings(" ");
             Field.Select(Field.SelectionStart + Field.SelectionLength, 0);
@@ -239,9 +257,12 @@ public sealed partial class TextPage : Page
         CopyButton.Content = "Copy";
     }
 
-    private void Boxes_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void Boxes_SizeChanged(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width);
+
+    /// <summary>Puts the result next to the input, or below it when there is little room.</summary>
+    private void Arrange(double width)
     {
-        var narrow = e.NewSize.Width < NarrowWidth;
+        var narrow = width < NarrowWidth;
         Grid.SetRow(ResultPart, narrow ? 1 : 0);
         Grid.SetColumn(ResultPart, narrow ? 0 : 1);
         FirstRow.Height = new GridLength(narrow && _tool.SecondInputHint is not null ? 2 : 1, GridUnitType.Star);
