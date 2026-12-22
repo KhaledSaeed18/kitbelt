@@ -83,6 +83,7 @@ you type. What you paste stays on your PC and is never saved.
 - Numbers and texts stay exactly as they were written, and comments stay where they are.
 - A mistake is explained in plain words, with a button that shows the place.
 - Search with [JSONPath](https://www.rfc-editor.org/rfc/rfc9535), such as `$.items[?@.price < 10].name`.
+  A search that takes longer than 5 seconds is stopped.
 - JSON Lines, with one value on each line, works too. A search looks through all of them.
 - Under Options you choose the indent, or everything on one line, and whether to sort the names.
 
@@ -102,7 +103,8 @@ you type. What you paste stays on your PC and is never saved.
 
 - It reads what programs and people write, such as `1766188800`, `Sun, 20 Dec 2026 09:30:00 GMT`,
   `9 pm Tokyo`, `tomorrow 15:00` or `now`.
-- Type a city above the boxes to see the same moment there.
+- Type a city above the boxes to see the same moment there. Letters such as `EST`, `CET` or `JST` work too,
+  but not `BST` or `IST`, which stand for more than one zone.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - The time zones come from Windows, so they are as up to date as your PC.
 
@@ -157,8 +159,8 @@ you type. What you paste stays on your PC and is never saved.
 
 - Paste the path of a file, as Explorer's **Copy as path** gives it, to get the hashes of the file.
 - Paste a hash into the box above to compare. It may be in hex, also with `:` or `-` between the pairs,
-  or in Base64, and with the file name around it as `sha256sum` writes it. The note says which hash
-  matches.
+  or in Base64, with a label such as `SHA-256:` in front, and with the file name around it as `sha256sum`
+  writes it. The note says which hash matches.
 - Anything else in that box is taken as a key, and the result shows HMACs instead.
 - The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
 - SHA-3 needs Windows 11 24H2 or later.
