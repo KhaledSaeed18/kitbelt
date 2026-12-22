@@ -236,11 +236,7 @@ internal sealed class JsonPathParser(string path, int offset)
 
     private JsonPathTest ReadOr()
     {
-        if (++_depth > MaxDepth)
-        {
-            throw Mistake("This filter has too many levels.");
-        }
-
+        GoDeeper();
         var tests = ReadJoined("||", ReadAnd);
         _depth--;
 
@@ -401,7 +397,9 @@ internal sealed class JsonPathParser(string path, int offset)
             _ => throw Mistake(
                 $"There is no function {name}. There are length, count, value, match and search.", start),
         };
+        GoDeeper();
         var arguments = ReadArguments();
+        _depth--;
 
         if (arguments.Count != count)
         {
@@ -435,6 +433,15 @@ internal sealed class JsonPathParser(string path, int offset)
             Test = (current, root) =>
                 JsonPathFilter.Matches(first(current, root), pattern(current, root), whole: name == "match"),
         };
+    }
+
+    /// <summary>Thousands of levels would fill the stack, and that ends the whole program.</summary>
+    private void GoDeeper()
+    {
+        if (++_depth > MaxDepth)
+        {
+            throw Mistake("This filter has too many levels.");
+        }
     }
 
     private List<Operand> ReadArguments()

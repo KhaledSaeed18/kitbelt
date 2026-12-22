@@ -43,6 +43,19 @@ public class JsonPathTests
     }
 
     [Theory]
+    [InlineData("length(", ")")]
+    [InlineData("count($[?", "])")]
+    [InlineData("(", ")")]
+    [InlineData("!(", ")")]
+    [InlineData("$[?", "]")]
+    public void Refuses_a_filter_with_thousands_of_levels(string open, string close)
+    {
+        var path = $"$[?{string.Concat(Enumerable.Repeat(open, 20_000))}@{string.Concat(Enumerable.Repeat(close, 20_000))}==1]";
+
+        Assert.Equal("This filter has too many levels.", Assert.Throws<JsonPathMistake>(() => JsonPath.Parse(path)).Message);
+    }
+
+    [Theory]
     [InlineData("100", "1e2")]
     [InlineData("0.010", "1E-2")]
     [InlineData("-0", "0.0")]
