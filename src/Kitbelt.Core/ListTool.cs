@@ -91,7 +91,14 @@ public sealed record EditAction(string Name, Func<TextDraft> Start) : RowAction(
 /// <param name="Title">What the window is called.</param>
 /// <param name="NameHint">What to say while there is no name.</param>
 /// <param name="Save">Gets the name and the text. Returns why they can't be saved, or null when they are.</param>
-public sealed record TextDraft(string Title, string Name, string NameHint, string Text, Func<string, string, string?> Save);
+public sealed record TextDraft(string Title, string Name, string NameHint, string Text, Func<string, string, string?> Save)
+{
+    /// <summary>What the text is when it is only one line, such as a command. The name then comes first.</summary>
+    public string? LineName { get; init; }
+
+    /// <summary>What to say while there is no text.</summary>
+    public string TextHint { get; init; } = "";
+}
 
 /// <summary>Anything else.</summary>
 /// <param name="Run">Never called on the thread of the window.</param>

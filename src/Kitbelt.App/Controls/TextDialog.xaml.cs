@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Kitbelt.Controls;
@@ -28,6 +29,15 @@ public sealed partial class TextDialog : ContentDialog
         Title = draft.Title;
         TextName.Text = draft.Name;
         TextName.PlaceholderText = draft.NameHint;
+        Written.PlaceholderText = draft.TextHint;
+
+        if (draft.LineName is { } line)
+        {
+            TextHeader.Text = line;
+            AutomationProperties.SetName(Written, line);
+            Written.AcceptsReturn = false;
+        }
+
         Written.Text = draft.Text;
         // The box ends lines in its own way.
         _firstText = Written.Text;
@@ -37,7 +47,7 @@ public sealed partial class TextDialog : ContentDialog
         Closed += (_, _) => root.Changed -= Root_Changed;
 
         // The text is what gets pasted or changed. The name is one step back.
-        Opened += (_, _) => Written.Focus(FocusState.Programmatic);
+        Opened += (_, _) => (draft.LineName is null ? Written : TextName).Focus(FocusState.Programmatic);
         TextName.TextChanged += (_, _) => Forget();
         Written.TextChanged += (_, _) => Forget();
     }
@@ -49,7 +59,11 @@ public sealed partial class TextDialog : ContentDialog
     private void Fit()
     {
         Boxes.Width = Math.Clamp(XamlRoot.Size.Width - WidthAround, 240, MostWidth);
-        Written.Height = Math.Clamp(XamlRoot.Size.Height - HeightAround, 96, MostHeight);
+
+        if (_draft.LineName is null)
+        {
+            Written.Height = Math.Clamp(XamlRoot.Size.Height - HeightAround, 96, MostHeight);
+        }
     }
 
     private void Save_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)

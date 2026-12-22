@@ -22,6 +22,7 @@
             <TextBox.Header>
                 <!-- In the font of the other header, and not in the one of the text. -->
                 <TextBlock
+                    x:Name="TextHeader"
                     FontFamily="{ThemeResource ContentControlThemeFontFamily}"
                     FontSize="14"
                     Text="Text" />
