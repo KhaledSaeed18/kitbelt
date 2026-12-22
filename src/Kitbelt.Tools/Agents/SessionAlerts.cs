@@ -40,8 +40,18 @@ internal sealed class SessionAlerts(bool alsoDone)
         {
             [] => null,
             [var (session, what)] => new Alert($"{Title(session)} {what}", SessionsTool.Describe(session)),
-            _ => new Alert($"{news.Count} sessions", string.Join('\n', news.Select(one => $"{Title(one.Session)} {one.What}"))),
+            _ => new Alert($"{news.Count} sessions", string.Join('\n', Lines(news))),
         };
+    }
+
+    /// <summary>A message of Windows has room for four lines.</summary>
+    private static IEnumerable<string> Lines(IReadOnlyList<(AgentSession Session, string What)> news)
+    {
+        const int maxLines = 4;
+        var shown = news.Count <= maxLines ? news.Count : maxLines - 1;
+
+        return news.Take(shown).Select(one => $"{Title(one.Session)} {one.What}")
+            .Concat(shown < news.Count ? [$"and {news.Count - shown} more"] : []);
     }
 
     /// <summary>Windows cuts off a long title at its end, where the news is.</summary>

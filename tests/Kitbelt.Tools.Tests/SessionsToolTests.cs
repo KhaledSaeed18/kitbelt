@@ -87,6 +87,16 @@ public class SessionsToolTests
         Assert.Null(alerts.Next([Waiting with { State = AgentState.Idle }], Now.AddSeconds(seconds + 3)));
     }
 
+    [Theory]
+    [InlineData(4, "0 needs you\n1 needs you\n2 needs you\n3 needs you")]
+    [InlineData(9, "0 needs you\n1 needs you\n2 needs you\nand 6 more")]
+    public void Counts_the_news_that_have_no_room(int count, string text)
+    {
+        var many = Enumerable.Range(0, count).Select(number => Waiting with { Id = $"claude {number}", Title = $"{number}" }).ToArray();
+
+        Assert.Equal(new Alert($"{count} sessions", text), new SessionAlerts(alsoDone: false).Next(many, Now));
+    }
+
     [Fact]
     public void Tells_once_about_a_session_that_is_open_twice()
     {
