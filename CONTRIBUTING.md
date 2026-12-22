@@ -55,6 +55,7 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 | `src/Kitbelt.Cli` | the `kitbelt` command, made from the same tools |
 | `src/Kitbelt.App` | the windows, the pages, the tray icon and what talks to Windows |
 | `tests` | tests for the core, the tools and the command |
+| `examples` | a tool made from a script, to copy. A test runs it |
 | `design` | scripts that draw the icon and the pictures of the README |
 
 ## What Kitbelt holds on to
@@ -73,6 +74,9 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
   date.
 
 ## Add a tool
+
+For a tool of your own you don't need any of this. [OWN-TOOLS.md](OWN-TOOLS.md) says how a script becomes one. This is for
+tools that come with Kitbelt.
 
 1. Make a folder in `src/Kitbelt.Tools`, and describe the tool there: its name, its group, other words
    people search for, its options, and the function that does the work. `Url/UrlTool.cs` is a short example.

@@ -65,12 +65,14 @@ It is made to hold a lot of tools and still feel like a small app.
 
 - **Native and light on its feet.** No browser inside, and one shortcut opens it from any app.
 - **Private.** No account and no telemetry. Kitbelt never goes online, and what you paste is never saved.
+- **Open for your own tools.** A script in any language becomes a tool [with a small file](#your-own-tools).
 - **In your terminal too.** `kitbelt json data.json` gives the same result as the app, and works in scripts.
 - **All in a file.** Every setting is in one JSON file that you can edit, copy and keep in Git.
 
 ## Tools
 
 There are 18 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
 
@@ -354,6 +356,7 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | <kbd>Alt</kbd>+<kbd>Left</kbd> | goes back |
 | Arrow keys | move between tools on a page |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs a tool of your own |
 | <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
 | <kbd>Esc</kbd> | stops aiming at the screen |
@@ -366,7 +369,7 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 ## In a terminal
 
 The text tools, **Projects**, **Ports and processes**, **Sessions**, **Usage**, **Agent files** and
-**Prompts** are also a command. Install it in the folder of Kitbelt:
+**Prompts** are also a command, and so are [your own tools](#your-own-tools). Install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -398,7 +401,7 @@ kitbelt prompts review
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
 app, except for alerts, and part of a choice is enough: `--kind 7` means **UUID version 7, sorted by time**. The
 command always starts from the defaults and doesn't read your settings, so a choice in the app never changes what a
-script does.
+script does. Only your own tools come from the folder with the settings.
 
 - **Input.** If there is a file with that name, it is read, and anything else is taken as the text itself. What is
   missing comes from the pipe, and `-` stands for it, as in `git show HEAD:a.txt | kitbelt compare - a.txt`.
@@ -408,7 +411,7 @@ script does.
 - **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
   it, and not the secret itself.
 - **Limits.** A text can have up to 100 MB, and `hash` takes files of any size.
-- **Only reading.** It shows what runs with its process number, but doesn't end anything. `:3000` looks for the port
+- **Only reading.** Except for your own tools, it changes nothing. It shows what runs with its process number, but doesn't end anything. `:3000` looks for the port
   alone, and `3000` also for a process with that number.
 
 | Exit code | What it means |
@@ -447,6 +450,25 @@ most apps need themselves, such as Ctrl+C. The shortcut for search is under **Se
 **Settings**, at the bottom of the menu and in search, lists every tool with a switch. A tool that is off is
 in neither the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
 turn it on again.
+
+### Your own tools
+
+A script in any language can be a tool, with its own page, shortcut and command. Put it in a folder in
+`%APPDATA%\Kitbelt\tools`, with a `tool.json` next to it:
+
+```json
+{
+  "name": "Make a slug",
+  "run": "slug.js"
+}
+```
+
+It is in search within a second, without a restart. The script gets the text on its standard input, and what it writes
+is the result. It runs when you press **Run**, and **Stop** ends it with everything it started.
+
+**New tool** under **Settings** makes the folder for you. [OWN-TOOLS.md](OWN-TOOLS.md) says what else a tool can have,
+such as options, and is written so that you can also hand it to an agent. [`examples/slug`](examples/slug) is one to
+copy.
 
 ### The look
 
@@ -550,7 +572,6 @@ A running Kitbelt locks its own files, so quit it before you build again.
 
 ## Where it is heading
 
-- **Your own tools.** A script in any language can become a tool with its own page and shortcut.
 - **More tools**, such as measuring something on screen or installing a build on an Android device.
 
 ## Take part

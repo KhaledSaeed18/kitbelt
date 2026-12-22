@@ -35,6 +35,7 @@ body:
         - Usage
         - Agent files
         - Prompts
+        - A tool of my own, from a script
         - Somewhere else
     validations:
       required: true

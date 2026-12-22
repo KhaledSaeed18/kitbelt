@@ -52,15 +52,19 @@ This is what it is meant to do. Anything beyond it is worth a report.
   it starts or the host it is at, and when a hook runs. It never shows or remembers arguments, environment variables,
   headers or full addresses, starts nothing that is written there, and changes none of these files.
 - It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
-  started with.
+  started with. **New tool** makes a folder in `tools` there.
+- It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights
+  of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
+  `kitbelt <name>`. One with `"live": true` in its file runs while its page is open and has a text. The text goes to the
+  standard input of the script, and never into the command.
 - It writes to the registry only for **Start with Windows**, in the user's own part of it.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
   `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. `kitbelt prompts` reads
-  the saved prompts, and shows their names and first words. The command writes only to its output, doesn't touch the
-  settings, and never ends a process.
+  the saved prompts, and shows their names and first words. Except for the scripts of the user,
+  the command writes only to its output, doesn't touch the settings, and never ends a process.
 
 ## In scope
 
@@ -68,7 +72,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A text or a file that runs code, or that makes Kitbelt open or end something without a click.
 - A token, a signature or a hash shown as valid when it isn't, also by the exit code of the command.
 - A text that makes Kitbelt hang, or fill the memory of the PC.
-- A settings file that does more than change settings.
+- A settings file that does more than change settings. A `tool.json` in `tools` is the only file that may name a command.
+- A text or an option that changes which command a script of the user runs, and a script that runs without being asked, or
+  goes on after **Stop**.
 - A name or a file of an agent's session that makes Kitbelt do anything but show it.
 - A key, a password, an argument or a full address from the settings of an agent that shows up in **Agent files**.
 
@@ -76,6 +82,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 
 - Secrets that are typed as a part of a command. They stay in the history of the terminal, and other programs of
   the same user can see them. Give the command a file instead.
+- What a script does that the user put into `tools`, or let somebody else put there.
 - An attacker who already runs programs as the same user, or as an administrator.
 - What another program does with a text after it was copied to the clipboard.
 - Weak algorithms that Kitbelt shows on purpose, such as MD5 and SHA-1 in **Hashes**.

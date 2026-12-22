@@ -20,5 +20,5 @@
 ## Kept in sync
 
 - [ ] `README.md`: tools, keys, settings and options
-- [ ] `CONTRIBUTING.md`, `SECURITY.md` and `ACCESSIBILITY.md`: what they say is still true
+- [ ] `OWN-TOOLS.md`, `CONTRIBUTING.md`, `SECURITY.md` and `ACCESSIBILITY.md`: what they say is still true
 - [ ] `.github/ISSUE_TEMPLATE`: the list of tools
