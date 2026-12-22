@@ -67,7 +67,7 @@ public sealed class ScreenPicker(ToolOptions options)
         _last[tool.Id] = result;
         var note = result.Screenshot is { } taken ? await PictureFile.TryCopy(taken) ? "Copied. Draw on it in Kitbelt" : InUse
             : result.Text.Length == 0 ? "Nothing copied"
-            : ClipboardText.TrySet(result.Text.Replace("\n", "\r\n")) ? "Copied"
+            : await ClipboardText.TrySet(result.Text.Replace("\n", "\r\n")) ? "Copied"
             : InUse;
         Changed?.Invoke();
 

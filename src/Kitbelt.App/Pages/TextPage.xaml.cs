@@ -371,7 +371,7 @@ public sealed partial class TextPage : Page
         }
 
         var text = _result.Text.Replace("\r\n", "\n").Replace("\n", "\r\n");
-        CopyButton.Content = ClipboardText.TrySet(text) ? "Copied" : "Try again";
+        CopyButton.Content = await ClipboardText.TrySet(text) ? "Copied" : "Try again";
 
         await Task.Delay(1500);
         CopyButton.Content = "Copy";

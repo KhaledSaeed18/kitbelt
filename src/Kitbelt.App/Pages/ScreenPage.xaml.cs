@@ -115,7 +115,7 @@ public sealed partial class ScreenPage : Page
     private async void Copy_Click(object sender, RoutedEventArgs e)
     {
         var button = (Button)sender;
-        button.Content = ClipboardText.TrySet((string)button.Tag) ? "Copied" : "Try again";
+        button.Content = await ClipboardText.TrySet((string)button.Tag) ? "Copied" : "Try again";
 
         await Task.Delay(1500);
         button.Content = "Copy";

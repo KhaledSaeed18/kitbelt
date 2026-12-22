@@ -413,7 +413,7 @@ public sealed partial class ListPage : Page
 
         var result = action switch
         {
-            CopyAction copy => Copy(copy.Text),
+            CopyAction copy => await Copy(copy.Text),
             OpenAction open => Open(open.Target),
             ShowAction show => Show(show),
             EditAction edit => await Write(edit),
@@ -499,8 +499,8 @@ public sealed partial class ListPage : Page
         return null;
     }
 
-    private static ActionResult Copy(string text) =>
-        ClipboardText.TrySet(text)
+    private static async Task<ActionResult> Copy(string text) =>
+        await ClipboardText.TrySet(text)
             ? new ActionResult("Copied.", Worked: true)
             : new ActionResult("Another app is using the clipboard right now. Try again.", Worked: false);
 

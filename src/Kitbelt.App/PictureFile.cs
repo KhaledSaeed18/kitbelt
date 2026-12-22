@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Kitbelt.Core;
 using Kitbelt.Native;
@@ -11,24 +10,13 @@ namespace Kitbelt;
 /// <summary>Takes a screenshot to other programs, as PNG, which keeps every pixel as it is.</summary>
 internal static class PictureFile
 {
-    /// <summary>Returns false when another app is using the clipboard right now.</summary>
+    /// <summary>Returns false when another app doesn't let go of the clipboard.</summary>
     public static async Task<bool> TryCopy(Screenshot screenshot)
     {
         using var picture = await Write(screenshot);
         var copy = new DataPackage();
         copy.SetBitmap(RandomAccessStreamReference.CreateFromStream(picture));
-
-        try
-        {
-            Clipboard.SetContent(copy);
-            // Keeps it on the clipboard after Kitbelt is closed.
-            Clipboard.Flush();
-            return true;
-        }
-        catch (COMException)
-        {
-            return false;
-        }
+        return await ClipboardTurn.TrySet(copy);
     }
 
     public static async Task Save(Screenshot screenshot, string path)
