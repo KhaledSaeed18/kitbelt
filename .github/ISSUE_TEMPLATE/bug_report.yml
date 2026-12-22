@@ -32,6 +32,7 @@ body:
         - Color picker
         - Measure
         - Contrast check
+        - Text from screen
         - Keep awake
         - Sessions
         - Usage

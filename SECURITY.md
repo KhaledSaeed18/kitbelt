@@ -53,6 +53,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   headers or full addresses, starts nothing that is written there, and changes none of these files.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
+- Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
 - It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
   started with. **New tool** makes a folder in `tools` there.
 - It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights

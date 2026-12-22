@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 20 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 21 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -347,6 +347,18 @@ are in where it is.
 
 </details>
 
+<details>
+<summary><b>Text from screen</b> copies text that can't be selected, such as in a picture or a video.</summary>
+
+- Drag over the text, or click two corners around it. The text is copied, and the page shows all of it.
+- It uses the text recognition of Windows, which works offline, and reads the first of your Windows languages that it knows.
+- The columns of a table have a tab between them, so you can paste it into a spreadsheet.
+- Under Options you choose whether it keeps the line breaks or makes one paragraph.
+- Check what it read. Normal text works well, but code often comes out with wrong or missing characters, and without its
+  indents.
+
+</details>
+
 ## Get Kitbelt
 
 You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
@@ -595,7 +607,7 @@ A running Kitbelt locks its own files, so quit it before you build again.
 
 ## Where it is heading
 
-- **More tools**, such as copying text out of a picture or installing a build on an Android device.
+- **More tools**, such as installing a build on an Android device.
 
 ## Take part
 
