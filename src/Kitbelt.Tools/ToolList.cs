@@ -10,6 +10,7 @@ using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
+using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Measure;
 using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
@@ -39,6 +40,7 @@ public static class ToolList
         CompareTool.Tool,
         ColorPickerTool.Tool,
         MeasureTool.Tool,
+        InspectorTool.Tool,
         ContrastTool.Tool,
         ScreenshotTool.Tool,
         ScreenTextTool.Tool,
