@@ -343,7 +343,7 @@ are in where it is.
 - Open it again from another app to turn it off, or use its page or the menu of the icon next to the clock. A shortcut of
   its own is the quickest way, see [Names, places and shortcuts](#names-places-and-shortcuts).
 - Under Options you choose 2, 4, 8 or 16 times larger, also while it is on.
-- It doesn't show up in screenshots, recordings or shared screens.
+- It hides while you aim with another screen tool, and it doesn't show up in screenshots, recordings or shared screens.
 
 </details>
 
@@ -354,8 +354,9 @@ are in where it is.
 - A click copies the size, such as `100 × 32`. The page also lists the role, the name, the id and all four gaps.
 - A gap goes to the nearest edge: of a neighbor, or of the part that everything lies in.
 - Under Options you choose whether to count as at 100% display scaling, as CSS and design tools do.
-- It knows what apps tell screen readers, so it also shows a missing name or a wrong role. An app that tells nothing, or
-  that runs as administrator, may only show its window or nothing at all.
+- It knows what apps tell screen readers, so it also shows a missing name or a wrong role. An app that tells nothing,
+  hangs or runs as administrator may only show the size of its window.
+- It leaves out text that you type into a box or edit on a web page, as long as the app says that it can be edited.
 
 </details>
 
@@ -364,7 +365,8 @@ are in where it is.
 
 - Click a pixel of the text, then one of its background. The ratio is copied, such as `4.54:1`. Small letters are smoothed
   at their edges, so aim at the middle of a stroke.
-- Or type two colors into the box, such as `#777 on white` or `rgb(0, 187, 85) #123`.
+- Or type two colors into the box, such as `#777 on white` or `hsl(210, 50%, 40%) on #123`. It reads HEX, `rgb()`, `hsl()`
+  and `oklch()`, but no see-through colors, because their contrast depends on what is behind them.
 - It says what the colors are enough for under [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum): normal text,
   large text and icons. Large means 24 pixels, or about 19 when it is bold.
 - When normal text is too weak, it names the closest color that can be read.
@@ -592,8 +594,9 @@ and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
 
 ## How it is built
 
-C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface. The only other library is
-[YamlDotNet](https://github.com/aaubry/YamlDotNet), which reads YAML.
+C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface. Two small libraries come with it:
+[YamlDotNet](https://github.com/aaubry/YamlDotNet), which reads YAML, and [Tomlyn](https://github.com/xoofx/Tomlyn), which
+reads TOML.
 
 ```mermaid
 flowchart LR

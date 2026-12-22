@@ -55,7 +55,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
 - Inspector asks the open windows for the places, roles, names and ids of their parts, the way a screen reader does. It never
-  asks for what is typed into a box, and keeps only the part you click, until Kitbelt quits.
+  asks for what is typed into a box, and leaves out text that the app or browser says is being edited. It keeps only the
+  part you click, until Kitbelt quits.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
   makes a file only when you save one. What you hide is gone from everything you copy or save after that.
 - Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
