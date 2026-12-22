@@ -32,6 +32,7 @@ body:
         - Color picker
         - Keep awake
         - Sessions
+        - Usage
         - Somewhere else
     validations:
       required: true

@@ -70,7 +70,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 15 so far. Open one to see all it can do. Thirteen of them also work [in a terminal](#in-a-terminal).
+There are 16 so far. Open one to see all it can do. Fourteen of them also work [in a terminal](#in-a-terminal).
 
 ### Text and data
 
@@ -267,6 +267,19 @@ turns it off.
 
 </details>
 
+<details>
+<summary><b>Usage</b> shows how many tokens Claude Code, Codex and OpenCode used, per day and per project.</summary>
+
+- The number of a row is what was new: what the model read for the first time, and what it wrote. What it got from the
+  cache is much more and costs much less, so it stands next to it and isn't added.
+- A session counts for the project it was started in. An answer counts once, also when it is in several logs.
+- Under Options you choose the last 7 or 30 days, only today, or everything.
+- The numbers come from the logs of the agents and go back only as far as those. Claude Code deletes its own after 30
+  days, unless you tell it otherwise. Kitbelt saves none of it.
+- It shows no prices, because they change and depend on your plan.
+
+</details>
+
 ### Screen and interfaces
 
 Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
@@ -325,7 +338,7 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes** and **Sessions** are also a command.
+The text tools, **Projects**, **Ports and processes**, **Sessions** and **Usage** are also a command.
 Install it in the folder of Kitbelt:
 
 ```powershell
@@ -350,6 +363,7 @@ kitbelt compare old.txt new.txt
 kitbelt uuid 5 --kind 7
 kitbelt ports 3000
 kitbelt sessions
+kitbelt usage --period today
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the

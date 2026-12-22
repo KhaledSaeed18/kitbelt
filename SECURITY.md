@@ -44,6 +44,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
   of Windows show the name and the folder of a session.
+- For **Usage** it reads the logs of the same agents, and takes only times, folders, ids and numbers of tokens from them.
 - It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
   started with.
 - It writes to the registry only for **Start with Windows**, in the user's own part of it.
@@ -51,7 +52,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
-  `kitbelt sessions` the same files of the agents. It writes only to its
+  `kitbelt sessions` and `kitbelt usage` the same files of the agents. It writes only to its
   output, doesn't touch the settings, and never ends a process.
 
 ## In scope
