@@ -30,3 +30,9 @@ jobs:
           dotnet pack src/Kitbelt.Cli -c Release
           dotnet tool update Kitbelt.Cli --tool-path artifacts/command --source artifacts
           '[1]' | artifacts/command/kitbelt json --indent one
+      - name: Start the published app
+        run: |
+          dotnet publish src/Kitbelt.App -c Release -o artifacts/app
+          $app = Start-Process artifacts/app/Kitbelt.exe '--hidden', '--settings', artifacts/settings -PassThru
+          if ($app.WaitForExit(30000)) { throw "The published app doesn't start." }
+          Stop-Process -Id $app.Id
