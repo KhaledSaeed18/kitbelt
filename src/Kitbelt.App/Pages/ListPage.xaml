@@ -86,7 +86,8 @@
                         Background="Transparent"
                         BorderThickness="0"
                         Click="More_Click"
-                        ToolTipService.ToolTip="More">
+                        ToolTipService.ToolTip="More"
+                        Visibility="{x:Bind local:ListPage.ShownIfMore(Row), Mode=OneWay}">
                         <FontIcon FontSize="16" Glyph="&#xE712;" />
                     </Button>
                 </StackPanel>

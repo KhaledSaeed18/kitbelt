@@ -44,6 +44,9 @@ public sealed partial class ListPage : Page
     public static Visibility ShownIfAny(object? value) =>
         value is null ? Visibility.Collapsed : Visibility.Visible;
 
+    public static Visibility ShownIfMore(ListRow? row) =>
+        row?.More.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
     public static string NameOfMain(ListRow? row) => $"{row?.Main?.Name} {row?.Name}";
 
     public static string NameOfMore(ListRow? row) => $"More for {row?.Name}";
@@ -250,7 +253,7 @@ public sealed partial class ListPage : Page
 
     private void List_ContextRequested(UIElement sender, ContextRequestedEventArgs e)
     {
-        if (RowOf(e.OriginalSource) is not { } row)
+        if (RowOf(e.OriginalSource) is not { More.Count: > 0 } row)
         {
             return;
         }
