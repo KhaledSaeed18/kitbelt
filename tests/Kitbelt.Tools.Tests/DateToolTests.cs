@@ -88,6 +88,17 @@ public class DateToolTests
     public void Knows_what_is_meant(string text, string date) => Assert.Equal(date, Run(text, "UTC").Text);
 
     [Theory]
+    [InlineData("202612201530", "Read as milliseconds, not as a date")]
+    [InlineData("202612201530\n202612211530", "Read as milliseconds, not as a date")]
+    [InlineData("202613201530", "Read as milliseconds")]
+    [InlineData("202612202530", "Read as milliseconds")]
+    [InlineData("-202612201530", "Read as milliseconds")]
+    [InlineData("176618880000", "Read as milliseconds")]
+    [InlineData("20261220T1530", null)]
+    public void Says_when_milliseconds_look_like_a_date(string text, string? note) =>
+        Assert.Equal(note, Run(text, "UTC").Note);
+
+    [Theory]
     [InlineData(true, "2026-04-03T00:00:00Z", "Read as day, month")]
     [InlineData(false, "2026-03-04T00:00:00Z", "Read as month, day")]
     public void Reads_an_unclear_date_as_this_pc_writes_it(bool isDayFirst, string date, string note)

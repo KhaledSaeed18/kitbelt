@@ -101,7 +101,8 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
             && decimal.TryParse(match.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
             && Moment.FromNanoseconds(number * size) is { IsInRange: true } moment)
         {
-            return new ReadDate(moment, note);
+            // Who meant a date gets one in 1976, so the note says why.
+            return new ReadDate(moment, DateAndTime().IsMatch(match.Value) ? $"{note}, not as a date" : note);
         }
 
         throw new DateMistake("This number is too long for a Unix time.", match.Index);
@@ -272,6 +273,10 @@ internal sealed partial class DateReader(Moment now, TimeZoneInfo zone, bool isD
     // 8 or 14 digits that start like this century or the last one are a date, such as 20261220.
     [GeneratedRegex(@"^\s*(?!(19|20)[0-9]{2}(0[1-9]|1[0-2])([0-2][0-9]|3[01])([0-9]{6})?\s*\z)[-+]?(?<whole>[0-9]+)(\.[0-9]{1,9})?\s*\z")]
     private static partial Regex UnixTime();
+
+    // 12 digits such as 202612201530.
+    [GeneratedRegex(@"^\s*(19|20)[0-9]{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])([01][0-9]|2[0-3])[0-5][0-9]\s*\z")]
+    private static partial Regex DateAndTime();
 
     [GeneratedRegex(@"([0-9]:[0-9]{2}:[0-9]{2}|T[0-9]{6})\z")]
     private static partial Regex BeforeDecimalComma();
