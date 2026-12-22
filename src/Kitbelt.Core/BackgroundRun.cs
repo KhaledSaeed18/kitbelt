@@ -34,13 +34,7 @@ public sealed class BackgroundRun(BackgroundEnd end, DateTime started)
     {
         // Rounded up, so it starts with the time that was chosen.
         var minutes = (int)Math.Ceiling(left.TotalMinutes);
-        var (hours, rest) = (minutes / 60, minutes % 60);
 
-        return minutes <= 1 ? "Less than a minute left"
-            : hours == 0 ? $"{minutes} minutes left"
-            : rest == 0 ? $"{Count(hours, "hour")} left"
-            : $"{Count(hours, "hour")} {Count(rest, "minute")} left";
+        return minutes <= 1 ? "Less than a minute left" : $"{TimeText.Of(minutes)} left";
     }
-
-    private static string Count(int number, string name) => number == 1 ? $"1 {name}" : $"{number} {name}s";
 }

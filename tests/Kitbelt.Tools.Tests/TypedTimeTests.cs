@@ -16,12 +16,12 @@ public class TypedTimeTests
     [InlineData("2 h 5", 125, "2 hours 5 minutes")]
     [InlineData("1:30", 90, "1 hour 30 minutes")]
     [InlineData("0:45", 45, "45 minutes")]
-    [InlineData("36:00", 2160, "36 hours")]
-    [InlineData("1 day", 1440, "24 hours")]
-    [InlineData("1.5 days", 2160, "36 hours")]
-    [InlineData("1d 2h 30m", 1590, "26 hours 30 minutes")]
-    [InlineData("7 days", 10080, "168 hours")]
-    [InlineData("168 hours", 10080, "168 hours")]
+    [InlineData("36:00", 2160, "1 day 12 hours")]
+    [InlineData("1 day", 1440, "1 day")]
+    [InlineData("1.5 days", 2160, "1 day 12 hours")]
+    [InlineData("1d 2h 30m", 1590, "1 day 2 hours 30 minutes")]
+    [InlineData("7 days", 10080, "7 days")]
+    [InlineData("168 hours", 10080, "7 days")]
     public void Reads_a_time(string typed, int minutes, string name)
     {
         var end = TypedTime.Read(typed);

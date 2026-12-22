@@ -33,6 +33,16 @@ public class BackgroundRunTests
     }
 
     [Fact]
+    public void Counts_long_times_in_days()
+    {
+        var run = new BackgroundRun(new("7 days") { After = TimeSpan.FromDays(7) }, Start);
+
+        Assert.Equal("7 days left", run.Describe(Start));
+        Assert.Equal("6 days 23 hours 59 minutes left", run.Describe(Start.AddMinutes(1)));
+        Assert.Equal("1 day left", run.Describe(Start.AddDays(6)));
+    }
+
+    [Fact]
     public void Goes_on_until_the_user_stops_it()
     {
         var run = new BackgroundRun(new BackgroundEnd("Until I turn it off"), Start);

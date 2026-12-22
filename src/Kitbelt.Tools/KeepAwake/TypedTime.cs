@@ -23,23 +23,12 @@ internal static partial class TypedTime
         var minutes = Math.Round((hours * 60) + Number(found.Groups["minutes"]));
 
         return minutes >= 1 && minutes <= Longest.TotalMinutes
-            ? new BackgroundEnd(Name((int)minutes)) { After = TimeSpan.FromMinutes(minutes) }
+            ? new BackgroundEnd(TimeText.Of((int)minutes)) { After = TimeSpan.FromMinutes(minutes) }
             : null;
     }
 
     private static double Number(Group group) =>
         group.Success ? double.Parse(group.Value.Replace(',', '.'), CultureInfo.InvariantCulture) : 0;
-
-    private static string Name(int minutes)
-    {
-        var (hours, rest) = (minutes / 60, minutes % 60);
-
-        return hours == 0 ? Count(rest, "minute")
-            : rest == 0 ? Count(hours, "hour")
-            : $"{Count(hours, "hour")} {Count(rest, "minute")}";
-    }
-
-    private static string Count(int number, string name) => number == 1 ? $"1 {name}" : $"{number} {name}s";
 
     /// <summary>Behind the hours, as in 1h30 and 1:30, a number is minutes without saying so.</summary>
     [GeneratedRegex(
