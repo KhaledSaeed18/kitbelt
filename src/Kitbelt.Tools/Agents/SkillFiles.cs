@@ -9,6 +9,9 @@ internal sealed record SkillStart(string? Name, string? Description)
 {
     private const string Line = "---";
 
+    // No agent needs more, and a file with thousands would hold up the list.
+    private const int MostNested = 32;
+
     public static SkillStart From(string text)
     {
         using var lines = new StringReader(text);
@@ -55,7 +58,10 @@ internal sealed record SkillStart(string? Name, string? Description)
                     return parser.TryConsume<Scalar>(out var value) ? value.Value : null;
                 }
 
-                parser.SkipThisAndNestedEvents();
+                if (!TrySkip(parser))
+                {
+                    return null;
+                }
             }
         }
         catch (Exception problem) when (problem is YamlException or ArgumentException or InvalidOperationException or FormatException)
@@ -64,6 +70,20 @@ internal sealed record SkillStart(string? Name, string? Description)
         }
 
         return null;
+    }
+
+    /// <summary>Goes past a value with everything in it. Returns false when it is nested too deep.</summary>
+    private static bool TrySkip(Parser parser)
+    {
+        var depth = 0;
+
+        do
+        {
+            depth += parser.Consume<ParsingEvent>().NestingIncrease;
+        }
+        while (depth is > 0 and <= MostNested);
+
+        return depth == 0;
     }
 
     private static string? FromLine(List<string> lines, string name) =>

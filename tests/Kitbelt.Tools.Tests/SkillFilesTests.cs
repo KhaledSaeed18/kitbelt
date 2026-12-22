@@ -76,6 +76,16 @@ public sealed class SkillFilesTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task A_start_that_is_nested_without_end_doesnt_hold_up_the_list()
+    {
+        var text = $"---\nmetadata: {new string('[', 100_000)}\nname: \"release\"\ndescription: 'Prepares a release'\n---";
+
+        var start = await Task.Run(() => SkillStart.From(text)).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(new SkillStart("release", "Prepares a release"), start);
+    }
+
     [Theory]
     [InlineData("---\ndescription: >\n  Two\n  lines\nother: [1, 2]\n---", null, "Two lines")]
     [InlineData("---\nother:\n  description: wrong\ndescription: \"right: one\"\n---", null, "right: one")]
