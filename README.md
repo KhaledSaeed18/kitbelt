@@ -70,7 +70,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 16 so far. Open one to see all it can do. Fourteen of them also work [in a terminal](#in-a-terminal).
+There are 18 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 
 ### Text and data
 
@@ -295,6 +295,17 @@ turns it off.
 
 </details>
 
+<details>
+<summary><b>Prompts</b> keeps the prompts you use again, ready to paste.</summary>
+
+- **New prompt** opens a window for the text. Without a name, its first words become the name.
+- Type a few letters of a prompt and press <kbd>Enter</kbd>. It is copied, so you can paste it into any app.
+- The menu of a row changes a prompt, opens its folder, or moves it to the Recycle Bin.
+- Each prompt is a text file in `%APPDATA%\Kitbelt\prompts`, so any editor and Git work with it too. Kitbelt also shows
+  `.md` and `.txt` files that you put there, and a folder in there gets its own heading.
+
+</details>
+
 ### Screen and interfaces
 
 Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
@@ -343,6 +354,7 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | <kbd>Alt</kbd>+<kbd>Left</kbd> | goes back |
 | Arrow keys | move between tools on a page |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
+| <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
 | <kbd>Esc</kbd> | stops aiming at the screen |
 
@@ -353,8 +365,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes**, **Sessions**, **Usage** and **Agent files** are also
-a command. Install it in the folder of Kitbelt:
+The text tools, **Projects**, **Ports and processes**, **Sessions**, **Usage**, **Agent files** and
+**Prompts** are also a command. Install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -380,6 +392,7 @@ kitbelt ports 3000
 kitbelt sessions
 kitbelt usage --period today
 kitbelt agent-files mcp
+kitbelt prompts review
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
