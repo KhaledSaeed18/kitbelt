@@ -26,8 +26,7 @@ public sealed partial class ListPage : Page
     private IReadOnlyList<ListSection>? _sections;
     private DoAction? _next;
     private XamlRoot? _root;
-    private bool _reading;
-    private bool _outdated;
+    private Visit _visit = new();
 
     public ListPage()
     {
@@ -51,13 +50,40 @@ public sealed partial class ListPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        _tool = (ListTool)e.Parameter;
+        _visit = new();
+        _next = null;
+        _hideOutcome.Stop();
+        Outcome.IsOpen = false;
+
+        // The rows of the same tool stay until they are read again, so the list isn't empty in between.
+        if (!Equals(_tool, e.Parameter))
+        {
+            _tool = (ListTool)e.Parameter;
+            _sections = null;
+            _lines.Clear();
+            Nothing.Text = "";
+        }
+
         Header.Show(_tool);
         Options.Show(_tool);
         Search.PlaceholderText = _tool.SearchHint;
         Search.Text = _handed;
         Search.Select(_handed.Length, 0);
+        Search.ClearUndoRedoHistory();
         _handed = "";
+
+        // From one list to the next, the page stays on screen and isn't loaded again.
+        if (IsLoaded)
+        {
+            Start();
+        }
+    }
+
+    private void Start()
+    {
+        Search.Focus(FocusState.Programmatic);
+        Read();
+        _readAgain.Start();
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -65,9 +91,7 @@ public sealed partial class ListPage : Page
         App.Toolbox.Options.Changed += Read;
         _root = XamlRoot;
         _root.Changed += Root_Changed;
-        Search.Focus(FocusState.Programmatic);
-        Read();
-        _readAgain.Start();
+        Start();
     }
 
     private void Page_Unloaded(object sender, RoutedEventArgs e)
@@ -100,37 +124,44 @@ public sealed partial class ListPage : Page
     /// <summary>Reads in the background, and once more when something changed in the meantime.</summary>
     private async void Read()
     {
-        _outdated = true;
+        var visit = _visit;
+        visit.IsOutdated = true;
 
-        if (_reading)
+        if (visit.IsWorking)
         {
             return;
         }
 
-        _reading = true;
+        visit.IsWorking = true;
 
-        while (_outdated)
+        while (visit.IsOutdated && visit == _visit)
         {
-            _outdated = false;
+            visit.IsOutdated = false;
 
+            var tool = _tool;
             var options = App.Toolbox.Options.Of(_tool);
 
             try
             {
-                _sections = await Task.Run(() => _tool.Read(options));
-                Show();
+                var sections = await Task.Run(() => tool.Read(options));
+
+                if (visit == _visit)
+                {
+                    _sections = sections;
+                    Show();
+                }
             }
             catch (Exception problem)
             {
                 // Windows may not answer this time. What is on screen stays, and it tries again soon.
-                if (_sections is null)
+                if (_sections is null && visit == _visit)
                 {
                     Nothing.Text = $"The list can't be read right now. {problem.Message}";
                 }
             }
         }
 
-        _reading = false;
+        visit.IsWorking = false;
     }
 
     private void Show()
@@ -314,6 +345,7 @@ public sealed partial class ListPage : Page
     private async void Do(RowAction action)
     {
         Outcome.IsOpen = false;
+        var visit = _visit;
 
         var result = action switch
         {
@@ -323,6 +355,11 @@ public sealed partial class ListPage : Page
             DoAction other => await Task.Run(() => RunSafely(other)),
             _ => null,
         };
+
+        if (visit != _visit)
+        {
+            return;
+        }
 
         if (result is not null)
         {
