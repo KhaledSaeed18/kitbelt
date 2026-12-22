@@ -12,6 +12,12 @@ public sealed record ScreenTool : Tool
     /// </summary>
     public required Func<ScreenSpot, IReadOnlyDictionary<string, string>, ScreenResult> Read { get; init; }
 
+    /// <summary>
+    /// For tools that want the text in an area: gets what Windows recognized there, and the choice for every
+    /// option. Its result takes the place of the one from <see cref="Read"/>.
+    /// </summary>
+    public Func<IReadOnlyList<ScreenLine>, IReadOnlyDictionary<string, string>, ScreenResult>? ReadText { get; init; }
+
     /// <summary>What the button on its page says.</summary>
     public required string Start { get; init; }
 
@@ -63,11 +69,23 @@ public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
     public double Scale { get; init; } = 1;
 }
 
-/// <param name="Text">What a click copies.</param>
+/// <summary>Words that Windows sees as one line. One row on the screen can be several of them.</summary>
+public sealed record ScreenLine(IReadOnlyList<ScreenWord> Words);
+
+/// <param name="Area">Where it is. Only the distances between words count.</param>
+public sealed record ScreenWord(string Text, ScreenArea Area);
+
+/// <param name="Text">What a click copies. When it is empty, nothing is copied.</param>
 public sealed record ScreenResult(string Text)
 {
     /// <summary>What it means, in two or three words. It is shown while the user aims, and never copied.</summary>
     public string? Remark { get; init; }
+
+    /// <summary>Why there is nothing to copy.</summary>
+    public string? Problem { get; init; }
+
+    /// <summary>Whether the text can have many lines, so the page needs a box for it.</summary>
+    public bool IsLong { get; init; }
 
     /// <summary>A color to show next to the text.</summary>
     public Rgb? Color { get; init; }
