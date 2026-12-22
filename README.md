@@ -282,6 +282,19 @@ turns it off.
 
 </details>
 
+<details>
+<summary><b>Agent files</b> shows what Claude Code, Codex and OpenCode read and use in each project.</summary>
+
+- Instructions such as `CLAUDE.md` and `AGENTS.md`, MCP servers, plugins, skills and hooks, each with the agents that
+  read it. What counts for all projects comes first.
+- A click opens the file, and the menu of a row opens its folder or copies its path. Kitbelt never changes any of them.
+- Of an MCP server or a hook it shows only which program it starts, or at which host it is. Arguments, passwords, keys
+  and full addresses stay in the file.
+- What is switched off says so. When a settings file has a mistake, the list names the line.
+- Search also finds a kind, such as `mcp` or `skill`.
+
+</details>
+
 ### Screen and interfaces
 
 Screen tools start as soon as you open them: the screen stands still, and a zoomed-in view follows the
@@ -340,8 +353,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes**, **Sessions** and **Usage** are also a command.
-Install it in the folder of Kitbelt:
+The text tools, **Projects**, **Ports and processes**, **Sessions**, **Usage** and **Agent files** are also
+a command. Install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -366,6 +379,7 @@ kitbelt uuid 5 --kind 7
 kitbelt ports 3000
 kitbelt sessions
 kitbelt usage --period today
+kitbelt agent-files mcp
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
