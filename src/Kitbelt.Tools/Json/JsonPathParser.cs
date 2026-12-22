@@ -240,13 +240,13 @@ internal sealed class JsonPathParser(string path, int offset)
         var tests = ReadJoined("||", ReadAnd);
         _depth--;
 
-        return (current, root) => tests.Any(test => test(current, root));
+        return (current, search) => tests.Any(test => test(current, search));
     }
 
     private JsonPathTest ReadAnd()
     {
         var tests = ReadJoined("&&", ReadTest);
-        return (current, root) => tests.All(test => test(current, root));
+        return (current, search) => tests.All(test => test(current, search));
     }
 
     private List<JsonPathTest> ReadJoined(string sign, Func<JsonPathTest> read)
@@ -268,7 +268,7 @@ internal sealed class JsonPathParser(string path, int offset)
         {
             SkipSpace();
             var test = Current == '(' ? ReadGroup() : AsTest(ReadOperand());
-            return (current, root) => !test(current, root);
+            return (current, search) => !test(current, search);
         }
 
         if (Current == '(')
@@ -286,8 +286,8 @@ internal sealed class JsonPathParser(string path, int offset)
         SkipSpace();
         var (leftValue, rightValue) = (AsValue(left), AsValue(ReadOperand()));
 
-        return (current, root) =>
-            JsonPathFilter.Compare(leftValue(current, root), comparison, rightValue(current, root));
+        return (current, search) =>
+            JsonPathFilter.Compare(leftValue(current, search), comparison, rightValue(current, search));
     }
 
     private JsonPathTest ReadGroup()
@@ -318,7 +318,7 @@ internal sealed class JsonPathParser(string path, int offset)
             return new Operand(start)
             {
                 IsSingular = inner.IsSingular,
-                Find = (current, root) => inner.Select(isCurrent ? current : root, root),
+                Find = (current, search) => inner.Select(isCurrent ? current : search.Root, search),
             };
         }
 
@@ -414,8 +414,8 @@ internal sealed class JsonPathParser(string path, int offset)
             return new Operand(start)
             {
                 Value = name == "count"
-                    ? (current, root) => JsonPathFilter.Number(find(current, root).Count)
-                    : (current, root) => find(current, root) is [var only] ? only : null,
+                    ? (current, search) => JsonPathFilter.Number(find(current, search).Count)
+                    : (current, search) => find(current, search) is [var only] ? only : null,
             };
         }
 
@@ -423,15 +423,15 @@ internal sealed class JsonPathParser(string path, int offset)
 
         if (name == "length")
         {
-            return new Operand(start) { Value = (current, root) => JsonPathFilter.Length(first(current, root)) };
+            return new Operand(start) { Value = (current, search) => JsonPathFilter.Length(first(current, search)) };
         }
 
         var pattern = AsValue(arguments[1]);
 
         return new Operand(start)
         {
-            Test = (current, root) =>
-                JsonPathFilter.Matches(first(current, root), pattern(current, root), whole: name == "match"),
+            Test = (current, search) =>
+                JsonPathFilter.Matches(first(current, search), pattern(current, search), search, whole: name == "match"),
         };
     }
 
@@ -464,14 +464,14 @@ internal sealed class JsonPathParser(string path, int offset)
     private JsonPathTest AsTest(Operand operand) => operand switch
     {
         { Test: { } test } => test,
-        { Find: { } find } => (current, root) => find(current, root).Count > 0,
+        { Find: { } find } => (current, search) => find(current, search).Count > 0,
         _ => throw Mistake("This has to be compared with something, such as == 10.", operand.Start),
     };
 
     private JsonPathValue AsValue(Operand operand) => operand switch
     {
         { Value: { } value } => value,
-        { Find: { } find, IsSingular: true } => (current, root) => find(current, root).FirstOrDefault(),
+        { Find: { } find, IsSingular: true } => (current, search) => find(current, search).FirstOrDefault(),
         _ => throw Mistake("Only a path to a single value can be compared.", operand.Start),
     };
 
@@ -527,7 +527,7 @@ internal sealed class JsonPathParser(string path, int offset)
 
         public JsonPathTest? Test { get; init; }
 
-        public Func<JsonItem, JsonItem, List<JsonItem>>? Find { get; init; }
+        public Func<JsonItem, JsonPathSearch, List<JsonItem>>? Find { get; init; }
 
         public bool IsSingular { get; init; }
     }

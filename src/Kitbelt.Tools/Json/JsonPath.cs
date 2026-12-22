@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Kitbelt.Tools.Json;
 
 /// <summary>A search through JSON, as RFC 9535 describes it: $.items[?@.price &lt; 10].name</summary>
@@ -26,20 +28,22 @@ internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
         return JsonPathParser.Parse(start + path, left - start.Length);
     }
 
+    /// <summary>Searches a whole document.</summary>
+    /// <exception cref="JsonPathMistake">It finds too much, or takes too long.</exception>
+    public List<JsonItem> Select(JsonItem document) => Select(document, new JsonPathSearch(document));
+
     /// <param name="start">Where the path starts: the whole document, or the value that a filter looks at.</param>
-    /// <param name="root">The whole document, for filters that look at it.</param>
-    /// <exception cref="JsonPathMistake">It finds too much.</exception>
-    public List<JsonItem> Select(JsonItem start, JsonItem? root = null)
+    /// <param name="search">The search that this is a part of.</param>
+    public List<JsonItem> Select(JsonItem start, JsonPathSearch search)
     {
-        root ??= start;
         List<JsonItem> found = [start];
 
         foreach (var step in steps)
         {
-            var from = step.Deep ? found.SelectMany(WithEverythingInside) : found;
+            var from = step.Deep ? found.SelectMany(item => WithEverythingInside(item, search)) : found;
             var next = new List<JsonItem>();
 
-            foreach (var item in from.SelectMany(item => step.Selectors.SelectMany(selector => selector.Select(item, root))))
+            foreach (var item in from.SelectMany(item => step.Selectors.SelectMany(selector => selector.Select(item, search))))
             {
                 if (next.Count == MaxFound)
                 {
@@ -55,12 +59,13 @@ internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
         return found;
     }
 
-    private static IEnumerable<JsonItem> WithEverythingInside(JsonItem item)
+    private static IEnumerable<JsonItem> WithEverythingInside(JsonItem item, JsonPathSearch search)
     {
         var next = new Stack<JsonItem>([item]);
 
         while (next.TryPop(out var current))
         {
+            search.TimeLeft();
             yield return current;
 
             for (var index = current.Entries.Count - 1; index >= 0; index--)
@@ -69,6 +74,29 @@ internal sealed class JsonPath(IReadOnlyList<JsonPathStep> steps)
             }
         }
     }
+}
+
+/// <summary>One search through a document, with everything its filters look for in it.</summary>
+/// <param name="root">The whole document, for filters that look at it.</param>
+/// <param name="maxTime">How long it may take, or null for the usual time.</param>
+internal sealed class JsonPathSearch(JsonItem root, TimeSpan? maxTime = null)
+{
+    private readonly TimeSpan _maxTime = maxTime ?? TimeSpan.FromSeconds(5);
+
+    private readonly long _start = Stopwatch.GetTimestamp();
+
+    public JsonItem Root => root;
+
+    /// <exception cref="JsonPathMistake">There is none left.</exception>
+    public TimeSpan TimeLeft()
+    {
+        var left = _maxTime - Stopwatch.GetElapsedTime(_start);
+        return left > TimeSpan.Zero ? left : throw TooLong();
+    }
+
+    public static JsonPathMistake TooLong() => new(
+        "This takes too long, so Kitbelt stopped it. The usual reason is a .. inside a filter, or a pattern with a repeat inside a repeat.",
+        0);
 }
 
 internal sealed class JsonPathMistake(string message, int position) : Exception(message)
@@ -81,18 +109,18 @@ internal sealed record JsonPathStep(bool Deep, IReadOnlyList<JsonPathSelector> S
 
 internal abstract record JsonPathSelector
 {
-    public abstract IEnumerable<JsonItem> Select(JsonItem item, JsonItem root);
+    public abstract IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search);
 }
 
 internal sealed record NameSelector(string Name) : JsonPathSelector
 {
-    public override IEnumerable<JsonItem> Select(JsonItem item, JsonItem root) =>
+    public override IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search) =>
         item.Kind == JsonKind.Object && item.Find(Name) is { } found ? [found] : [];
 }
 
 internal sealed record IndexSelector(long Index) : JsonPathSelector
 {
-    public override IEnumerable<JsonItem> Select(JsonItem item, JsonItem root)
+    public override IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search)
     {
         // A negative index counts from the end.
         var index = Index < 0 ? item.Entries.Count + Index : Index;
@@ -105,13 +133,13 @@ internal sealed record IndexSelector(long Index) : JsonPathSelector
 
 internal sealed record AllSelector : JsonPathSelector
 {
-    public override IEnumerable<JsonItem> Select(JsonItem item, JsonItem root) =>
+    public override IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search) =>
         item.Entries.Select(entry => entry.Value);
 }
 
 internal sealed record SliceSelector(long? Start, long? End, long Step) : JsonPathSelector
 {
-    public override IEnumerable<JsonItem> Select(JsonItem item, JsonItem root)
+    public override IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search)
     {
         if (item.Kind != JsonKind.Array || Step == 0)
         {
@@ -144,6 +172,6 @@ internal sealed record SliceSelector(long? Start, long? End, long Step) : JsonPa
 
 internal sealed record FilterSelector(JsonPathTest Test) : JsonPathSelector
 {
-    public override IEnumerable<JsonItem> Select(JsonItem item, JsonItem root) =>
-        item.Entries.Select(entry => entry.Value).Where(value => Test(value, root));
+    public override IEnumerable<JsonItem> Select(JsonItem item, JsonPathSearch search) =>
+        item.Entries.Select(entry => entry.Value).Where(value => search.TimeLeft() > TimeSpan.Zero && Test(value, search));
 }

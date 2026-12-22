@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Kitbelt.Tools.Json;
 
 namespace Kitbelt.Tools.Tests;
@@ -40,6 +41,22 @@ public class JsonPathTests
         var root = JsonSource.Read(string.Concat(Enumerable.Repeat("[1,", 400)) + "1" + new string(']', 400)).Root;
 
         Assert.Throws<JsonPathMistake>(() => JsonPath.Parse("$..*..*..*..*").Select(root));
+    }
+
+    [Theory]
+    [InlineData("$[?$..a]")]
+    [InlineData("$[?$..b]")]
+    [InlineData("$[?count($..[?@.a > 1]) > 1]")]
+    [InlineData("$[?match(@.text, '(a+)+')]")]
+    public void Stops_a_filter_that_takes_too_long(string path)
+    {
+        var item = $$"""{"a": 1, "text": "{{new string('a', 40)}}!"}""";
+        var root = JsonSource.Read($"[{string.Join(',', Enumerable.Repeat(item, 30_000))}]").Root;
+        var search = new JsonPathSearch(root, TimeSpan.FromSeconds(0.3));
+        var clock = Stopwatch.StartNew();
+
+        Assert.Contains("takes too long", Assert.Throws<JsonPathMistake>(() => JsonPath.Parse(path).Select(root, search)).Message);
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0.2, 3);
     }
 
     [Theory]

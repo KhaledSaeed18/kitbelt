@@ -5,10 +5,10 @@ using System.Text.RegularExpressions;
 namespace Kitbelt.Tools.Json;
 
 /// <summary>What a filter asks about a value.</summary>
-internal delegate bool JsonPathTest(JsonItem current, JsonItem root);
+internal delegate bool JsonPathTest(JsonItem current, JsonPathSearch search);
 
 /// <summary>A value that a filter compares. Null when there is none.</summary>
-internal delegate JsonItem? JsonPathValue(JsonItem current, JsonItem root);
+internal delegate JsonItem? JsonPathValue(JsonItem current, JsonPathSearch search);
 
 /// <summary>How filters compare values, and the functions they can use.</summary>
 internal static class JsonPathFilter
@@ -35,7 +35,7 @@ internal static class JsonPathFilter
         new(JsonKind.Number, number.ToString(CultureInfo.InvariantCulture));
 
     /// <param name="whole">Whether the pattern has to fit the whole text, not only a part of it.</param>
-    public static bool Matches(JsonItem? text, JsonItem? pattern, bool whole)
+    public static bool Matches(JsonItem? text, JsonItem? pattern, JsonPathSearch search, bool whole)
     {
         if (text?.Kind != JsonKind.Text || pattern?.Kind != JsonKind.Text)
         {
@@ -49,11 +49,15 @@ internal static class JsonPathFilter
                 text.Text,
                 whole ? $@"\A(?:{regex})\z" : regex,
                 RegexOptions.CultureInvariant,
-                TimeSpan.FromSeconds(1));
+                search.TimeLeft());
         }
-        catch (Exception problem) when (problem is ArgumentException or RegexMatchTimeoutException)
+        catch (ArgumentException)
         {
             return false;
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            throw JsonPathSearch.TooLong();
         }
     }
 
