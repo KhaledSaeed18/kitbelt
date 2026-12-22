@@ -24,7 +24,9 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
 
         try
         {
-            if (typed is [] or ["help"] || Arguments.IsHelp(typed[0]))
+            var isHelp = typed.Count > 0 && typed[0].Equals("help", StringComparison.OrdinalIgnoreCase);
+
+            if (typed.Count == (isHelp ? 1 : 0) || Arguments.IsHelp(typed[0]))
             {
                 terminal.Output.Write(Help.Overview(_tools));
                 return Yes;
@@ -36,7 +38,6 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
                 return Yes;
             }
 
-            var isHelp = typed[0].Equals("help", StringComparison.OrdinalIgnoreCase);
             var tool = Find(typed[isHelp ? 1 : 0]);
             name = $"kitbelt {tool.Command}";
             var arguments = Arguments.Read(tool, [.. typed.Skip(isHelp ? 2 : 1)]);

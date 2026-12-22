@@ -8,6 +8,7 @@ public class KitbeltCommandTests
     [Theory]
     [InlineData]
     [InlineData("help")]
+    [InlineData("HELP")]
     [InlineData("--help")]
     [InlineData("-h")]
     [InlineData("/?")]
