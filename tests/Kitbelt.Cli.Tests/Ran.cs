@@ -13,7 +13,8 @@ internal sealed record Ran(int Code, string Output, string Notes)
     public static Ran Piped(string pipe, params string[] typed) => Command(typed, Encoding.UTF8.GetBytes(pipe));
 
     public static Ran Command(
-        string[] typed, byte[]? pipe = null, bool showsNotes = false, IReadOnlyList<Tool>? tools = null, int? width = null)
+        string[] typed, byte[]? pipe = null, bool showsNotes = false, IReadOnlyList<Tool>? tools = null, int? width = null,
+        IReadOnlyDictionary<string, string>? problems = null)
     {
         var output = new StringWriter();
         var notes = new StringWriter();
@@ -22,7 +23,7 @@ internal sealed record Ran(int Code, string Output, string Notes)
             ShowsNotes = showsNotes,
             Width = width,
         };
-        var code = new KitbeltCommand(tools ?? ToolList.All, terminal).Run(typed);
+        var code = new KitbeltCommand(tools ?? ToolList.All, terminal) { Problems = problems ?? new Dictionary<string, string>() }.Run(typed);
 
         return new Ran(code, output.ToString(), notes.ToString());
     }

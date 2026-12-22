@@ -18,6 +18,9 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
     // Aiming at the screen and staying awake need a program that keeps running.
     private readonly IReadOnlyList<Tool> _tools = [.. tools.Where(tool => tool is TextTool or ListTool)];
 
+    /// <summary>What is wrong with tools of the user's own that can't be used, by the name of their folder.</summary>
+    public IReadOnlyDictionary<string, string> Problems { get; init; } = new Dictionary<string, string>();
+
     public int Run(IReadOnlyList<string> typed)
     {
         var name = "kitbelt";
@@ -29,6 +32,13 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
             if (typed.Count == (isHelp ? 1 : 0) || Arguments.IsHelp(typed[0]))
             {
                 terminal.Output.Write(Help.Overview(_tools));
+                terminal.Output.Flush();
+
+                foreach (var (folder, problem) in Problems)
+                {
+                    Note($"Your tool {folder} can't be used. {problem}");
+                }
+
                 return Yes;
             }
 
@@ -102,6 +112,11 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
         if (_tools.FirstOrDefault(tool => tool.Command.Equals(typed, StringComparison.OrdinalIgnoreCase)) is { } known)
         {
             return known;
+        }
+
+        if (Problems.FirstOrDefault(entry => entry.Key.Equals(typed, StringComparison.OrdinalIgnoreCase)) is { Key: not null } own)
+        {
+            throw new InputMistake($"This tool of yours can't be used. {own.Value}");
         }
 
         // The search of the app knows other words for a tool, and forgives a wrong letter.

@@ -25,7 +25,7 @@ internal static class Help
 
             A pipe works too, such as: git log -1 --format=%ct | kitbelt dates
             kitbelt <tool> --help shows the options of a tool.
-            It only reads and shows. Ending a process needs the app.
+            Those of Kitbelt only read and show. Ending a process needs the app.
 
             """.ReplaceLineEndings("\n")).ToString();
     }

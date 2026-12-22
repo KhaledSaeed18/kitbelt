@@ -30,7 +30,7 @@ internal sealed class TextRun(TextTool tool, Arguments arguments, Terminal termi
             texts.Add(Arguments.Pipe);
         }
 
-        if (texts.Count < wanted && tool.Again is null)
+        if (texts.Count < wanted && tool.Again is null && !tool.RunsWhenAsked)
         {
             if (texts.Count > 0)
             {

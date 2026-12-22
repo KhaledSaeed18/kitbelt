@@ -1,11 +1,17 @@
 using Kitbelt.Cli;
+using Kitbelt.Core;
 using Kitbelt.Tools;
+using Kitbelt.Tools.Own;
 
 using var terminal = new WindowsTerminal();
 
 try
 {
-    var code = new KitbeltCommand([.. ToolList.All.Select(OwnProcess.LeaveOutOf)], terminal.Streams).Run(args);
+    var own = OwnTools.Read(OwnTools.FolderIn(SettingsFolder.Usual), ToolList.All);
+    var code = new KitbeltCommand([.. ToolList.All.Select(OwnProcess.LeaveOutOf), .. own.Tools], terminal.Streams)
+    {
+        Problems = own.Problems,
+    }.Run(args);
     terminal.Flush();
     return code;
 }
