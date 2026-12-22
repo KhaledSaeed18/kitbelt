@@ -22,7 +22,7 @@ public static class ProjectsTool
         Description = "Your projects, and what runs in each one",
         Group = ToolGroups.Projects,
         Icon = "\uE8B7",
-        OtherWords = ["workspace", "repository list", "folders", "my projects"],
+        OtherWords = ["workspace", "git repository", "repository list", "folders", "my projects"],
         SearchHint = "Search by name, folder, program or port",
         Read = _ => List(Snapshot.Take(), Find(), DateTime.UtcNow),
         NothingFound = typed => typed.Length == 0
