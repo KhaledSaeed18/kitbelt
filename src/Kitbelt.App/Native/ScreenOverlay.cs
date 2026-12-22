@@ -4,6 +4,11 @@ using Kitbelt.Core;
 
 namespace Kitbelt.Native;
 
+/// <param name="Picture">All screens.</param>
+/// <param name="Area">The part that was marked, for tools that take one.</param>
+/// <param name="Scale">The display scaling there.</param>
+internal readonly record struct Chosen(ScreenResult Result, ScreenPicture Picture, ScreenArea? Area, double Scale);
+
 /// <param name="Note">What to say about it.</param>
 internal readonly record struct Picked(ScreenResult Result, string Note);
 
@@ -28,8 +33,9 @@ internal sealed class ScreenOverlay
 
     private readonly ScreenPicture _picture;
     private readonly Func<ScreenSpot, ScreenResult> _read;
-    private readonly Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> _pick;
+    private readonly Func<Chosen, Task<Picked>> _pick;
     private readonly ScreenAim _aim;
+    private readonly IReadOnlyList<ScreenArea> _windows;
     private readonly nint _window;
     private readonly nint _previous;
 
@@ -38,6 +44,8 @@ internal sealed class ScreenOverlay
     private ScreenResult _result;
     private string _note;
     private First? _start;
+    private bool _isStartedByKey;
+    private ScreenArea _screen;
     private bool _isSecondPress;
     private double _scale = 1;
     private LoupeLayout _layout = new(1);
@@ -46,9 +54,10 @@ internal sealed class ScreenOverlay
     private bool _picked;
 
     private ScreenOverlay(
-        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> pick, string note)
+        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note)
     {
         _aim = aim;
+        _windows = aim == ScreenAim.AreaOrWindow ? WindowAreas.Find(picture.Area) : [];
         _picture = picture;
         _read = read;
         _pick = pick;
@@ -80,7 +89,7 @@ internal sealed class ScreenOverlay
     /// <param name="pick">Called for what was chosen. The picture is there only until it first waits.</param>
     /// <param name="note">What to say while the user aims.</param>
     public static void Open(
-        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> pick, string note)
+        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note)
     {
         // The last result may still be on screen.
         _open?.Close();
@@ -173,7 +182,7 @@ internal sealed class ScreenOverlay
                 MoveTo((short)lParam, (short)(lParam >> 16));
 
                 // After a click on the first pixel, the next one is on the other.
-                if (!TakesTwo || _isSecondPress || IsDragged())
+                if (!TakesTwo || _aim == ScreenAim.AreaOrWindow || _isSecondPress || IsDragged())
                 {
                     Pick();
                 }
@@ -193,6 +202,7 @@ internal sealed class ScreenOverlay
     {
         const int enter = 0x0D;
         const int escape = 0x1B;
+        const int space = 0x20;
 
         switch (key)
         {
@@ -201,7 +211,11 @@ internal sealed class ScreenOverlay
                 break;
 
             // The Enter that opened the tool may still be held down.
-            case enter when !isRepeat && !_picked && TakesTwo && _start is null:
+            case space when !isRepeat && !_picked && _aim == ScreenAim.AreaOrWindow && _start is null:
+                _isStartedByKey = true;
+                Begin();
+                break;
+            case enter when !isRepeat && !_picked && TakesTwo && _aim != ScreenAim.AreaOrWindow && _start is null:
                 Begin();
                 break;
             case enter when !isRepeat && !_picked:
@@ -237,9 +251,14 @@ internal sealed class ScreenOverlay
         var before = (_loupe, Marked: MarkedPart());
         _result = Aim(x, y);
         Repaint(before._loupe);
-        Repaint(before.Marked);
         Repaint(_loupe);
-        Repaint(MarkedPart());
+
+        // A window can be as large as the screen, and mostly stays the same.
+        if (MarkedPart() is var marked && marked != before.Marked)
+        {
+            Repaint(before.Marked);
+            Repaint(marked);
+        }
     }
 
     /// <summary>Keeps the first pixel, for tools that take two.</summary>
@@ -258,13 +277,34 @@ internal sealed class ScreenOverlay
         _start is { } start && Math.Max(Math.Abs(_x - start.X), Math.Abs(_y - start.Y)) >= _layout.Scaled(DragDistance);
 
     private ScreenArea? Marked() =>
-        _aim == ScreenAim.Area && _start is { } start ? ScreenArea.Between(start.X, start.Y, _x, _y) : null;
+        _start is { } start && (_aim == ScreenAim.Area || (_aim == ScreenAim.AreaOrWindow && (_isStartedByKey || _isSecondPress || IsDragged())))
+            ? ScreenArea.Between(start.X, start.Y, _x, _y)
+            : WindowThere();
+
+    /// <summary>The highest window at the pointer, or else that screen. Null for tools that don't take windows.</summary>
+    private ScreenArea? WindowThere()
+    {
+        if (_aim != ScreenAim.AreaOrWindow)
+        {
+            return null;
+        }
+
+        foreach (var window in _windows)
+        {
+            if (_x >= window.Left && _x < window.Right && _y >= window.Top && _y < window.Bottom)
+            {
+                return window;
+            }
+        }
+
+        return _screen;
+    }
 
     /// <summary>What the frame around the area takes. Empty when there is none.</summary>
     private ScreenArea MarkedPart()
     {
         // The other corner can be on a screen with a different scaling.
-        var frame = 2 * new LoupeLayout(_start?.Scale ?? 1).Scaled(1);
+        var frame = 2 * new LoupeLayout(_start?.Scale ?? _scale).Scaled(1);
 
         return Marked() is { } area
             ? new(area.Left - frame, area.Top - frame, area.Width + (2 * frame), area.Height + (2 * frame))
@@ -286,20 +326,28 @@ internal sealed class ScreenOverlay
         var dpi = GetDpiForMonitor(monitor, effective, out var found, out _) == 0 ? found : 96;
 
         // Everything in the window is counted from the start of the picture.
-        var screen = new ScreenArea(
+        _screen = new ScreenArea(
             info.Left - all.Left, info.Top - all.Top, info.Right - info.Left, info.Bottom - info.Top);
         _scale = dpi / 96.0;
         _layout = new LoupeLayout(_scale);
-        _loupe = _layout.Beside(_x, _y, screen);
+        _loupe = _layout.Beside(_x, _y, _screen);
 
-        return _read(new ScreenSpot(_picture, _x, _y) { First = _start is { } start ? (start.X, start.Y) : null, Scale = _start?.Scale ?? _scale });
+        var marked = Marked();
+        var isWindow = marked is not null && marked == WindowThere();
+
+        return _read(new ScreenSpot(_picture, _x, _y)
+        {
+            First = _start is { } start && !isWindow ? (start.X, start.Y) : null,
+            Window = isWindow ? marked : null,
+            Scale = _start?.Scale ?? _scale,
+        });
     }
 
     private async void Pick()
     {
         _picked = true;
         _note = "One moment";
-        var picking = _pick(_result, _picture, Marked());
+        var picking = _pick(new(_result, _picture, Marked(), _start?.Scale ?? _scale));
 
         // Only the zoomed-in view stays for a moment, so the screen can be used again at once.
         SetWindowRgn(
@@ -370,10 +418,10 @@ internal sealed class ScreenOverlay
 
             if (Marked() is { } area)
             {
-                LoupePainter.MarkArea(context, area, new LoupeLayout(_start!.Value.Scale).Scaled(1));
+                LoupePainter.MarkArea(context, area, new LoupeLayout(_start?.Scale ?? _scale).Scaled(1));
             }
 
-            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, TakesTwo && _start is null ? "Esc to cancel" : _note);
+            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _aim is ScreenAim.Area or ScreenAim.TwoPixels && _start is null ? "Esc to cancel" : _note);
             BitBlt(screen, box.Left, box.Top, width, height, context, box.Left, box.Top, copy);
 
             SelectObject(context, before);

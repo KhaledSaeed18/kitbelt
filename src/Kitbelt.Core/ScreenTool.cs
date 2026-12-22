@@ -48,6 +48,9 @@ public enum ScreenAim
 
     /// <summary>Two pixels that are the corners of an area. It gets a frame.</summary>
     Area,
+
+    /// <summary>A click takes the window there, and a drag takes an area.</summary>
+    AreaOrWindow,
 }
 
 /// <summary>A picture of everything on screen. Its first pixel is at 0, 0.</summary>
@@ -64,6 +67,9 @@ public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
 
     /// <summary>From the first pixel to this one.</summary>
     public ScreenArea? Area => First is { } first ? ScreenArea.Between(first.X, first.Y, X, Y) : null;
+
+    /// <summary>The window there, or the whole screen where there is none. Only for tools that take windows.</summary>
+    public ScreenArea? Window { get; init; }
 
     /// <summary>The display scaling there, 1 for 100%. Of two pixels it is that of the first.</summary>
     public double Scale { get; init; } = 1;

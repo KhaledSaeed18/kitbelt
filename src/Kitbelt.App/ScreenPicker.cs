@@ -35,7 +35,7 @@ public sealed class ScreenPicker(ToolOptions options)
             WithoutKitbelt(() => ScreenOverlay.Open(
                 tool.Aim,
                 spot => tool.Read(spot, chosen),
-                (result, picture, area) => Pick(tool, chosen, result, picture, area),
+                picked => Pick(tool, chosen, picked),
                 $"{tool.ClickNote}, Esc to cancel"));
         }
         catch (Win32Exception problem)
@@ -47,11 +47,13 @@ public sealed class ScreenPicker(ToolOptions options)
     }
 
     private async Task<Picked> Pick(
-        ScreenTool tool, IReadOnlyDictionary<string, string> chosen, ScreenResult result, ScreenPicture picture, ScreenArea? area)
+        ScreenTool tool, IReadOnlyDictionary<string, string> chosen, Chosen picked)
     {
-        if (tool.ReadText is { } read && area is { } marked)
+        var result = picked.Result;
+
+        if (tool.ReadText is { } read && picked.Area is { } marked)
         {
-            result = await ReadText(read, chosen, picture.Copy(marked), marked);
+            result = await ReadText(read, chosen, picked.Picture.Copy(marked), marked);
         }
 
         _last[tool.Id] = result;
