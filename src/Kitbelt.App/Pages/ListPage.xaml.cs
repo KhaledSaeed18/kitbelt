@@ -30,6 +30,7 @@ public sealed partial class ListPage : Page
     private ListTool _tool = null!;
     private IReadOnlyList<ListSection>? _sections;
     private DoAction? _next;
+    private string _searched = "";
     private XamlRoot? _root;
     private Visit _visit = new();
 
@@ -199,11 +200,12 @@ public sealed partial class ListPage : Page
         }
 
         // The list would hold on to the row that was first, and hide new ones above it.
-        var isAtTop = List.ItemsPanelRoot is not ItemsStackPanel { FirstVisibleIndex: > 0 };
-        var found = ListSearch.Find(_sections, Search.Text);
+        var isFromTop = Search.Text != _searched || List.ItemsPanelRoot is not ItemsStackPanel { FirstVisibleIndex: > 0 };
+        _searched = Search.Text;
+        var found = ListSearch.Find(_sections, _searched);
         _lines.Show(found);
 
-        if (isAtTop)
+        if (isFromTop)
         {
             ScrollToTop();
         }
@@ -211,10 +213,15 @@ public sealed partial class ListPage : Page
         Nothing.Text = found.Count == 0 ? _tool.NothingFound(Search.Text.Trim()) : "";
     }
 
-    private void Search_TextChanged(object sender, TextChangedEventArgs e)
+    private void Search_TextChanged(object sender, TextChangedEventArgs e) => CatchUp();
+
+    /// <summary>Searches again if the text is newer than the rows. A key can come before the box tells about the last letters.</summary>
+    private void CatchUp()
     {
-        Show();
-        ScrollToTop();
+        if (Search.Text != _searched)
+        {
+            Show();
+        }
     }
 
     private void ScrollToTop()
@@ -227,6 +234,11 @@ public sealed partial class ListPage : Page
 
     private void Search_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (e.Key is VirtualKey.Down or VirtualKey.Enter)
+        {
+            CatchUp();
+        }
+
         if (e.Key == VirtualKey.Escape && Search.Text.Length > 0)
         {
             Search.Text = "";
@@ -234,6 +246,8 @@ public sealed partial class ListPage : Page
         }
         else if (e.Key == VirtualKey.Down && _lines.FirstOrDefault(line => line.Row is not null) is { } first)
         {
+            // Rows that were found just now aren't there yet.
+            List.UpdateLayout();
             (List.ContainerFromItem(first) as Control)?.Focus(FocusState.Keyboard);
             e.Handled = true;
         }
