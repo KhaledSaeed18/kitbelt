@@ -88,12 +88,16 @@ public static class TextBytes
         }
     }
 
-    /// <summary>Text has no invisible characters, apart from tabs and line breaks.</summary>
+    /// <summary>
+    /// Text has no invisible characters, apart from tabs, line breaks and the colors of a terminal, such as ESC[31m.
+    /// </summary>
     private static bool IsReadable(string text)
     {
-        foreach (var letter in text)
+        for (var at = 0; at < text.Length; at++)
         {
-            if (char.IsControl(letter) && letter is not ('\t' or '\n' or '\r'))
+            var isColor = text[at] == '\e' && at + 1 < text.Length && text[at + 1] == '[';
+
+            if (char.IsControl(text[at]) && text[at] is not ('\t' or '\n' or '\r') && !isColor)
             {
                 return false;
             }

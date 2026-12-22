@@ -146,6 +146,26 @@ public class Base64TextToolTests
     }
 
     [Fact]
+    public void Unpacks_gzip_with_several_parts()
+    {
+        var parts = (byte[])[.. Pack("one, "u8.ToArray()), .. Pack("two, "u8.ToArray()), .. Pack("three"u8.ToArray())];
+
+        Assert.Equal("one, two, three", Run(Convert.ToBase64String(parts)).Text);
+        Assert.Equal("one", Run(Convert.ToBase64String([.. Pack("one"u8.ToArray()), .. Pack([])])).Text);
+        Assert.Equal("This is GZip, but it is cut off or broken.", Run(Convert.ToBase64String(parts[..^10])).Problem?.Message);
+    }
+
+    [Fact]
+    public void Reads_text_with_the_colors_of_a_terminal()
+    {
+        const string text = "\e[31mred\e[0m";
+
+        Assert.Equal(text, Run(Convert.ToBase64String(Encoding.UTF8.GetBytes(text))).Text);
+        Assert.Null(TextBytes.Read([0x1B, 0x01]));
+        Assert.Null(TextBytes.Read([0x1B]));
+    }
+
+    [Fact]
     public void Explains_gzip_that_is_cut_off()
     {
         var packed = Convert.FromBase64String(Run("Some text that gets packed and then cut off", packing: "Pack before encoding").Text);
