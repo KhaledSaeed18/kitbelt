@@ -57,6 +57,26 @@
                             FontSize="16"
                             Text="This is how it looks" />
                     </Border>
+                    <Grid x:Name="LongPart" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Button
+                            x:Name="CopyLong"
+                            MinWidth="76"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.Name="Copy the text"
+                            Click="Copy_Click"
+                            Content="Copy" />
+                        <TextBox
+                            x:Name="LongText"
+                            Grid.Row="1"
+                            Height="240"
+                            AutomationProperties.Name="Text"
+                            IsReadOnly="True"
+                            Style="{StaticResource LongTextStyle}" />
+                    </Grid>
                     <ItemsControl x:Name="Values" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="core:ScreenValue">

@@ -63,12 +63,15 @@ public sealed partial class ScreenPage : Page
 
         var isUnclear = _tool.Typing is { } typing && Typed.Text.Trim().Length > 0 && typing.Read(Typed.Text) is null;
 
-        Note.Text = problem ?? (isUnclear ? _tool.Typing!.Unclear : _tool.Hint);
-        Note.Visibility = problem is null && result is not null && !isUnclear ? Visibility.Collapsed : Visibility.Visible;
-        Result.Visibility = result is null ? Visibility.Collapsed : Visibility.Visible;
+        Note.Text = problem ?? (isUnclear ? _tool.Typing!.Unclear : result?.Problem ?? _tool.Hint);
+        Note.Visibility = problem is null && result is { Problem: null } && !isUnclear ? Visibility.Collapsed : Visibility.Visible;
+        Result.Visibility = result is null or { Problem: not null } ? Visibility.Collapsed : Visibility.Visible;
         Values.ItemsSource = result?.Values;
         Swatch.Visibility = result?.Color is null ? Visibility.Collapsed : Visibility.Visible;
 
+        LongPart.Visibility = result is { IsLong: true } ? Visibility.Visible : Visibility.Collapsed;
+        LongText.Text = result is { IsLong: true } ? result.Text : "";
+        CopyLong.Tag = LongPart.Visibility == Visibility.Visible ? result!.Text.Replace("\n", "\r\n") : "";
         Sample.Visibility = result?.TextColor is null ? Visibility.Collapsed : Visibility.Visible;
 
         if (result?.Color is { } color)

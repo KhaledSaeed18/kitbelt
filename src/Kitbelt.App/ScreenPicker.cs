@@ -35,7 +35,7 @@ public sealed class ScreenPicker(ToolOptions options)
             WithoutKitbelt(() => ScreenOverlay.Open(
                 tool.Aim,
                 spot => tool.Read(spot, chosen),
-                result => Pick(tool, result),
+                (result, picture, area) => Pick(tool, chosen, result, picture, area),
                 $"{tool.ClickNote}, Esc to cancel"));
         }
         catch (Win32Exception problem)
@@ -46,13 +46,38 @@ public sealed class ScreenPicker(ToolOptions options)
         Changed?.Invoke();
     }
 
-    private string Pick(ScreenTool tool, ScreenResult result)
+    private async Task<Picked> Pick(
+        ScreenTool tool, IReadOnlyDictionary<string, string> chosen, ScreenResult result, ScreenPicture picture, ScreenArea? area)
     {
+        if (tool.ReadText is { } read && area is { } marked)
+        {
+            result = await ReadText(read, chosen, picture.Copy(marked), marked);
+        }
+
         _last[tool.Id] = result;
-        var copied = ClipboardText.TrySet(result.Text);
+        var note = result.Text.Length == 0 ? "Nothing copied"
+            : ClipboardText.TrySet(result.Text.Replace("\n", "\r\n")) ? "Copied"
+            : "Not copied, the clipboard is in use";
         Changed?.Invoke();
 
-        return copied ? "Copied" : "Not copied, the clipboard is in use";
+        return new(result, note);
+    }
+
+    private static async Task<ScreenResult> ReadText(
+        Func<IReadOnlyList<ScreenLine>, IReadOnlyDictionary<string, string>, ScreenResult> read,
+        IReadOnlyDictionary<string, string> chosen, byte[] pixels, ScreenArea area)
+    {
+        try
+        {
+            return await ScreenTextReader.Read(pixels, area.Width, area.Height) is { } lines
+                ? read(lines, chosen)
+                : new("") { Problem = "Windows has no text recognition for your languages. You can add a language in the settings of Windows." };
+        }
+        catch (Exception problem)
+        {
+            // It is a part of Windows that can be missing or broken.
+            return new("") { Problem = $"Windows can't read text right now. {problem.Message}" };
+        }
     }
 
     /// <summary>

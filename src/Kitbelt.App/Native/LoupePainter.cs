@@ -96,12 +96,15 @@ internal static class LoupePainter
         }
 
         Write(
-            context, result.Remark is null ? result.Text : $"{result.Text}, {result.Remark}", Text, layout.Scaled(13), bold,
+            context, InOneLine(result), Text, layout.Scaled(13), bold,
             new Box(left, zoomed.Bottom + layout.Scaled(7), right, zoomed.Bottom + layout.Scaled(27)));
         Write(
             context, note, SoftText, layout.Scaled(12), normal,
             new Box(zoomed.Left + space, zoomed.Bottom + layout.Scaled(27), right, zoomed.Bottom + layout.Scaled(46)));
     }
+
+    private static string InOneLine(ScreenResult result) =>
+        result.Problem ?? (result.Remark is null ? result.Text : $"{result.Text}, {result.Remark}").Replace('\n', ' ').Replace('\t', ' ');
 
     private static void Write(nint context, string text, Rgb color, int size, int weight, Box box)
     {

@@ -4,6 +4,9 @@ using Kitbelt.Core;
 
 namespace Kitbelt.Native;
 
+/// <param name="Note">What to say about it.</param>
+internal readonly record struct Picked(ScreenResult Result, string Note);
+
 /// <summary>
 /// A still picture of all screens, on top of everything, to aim at a pixel with the zoomed-in view. One
 /// window covers all screens, and everything in it is counted in real pixels, whatever their scaling is.
@@ -25,7 +28,7 @@ internal sealed class ScreenOverlay
 
     private readonly ScreenPicture _picture;
     private readonly Func<ScreenSpot, ScreenResult> _read;
-    private readonly Func<ScreenResult, string> _pick;
+    private readonly Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> _pick;
     private readonly ScreenAim _aim;
     private readonly nint _window;
     private readonly nint _previous;
@@ -43,7 +46,7 @@ internal sealed class ScreenOverlay
     private bool _picked;
 
     private ScreenOverlay(
-        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> pick, string note)
     {
         _aim = aim;
         _picture = picture;
@@ -74,10 +77,10 @@ internal sealed class ScreenOverlay
     /// <summary>Lets the user aim at a pixel, until a click, Enter or Esc.</summary>
     /// <param name="aim">Whether it takes one pixel or two.</param>
     /// <param name="read">What is at a pixel.</param>
-    /// <param name="pick">Called for the pixel that was chosen. Returns what to say about it.</param>
+    /// <param name="pick">Called for what was chosen. The picture is there only until it first waits.</param>
     /// <param name="note">What to say while the user aims.</param>
     public static void Open(
-        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, ScreenPicture, ScreenArea?, Task<Picked>> pick, string note)
     {
         // The last result may still be on screen.
         _open?.Close();
@@ -292,17 +295,26 @@ internal sealed class ScreenOverlay
         return _read(new ScreenSpot(_picture, _x, _y) { First = _start is { } start ? (start.X, start.Y) : null, Scale = _start?.Scale ?? _scale });
     }
 
-    private void Pick()
+    private async void Pick()
     {
         _picked = true;
-        _note = _pick(_result);
+        _note = "One moment";
+        var picking = _pick(_result, _picture, Marked());
 
         // Only the zoomed-in view stays for a moment, so the screen can be used again at once.
         SetWindowRgn(
             _window, CreateRectRgn(_loupe.Left, _loupe.Top, _loupe.Right, _loupe.Bottom), redraw: true);
         Repaint(_loupe);
-        SetTimer(_window, 1, ShowResultFor, 0);
         SetForegroundWindow(_previous);
+
+        (_result, _note) = await picking;
+
+        // Another tool may have been opened in the meantime.
+        if (_open == this)
+        {
+            Repaint(_loupe);
+            SetTimer(_window, 1, ShowResultFor, 0);
+        }
     }
 
     private void Cancel()

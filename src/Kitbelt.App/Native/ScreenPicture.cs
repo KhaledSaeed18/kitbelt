@@ -75,6 +75,21 @@ internal sealed class ScreenPicture : IScreenPicture, IDisposable
         }
     }
 
+    /// <summary>A part of it, line after line, with four bytes for each pixel.</summary>
+    public byte[] Copy(ScreenArea area)
+    {
+        var line = area.Width * sizeof(int);
+        var copy = new byte[line * area.Height];
+
+        for (var y = 0; y < area.Height; y++)
+        {
+            var from = _pixels + ((((nint)(area.Top + y) * Area.Width) + area.Left) * sizeof(int));
+            Marshal.Copy(from, copy, y * line, line);
+        }
+
+        return copy;
+    }
+
     public void Dispose()
     {
         SelectObject(Context, _before);
