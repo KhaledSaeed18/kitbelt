@@ -21,7 +21,7 @@ public static class MeasureTool
         Options = [new(Unit, "Count in", ["Pixels of the screen", Unscaled])],
         Start = "Measure",
         Hint = "Drag from one corner to the other, or click both. The size is copied.",
-        TakesArea = true,
+        Aim = ScreenAim.Area,
         Read = Read,
     };
 

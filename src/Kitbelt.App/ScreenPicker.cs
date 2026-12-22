@@ -26,10 +26,10 @@ public sealed class ScreenPicker(ToolOptions options)
         {
             Problem = null;
             WithoutKitbelt(() => ScreenOverlay.Open(
-                tool.TakesArea,
+                tool.Aim,
                 spot => tool.Read(spot, chosen),
                 result => Pick(tool, result),
-                "Click to copy, Esc to cancel"));
+                $"{tool.ClickNote}, Esc to cancel"));
         }
         catch (Win32Exception problem)
         {

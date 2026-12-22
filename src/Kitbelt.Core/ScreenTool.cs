@@ -15,11 +15,25 @@ public sealed record ScreenTool : Tool
     /// <summary>What the button on its page says.</summary>
     public required string Start { get; init; }
 
-    /// <summary>Whether the user marks an area, from corner to corner, and not only a pixel.</summary>
-    public bool TakesArea { get; init; }
+    /// <summary>What the user aims at.</summary>
+    public ScreenAim Aim { get; init; }
+
+    /// <summary>What a click does on the last pixel, while the user aims.</summary>
+    public string ClickNote { get; init; } = "Click to copy";
 
     /// <summary>What a click will do, shown on the page until there is a result.</summary>
     public required string Hint { get; init; }
+}
+
+public enum ScreenAim
+{
+    Pixel,
+
+    /// <summary>Two pixels that have something to do with each other.</summary>
+    TwoPixels,
+
+    /// <summary>Two pixels that are the corners of an area. It gets a frame.</summary>
+    Area,
 }
 
 /// <summary>A picture of everything on screen. Its first pixel is at 0, 0.</summary>
@@ -31,10 +45,13 @@ public interface IScreenPicture
 /// <summary>The pixel the user aims at.</summary>
 public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
 {
-    /// <summary>What is marked so far, for tools that take an area. Null before its first corner.</summary>
-    public ScreenArea? Area { get; init; }
+    /// <summary>The first pixel, for tools that take two. Null before it was chosen.</summary>
+    public (int X, int Y)? First { get; init; }
 
-    /// <summary>The display scaling there, 1 for 100%. An area has that of its first corner.</summary>
+    /// <summary>From the first pixel to this one.</summary>
+    public ScreenArea? Area => First is { } first ? ScreenArea.Between(first.X, first.Y, X, Y) : null;
+
+    /// <summary>The display scaling there, 1 for 100%. Of two pixels it is that of the first.</summary>
     public double Scale { get; init; } = 1;
 }
 

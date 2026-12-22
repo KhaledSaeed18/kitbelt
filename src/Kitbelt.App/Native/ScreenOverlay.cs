@@ -26,7 +26,7 @@ internal sealed class ScreenOverlay
     private readonly ScreenPicture _picture;
     private readonly Func<ScreenSpot, ScreenResult> _read;
     private readonly Func<ScreenResult, string> _pick;
-    private readonly bool _takesArea;
+    private readonly ScreenAim _aim;
     private readonly nint _window;
     private readonly nint _previous;
 
@@ -34,7 +34,7 @@ internal sealed class ScreenOverlay
     private int _y;
     private ScreenResult _result;
     private string _note;
-    private Corner? _start;
+    private First? _start;
     private bool _isSecondPress;
     private double _scale = 1;
     private LoupeLayout _layout = new(1);
@@ -43,9 +43,9 @@ internal sealed class ScreenOverlay
     private bool _picked;
 
     private ScreenOverlay(
-        ScreenPicture picture, bool takesArea, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
     {
-        _takesArea = takesArea;
+        _aim = aim;
         _picture = picture;
         _read = read;
         _pick = pick;
@@ -72,12 +72,12 @@ internal sealed class ScreenOverlay
     private delegate nint WindowProcedure(nint window, uint message, nint wParam, nint lParam);
 
     /// <summary>Lets the user aim at a pixel, until a click, Enter or Esc.</summary>
-    /// <param name="takesArea">Whether it takes two pixels, the corners of an area.</param>
+    /// <param name="aim">Whether it takes one pixel or two.</param>
     /// <param name="read">What is at a pixel.</param>
     /// <param name="pick">Called for the pixel that was chosen. Returns what to say about it.</param>
     /// <param name="note">What to say while the user aims.</param>
     public static void Open(
-        bool takesArea, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
+        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<ScreenResult, string> pick, string note)
     {
         // The last result may still be on screen.
         _open?.Close();
@@ -86,7 +86,7 @@ internal sealed class ScreenOverlay
 
         try
         {
-            _open = new ScreenOverlay(picture, takesArea, read, pick, note);
+            _open = new ScreenOverlay(picture, aim, read, pick, note);
         }
         catch
         {
@@ -169,8 +169,8 @@ internal sealed class ScreenOverlay
                 ReleaseCapture();
                 MoveTo((short)lParam, (short)(lParam >> 16));
 
-                // After a click on the first corner, the next one is on the other.
-                if (!_takesArea || _isSecondPress || IsDragged())
+                // After a click on the first pixel, the next one is on the other.
+                if (!TakesTwo || _isSecondPress || IsDragged())
                 {
                     Pick();
                 }
@@ -198,7 +198,7 @@ internal sealed class ScreenOverlay
                 break;
 
             // The Enter that opened the tool may still be held down.
-            case enter when !isRepeat && !_picked && _takesArea && _start is null:
+            case enter when !isRepeat && !_picked && TakesTwo && _start is null:
                 Begin();
                 break;
             case enter when !isRepeat && !_picked:
@@ -239,21 +239,23 @@ internal sealed class ScreenOverlay
         Repaint(MarkedPart());
     }
 
-    /// <summary>Marks the first corner, for tools that take an area.</summary>
+    /// <summary>Keeps the first pixel, for tools that take two.</summary>
     private void Begin()
     {
-        if (_takesArea && _start is null)
+        if (TakesTwo && _start is null)
         {
             _start = new(_x, _y, _scale);
             MoveTo(_x, _y);
         }
     }
 
+    private bool TakesTwo => _aim != ScreenAim.Pixel;
+
     private bool IsDragged() =>
         _start is { } start && Math.Max(Math.Abs(_x - start.X), Math.Abs(_y - start.Y)) >= _layout.Scaled(DragDistance);
 
     private ScreenArea? Marked() =>
-        _start is { } start ? ScreenArea.Between(start.X, start.Y, _x, _y) : null;
+        _aim == ScreenAim.Area && _start is { } start ? ScreenArea.Between(start.X, start.Y, _x, _y) : null;
 
     /// <summary>What the frame around the area takes. Empty when there is none.</summary>
     private ScreenArea MarkedPart()
@@ -287,7 +289,7 @@ internal sealed class ScreenOverlay
         _layout = new LoupeLayout(_scale);
         _loupe = _layout.Beside(_x, _y, screen);
 
-        return _read(new ScreenSpot(_picture, _x, _y) { Area = Marked(), Scale = _start?.Scale ?? _scale });
+        return _read(new ScreenSpot(_picture, _x, _y) { First = _start is { } start ? (start.X, start.Y) : null, Scale = _start?.Scale ?? _scale });
     }
 
     private void Pick()
@@ -359,7 +361,7 @@ internal sealed class ScreenOverlay
                 LoupePainter.MarkArea(context, area, new LoupeLayout(_start!.Value.Scale).Scaled(1));
             }
 
-            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _takesArea && _start is null ? "Esc to cancel" : _note);
+            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, TakesTwo && _start is null ? "Esc to cancel" : _note);
             BitBlt(screen, box.Left, box.Top, width, height, context, box.Left, box.Top, copy);
 
             SelectObject(context, before);
@@ -370,8 +372,8 @@ internal sealed class ScreenOverlay
         EndPaint(_window, ref paint);
     }
 
-    /// <summary>Where the user started to mark an area, with the display scaling there.</summary>
-    private readonly record struct Corner(int X, int Y, double Scale);
+    /// <summary>The first pixel of two, with the display scaling there.</summary>
+    private readonly record struct First(int X, int Y, double Scale);
 
     private static class Message
     {

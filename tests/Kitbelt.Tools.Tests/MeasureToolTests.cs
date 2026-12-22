@@ -34,7 +34,12 @@ public class MeasureToolTests
 
     private static ScreenResult Read(ScreenArea? area, double scale, string unit) =>
         MeasureTool.Tool.Read(
-            new ScreenSpot(new Black(), 0, 0) { Area = area, Scale = scale }, new Dictionary<string, string> { ["unit"] = unit });
+            new ScreenSpot(new Black(), area?.Right - 1 ?? 0, area?.Bottom - 1 ?? 0)
+            {
+                First = area is { } marked ? (marked.Left, marked.Top) : null,
+                Scale = scale,
+            },
+            new Dictionary<string, string> { ["unit"] = unit });
 
     private sealed class Black : IScreenPicture
     {
