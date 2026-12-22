@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using Kitbelt.Core;
+using Kitbelt.Native;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -45,7 +46,7 @@ public sealed partial class PictureEditor : UserControl
     private void Draw()
     {
         var shown = (WriteableBitmap)Picture.Source;
-        _screenshot!.Draw().CopyTo(shown.PixelBuffer);
+        _screenshot!.Draw(NumberPainter.Draw).CopyTo(shown.PixelBuffer);
         shown.Invalidate();
     }
 

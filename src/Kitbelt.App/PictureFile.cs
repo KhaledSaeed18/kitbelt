@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Kitbelt.Core;
+using Kitbelt.Native;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
@@ -40,7 +41,7 @@ internal static class PictureFile
     private static async Task<InMemoryRandomAccessStream> Write(Screenshot screenshot)
     {
         const double dotsPerInch = 96;
-        var pixels = screenshot.Draw();
+        var pixels = screenshot.Draw(NumberPainter.Draw);
         var stream = new InMemoryRandomAccessStream();
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
 
