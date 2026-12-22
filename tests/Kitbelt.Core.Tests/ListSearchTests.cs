@@ -40,6 +40,19 @@ public class ListSearchTests
     }
 
     [Theory]
+    [InlineData("december 7", "a")]
+    [InlineData("27", "b")]
+    [InlineData("2", "")]
+    public void A_whole_search_finds_a_number_in_a_name(string typed, string expected)
+    {
+        ListSection[] days = [new("days", "Per day", [new("a", "Monday, December 7"), new("b", "Sunday, December 27") { Detail = "2 in, 7 out" }])];
+
+        var found = ListSearch.FindWhole(days, typed).SelectMany(section => section.Rows).Select(row => row.Id);
+
+        Assert.Equal(expected, string.Join(' ', found));
+    }
+
+    [Theory]
     [InlineData("", "1 2 3")]
     [InlineData("3000", "1")]
     [InlineData("300", "")]

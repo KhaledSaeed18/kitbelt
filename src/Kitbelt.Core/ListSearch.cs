@@ -10,8 +10,8 @@ public static class ListSearch
         Find(sections, Words(typed), isWhole: false);
 
     /// <summary>
-    /// For a search that was typed to its end. A number has to be a whole port or process then, because 80
-    /// isn't 8080, and the same digits in a command mean nothing.
+    /// For a search that was typed to its end. A number has to be a whole port, process or word of the name
+    /// then, because 80 isn't 8080, and the same digits in a command mean nothing.
     /// </summary>
     public static IReadOnlyList<ListSection> FindWhole(IReadOnlyList<ListSection> sections, string typed) =>
         Find(sections, Words(typed), isWhole: true);
@@ -55,7 +55,13 @@ public static class ListSearch
     private static bool Fits(ListSection section, ListRow row, List<(string Text, bool IsPort)> words, bool isWhole) =>
         words.All(word => HasNumber(row, word.Text, isWhole)
             || (!word.IsPort
-                && (isWhole && word.Text.All(char.IsAsciiDigit) ? HasExactNumber(row, word.Text) : Fits(section, row, word.Text))));
+                && (isWhole && word.Text.All(char.IsAsciiDigit)
+                    ? HasExactNumber(row, word.Text) || NumbersIn(row.Name).Contains(word.Text)
+                    : Fits(section, row, word.Text))));
+
+    /// <summary>Such as the day in "Monday, December 7".</summary>
+    private static IEnumerable<string> NumbersIn(string name) =>
+        name.Split([' ', ',']).Where(part => part.Length > 0 && part.All(char.IsAsciiDigit));
 
     private static bool HasNumber(ListRow row, string word, bool isWhole) =>
         row.Numbers.Any(number => isWhole ? Text(number) == word : Text(number).StartsWith(word, StringComparison.Ordinal));
