@@ -13,17 +13,14 @@ public sealed record StartOptions(string? ToolsFile, ApplicationTheme? Theme, st
 
     /// <summary>Whether it is the folder that a start without options uses.</summary>
     public bool HasUsualSettings =>
-        SettingsFolder.Equals(DefaultSettingsFolder, StringComparison.OrdinalIgnoreCase);
+        SettingsFolder.Equals(Core.SettingsFolder.Usual, StringComparison.OrdinalIgnoreCase);
 
     public static StartOptions From(string[] arguments) => new(
         ValueOf("--tools", arguments),
         Enum.TryParse<ApplicationTheme>(ValueOf("--theme", arguments), ignoreCase: true, out var theme) ? theme : null,
         Path.TrimEndingDirectorySeparator(
-            Path.GetFullPath(ValueOf("--settings", arguments) is { } folder && !string.IsNullOrWhiteSpace(folder) ? folder : DefaultSettingsFolder)),
+            Path.GetFullPath(ValueOf("--settings", arguments) is { } folder && !string.IsNullOrWhiteSpace(folder) ? folder : Core.SettingsFolder.Usual)),
         arguments.Contains(Hidden));
-
-    private static string DefaultSettingsFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Kitbelt");
 
     private static string? ValueOf(string option, string[] arguments)
     {

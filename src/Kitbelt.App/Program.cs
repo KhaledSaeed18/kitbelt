@@ -1,3 +1,4 @@
+using Kitbelt.Core;
 using Kitbelt.Native;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -10,6 +11,7 @@ public static class Program
     private static void Main(string[] arguments)
     {
         var options = StartOptions.From(arguments);
+        SettingsFolder.Current = options.SettingsFolder;
 
         // Kitbelt runs once for each settings folder. Starting it again shows the one that runs.
         using var running = new RunningKitbelt(options.SettingsFolder);
