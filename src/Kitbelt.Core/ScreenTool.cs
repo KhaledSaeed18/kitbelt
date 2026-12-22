@@ -15,6 +15,9 @@ public sealed record ScreenTool : Tool
     /// <summary>What the button on its page says.</summary>
     public required string Start { get; init; }
 
+    /// <summary>Whether the user marks an area, from corner to corner, and not only a pixel.</summary>
+    public bool TakesArea { get; init; }
+
     /// <summary>What a click will do, shown on the page until there is a result.</summary>
     public required string Hint { get; init; }
 }
@@ -26,7 +29,14 @@ public interface IScreenPicture
 }
 
 /// <summary>The pixel the user aims at.</summary>
-public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y);
+public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
+{
+    /// <summary>What is marked so far, for tools that take an area. Null before its first corner.</summary>
+    public ScreenArea? Area { get; init; }
+
+    /// <summary>The display scaling there, 1 for 100%. An area has that of its first corner.</summary>
+    public double Scale { get; init; } = 1;
+}
 
 /// <param name="Text">What a click copies.</param>
 public sealed record ScreenResult(string Text)

@@ -6,6 +6,10 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
     public int Right => Left + Width;
 
     public int Bottom => Top + Height;
+
+    /// <summary>From one pixel to another one, in any direction. Both are a part of it.</summary>
+    public static ScreenArea Between(int x, int y, int otherX, int otherY) =>
+        new(Math.Min(x, otherX), Math.Min(y, otherY), Math.Abs(x - otherX) + 1, Math.Abs(y - otherY) + 1);
 }
 
 /// <summary>

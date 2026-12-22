@@ -72,3 +72,17 @@ public class LoupeLayoutTests
         }
     }
 }
+
+public class ScreenAreaTests
+{
+    [Theory]
+    [InlineData(10, 20, 109, 51)]
+    [InlineData(109, 51, 10, 20)]
+    [InlineData(109, 20, 10, 51)]
+    public void An_area_has_both_of_its_corners_in_any_direction(int x, int y, int otherX, int otherY) =>
+        Assert.Equal(new ScreenArea(10, 20, 100, 32), ScreenArea.Between(x, y, otherX, otherY));
+
+    [Fact]
+    public void One_pixel_is_an_area_too() =>
+        Assert.Equal(new ScreenArea(-5, 3, 1, 1), ScreenArea.Between(-5, 3, -5, 3));
+}
