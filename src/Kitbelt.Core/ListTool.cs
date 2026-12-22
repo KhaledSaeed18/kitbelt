@@ -17,7 +17,17 @@ public sealed record ListTool : Tool
 
     /// <summary>What to say when nothing fits what was typed.</summary>
     public required Func<string, string> NothingFound { get; init; }
+
+    /// <summary>
+    /// For a tool that tells about news while its page isn't open. It gets the options, and returns what to
+    /// ask again and again, or null when the user doesn't want to be told. What it returns is never called
+    /// on the thread of the window.
+    /// </summary>
+    public Func<IReadOnlyDictionary<string, string>, Func<Alert?>?>? Watch { get; init; }
 }
+
+/// <summary>Something that Windows shows in a corner of the screen.</summary>
+public sealed record Alert(string Title, string Text);
 
 /// <param name="Id">Stays the same when the list is read again.</param>
 public sealed record ListSection(string Id, string Name, IReadOnlyList<ListRow> Rows)

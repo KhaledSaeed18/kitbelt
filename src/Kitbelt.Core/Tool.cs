@@ -42,4 +42,8 @@ public record Tool
 /// <summary>Something the user can choose for a tool. The first choice is the default.</summary>
 /// <param name="Id">Its name in the settings file.</param>
 /// <param name="Choices">They are shown and saved as they are written here.</param>
-public sealed record ToolOption(string Id, string Name, params IReadOnlyList<string> Choices);
+public sealed record ToolOption(string Id, string Name, params IReadOnlyList<string> Choices)
+{
+    /// <summary>It is about something that a command in a terminal doesn't do.</summary>
+    public bool IsOnlyForApp { get; init; }
+}
