@@ -80,11 +80,13 @@ public static class SessionsTool
                 [.. same.OrderByDescending(session => session.Since).Select(session => ToRow(session, programs, now))])),
     ];
 
-    /// <summary>Such as "Claude Code in C:\code\shop: input needed".</summary>
-    internal static string Describe(AgentSession session) => string.Concat(
-        session.Agent,
-        session.Folder is { } folder ? $" in {folder}" : "",
-        session is { State: AgentState.NeedsYou, Reason: { } reason } ? $": {reason}" : "");
+    /// <summary>
+    /// Such as "Claude Code: input needed, in C:\code\shop". The folder is last, because it can be cut off.
+    /// </summary>
+    internal static string Describe(AgentSession session) =>
+        session is { State: AgentState.NeedsYou, Reason: { } reason }
+            ? $"{session.Agent}: {reason}{(session.Folder is { } place ? $", in {place}" : "")}"
+            : $"{session.Agent}{(session.Folder is { } folder ? $" in {folder}" : "")}";
 
     private static ListRow ToRow(AgentSession session, Programs programs, DateTime now)
     {

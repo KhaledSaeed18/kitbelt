@@ -34,7 +34,7 @@ public class SessionsToolTests
     [Fact]
     public void Tells_what_a_session_waits_for()
     {
-        Assert.Equal(@"Claude Code in C:\code\shop: input needed", Row(Waiting).Detail);
+        Assert.Equal(@"Claude Code: input needed, in C:\code\shop", Row(Waiting).Detail);
         Assert.Equal(@"Claude Code in C:\code\shop", Row(Waiting with { State = AgentState.Working }).Detail);
         Assert.Equal("Claude Code", Row(Waiting with { Folder = null, Reason = null }).Detail);
     }
@@ -64,7 +64,7 @@ public class SessionsToolTests
     {
         var alerts = new SessionAlerts(alsoDone: false);
 
-        Assert.Equal(new Alert("Fix the cart needs you", @"Claude Code in C:\code\shop: input needed"), alerts.Next([Waiting], Now));
+        Assert.Equal(new Alert("Fix the cart needs you", @"Claude Code: input needed, in C:\code\shop"), alerts.Next([Waiting], Now));
         Assert.Null(alerts.Next([Waiting], Now));
         Assert.Null(alerts.Next([], Now));
         Assert.Null(alerts.Next([Waiting], Now));
