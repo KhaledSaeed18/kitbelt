@@ -19,6 +19,21 @@ public class InputTextTests
     [InlineData("~/none.txt")]
     public void Takes_these_as_files(string path) => Assert.Throws<InputMistake>(() => InputText.FileNamed(path));
 
+    [Fact]
+    public void Says_that_a_folder_is_no_file()
+    {
+        var folder = Directory.CreateDirectory($"{Guid.NewGuid():N}.json");
+
+        try
+        {
+            Assert.Contains("is a folder", Assert.Throws<InputMistake>(() => InputText.FileNamed(folder.Name)).Message);
+        }
+        finally
+        {
+            folder.Delete();
+        }
+    }
+
     [Theory]
     [InlineData("data.json", true)]
     [InlineData("src/data.json", true)]

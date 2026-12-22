@@ -79,8 +79,11 @@ public class KitbeltCommandTests
         Assert.Contains("--indent", ran.Notes);
     }
 
-    [Fact]
-    public void Tells_its_version() => Assert.Matches(@"^kitbelt \d+\.\d+\.\d+", Ran.With("--version").Output);
+    [Theory]
+    [InlineData("--version")]
+    [InlineData("-v")]
+    [InlineData("-V")]
+    public void Tells_its_version(string typed) => Assert.Matches(@"^kitbelt \d+\.\d+\.\d+", Ran.With(typed).Output);
 
     [Fact]
     public void A_new_text_tool_works_without_anything_else()

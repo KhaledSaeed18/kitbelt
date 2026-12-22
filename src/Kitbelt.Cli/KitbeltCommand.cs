@@ -32,7 +32,7 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
                 return Yes;
             }
 
-            if (typed[0] == "--version")
+            if (typed[0].ToLowerInvariant() is "--version" or "-v")
             {
                 terminal.Output.Write($"kitbelt {Version()}\n");
                 return Yes;

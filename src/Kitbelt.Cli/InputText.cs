@@ -27,13 +27,15 @@ internal static partial class InputText
             return new FileInfo(argument);
         }
 
-        if (!IsSurelyPath().IsMatch(argument))
+        var isFolder = Directory.Exists(argument);
+
+        if (!IsSurelyPath().IsMatch(argument) && !(isFolder && MayBeFile(argument)))
         {
             return null;
         }
 
-        throw new InputMistake(Directory.Exists(argument)
-            ? $"{argument} is a folder, not a file."
+        throw new InputMistake(isFolder
+            ? $"{argument} is a folder, not a file. If it is meant as a text, use a pipe."
             : $"There is no file {argument}. If it is meant as a text, use a pipe.");
     }
 
@@ -61,7 +63,7 @@ internal static partial class InputText
     {
         var bytes = ReadBytes(data, name);
 
-        // TextBytes refuses control characters, but logs have colors and old sources have page breaks.
+        // TextBytes refuses most control characters, but old sources have page breaks.
         var text = TextBytes.Read(bytes)?.Text
             ?? (bytes.Contains((byte)0) ? null : ReadUtf8(bytes))
             ?? throw new InputMistake(TextBytes.KindOf(bytes) is { } kind
