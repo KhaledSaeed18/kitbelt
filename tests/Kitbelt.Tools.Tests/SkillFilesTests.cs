@@ -1,3 +1,4 @@
+using System.Runtime.Versioning;
 using Kitbelt.Tools.Agents;
 
 namespace Kitbelt.Tools.Tests;
@@ -54,6 +55,25 @@ public sealed class SkillFilesTests : IDisposable
         Assert.Equal(
             ["h: Claude Code", "a: OpenCode", "d: Codex, OpenCode", "e: Codex", "g: OpenCode"],
             SkillFiles.ForAll(_pc.Homes with { Claude = _pc.PathOf("work") }, _files).Select(Text));
+    }
+
+    [Theory]
+    [InlineData("me/.claude/skills")]
+    [InlineData("me/.config/opencode/skills")]
+    [SupportedOSPlatform("windows")]
+    public void A_folder_that_cant_be_opened_hides_only_itself(string locked)
+    {
+        _pc.Write("me/.claude/skills/a/SKILL.md");
+        _pc.Write("me/.config/opencode/skills/b/SKILL.md");
+        _pc.Write("me/.agents/skills/c/SKILL.md");
+
+        using (_pc.Lock(locked))
+        {
+            var found = SkillFiles.ForAll(_pc.Homes, _files).Select(item => item.Name).ToArray();
+
+            Assert.Contains("c", found);
+            Assert.Equal(2, found.Length);
+        }
     }
 
     [Theory]

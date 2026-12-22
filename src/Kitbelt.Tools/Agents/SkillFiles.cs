@@ -81,6 +81,9 @@ internal static class SkillFiles
     // OpenCode looks no deeper either.
     private const int MaxDepth = 6;
 
+    // One that can't be opened must not hide all others.
+    private static readonly EnumerationOptions WhatCanBeRead = new() { IgnoreInaccessible = true, AttributesToSkip = 0 };
+
     public static IEnumerable<AgentItem> ForAll(AgentHomes homes, SettingsFiles files)
     {
         var claude = Path.Combine(homes.Claude, "skills");
@@ -128,7 +131,7 @@ internal static class SkillFiles
         var root = Path.Combine(folder, "skills");
 
         return Directory.Exists(root)
-            ? Directory.EnumerateFiles(root, "*.md")
+            ? Directory.EnumerateFiles(root, "*.md", WhatCanBeRead)
                 .Order(StringComparer.OrdinalIgnoreCase)
                 .Select(path => Item(path, Path.GetFileNameWithoutExtension(path), files, [OpenCode]))
                 .Concat(Below(root, MaxDepth))
@@ -160,7 +163,7 @@ internal static class SkillFiles
     private static IEnumerable<string> FoldersIn(string folder) =>
         Directory.Exists(folder)
             ? new DirectoryInfo(folder)
-                .EnumerateDirectories()
+                .EnumerateDirectories("*", WhatCanBeRead)
                 .Where(inside => inside.Name[0] != '.'
                     && !inside.Name.Equals(Synced, StringComparison.OrdinalIgnoreCase)
                     && inside.Name != "node_modules"

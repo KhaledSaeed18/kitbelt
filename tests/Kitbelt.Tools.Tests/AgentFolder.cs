@@ -1,3 +1,6 @@
+using System.Runtime.Versioning;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Kitbelt.Tools.Agents;
 
 namespace Kitbelt.Tools.Tests;
@@ -23,6 +26,29 @@ internal sealed class AgentFolder : IDisposable
     }
 
     public AgentPlace Place(string name, bool isStart = true) => new(Directory.CreateDirectory(PathOf(name)).FullName, null, isStart);
+
+    /// <summary>Takes away the right to look into a folder, until the result is disposed.</summary>
+    [SupportedOSPlatform("windows")]
+    public IDisposable Lock(string name)
+    {
+        var folder = new DirectoryInfo(PathOf(name));
+        var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory, AccessControlType.Deny);
+        Change(rights => rights.AddAccessRule(rule));
+
+        return new Unlock(() => Change(rights => rights.RemoveAccessRule(rule)));
+
+        void Change(Action<DirectorySecurity> change)
+        {
+            var rights = folder.GetAccessControl();
+            change(rights);
+            folder.SetAccessControl(rights);
+        }
+    }
+
+    private sealed class Unlock(Action unlock) : IDisposable
+    {
+        public void Dispose() => unlock();
+    }
 
     public void Dispose() => Directory.Delete(_root, recursive: true);
 }
