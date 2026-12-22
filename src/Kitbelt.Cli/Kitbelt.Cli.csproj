@@ -5,6 +5,15 @@
     <RootNamespace>Kitbelt.Cli</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <Version>0.1.0</Version>
+    <!-- .NET puts its tools in a folder that is on the PATH already. -->
+    <PackAsTool>true</PackAsTool>
+    <PackageId>Kitbelt.Cli</PackageId>
+    <!-- The minutes until now make each package newer than the last one, or .NET would keep the old one. -->
+    <PackageVersion>$(Version).$([MSBuild]::Divide($([System.DateTime]::UtcNow.Ticks), 600000000))</PackageVersion>
+    <Description>The tools of Kitbelt in a terminal</Description>
+    <Authors>KhaledSaeed18</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../artifacts</PackageOutputPath>
     <!-- It only helps programs that run for long. -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
   </PropertyGroup>
