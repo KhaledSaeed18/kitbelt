@@ -33,6 +33,25 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Text="Turn off the tools you don't need. They leave the menu, the home page and search."
                 TextWrapping="Wrap" />
+            <TextBlock
+                Margin="0,16,0,8"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="A script in any language can be a tool too, with its own page and shortcut."
+                TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Click="NewTool_Click" Content="New tool" />
+                <Button
+                    AutomationProperties.Name="Open the folder with your own tools"
+                    Click="OpenFolder_Click"
+                    Content="Open folder" />
+            </StackPanel>
+            <TextBlock
+                x:Name="OwnProblem"
+                Margin="0,8,0,0"
+                AutomationProperties.LiveSetting="Assertive"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
 
             <ItemsControl x:Name="Groups" IsTabStop="False">
                 <ItemsControl.ItemTemplate>

@@ -176,6 +176,14 @@ public sealed partial class ToolTiles : UserControl
 
         menu.Items.Add(new MenuFlyoutSeparator());
         menu.Items.Add(customize);
+
+        if (tool.Folder is { } folder)
+        {
+            var open = new MenuFlyoutItem { Icon = new SymbolIcon(Symbol.Folder), Text = "Open folder" };
+            open.Click += (_, _) => FolderWindow.Open(folder);
+            menu.Items.Add(open);
+        }
+
         menu.ShowAt(sender, options);
         e.Handled = true;
     }

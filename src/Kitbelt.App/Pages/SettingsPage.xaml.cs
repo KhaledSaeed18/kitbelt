@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Kitbelt.Controls;
 using Kitbelt.Core;
+using Kitbelt.Tools.Own;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -11,6 +12,7 @@ public sealed partial class SettingsPage : Page
 {
     private readonly ToolArrangement _arrangement = App.Toolbox.Arrangement;
     private SettingsGroup[] _groups = [];
+    private bool _isWindowOpen;
 
     public SettingsPage()
     {
@@ -87,7 +89,73 @@ public sealed partial class SettingsPage : Page
     }
 
     private async void Customize_Click(object sender, RoutedEventArgs e) =>
-        await new ToolDialog(((SettingsRow)((Button)sender).Tag).Tool) { XamlRoot = XamlRoot }.ShowAsync();
+        await ShowWindow(new ToolDialog(((SettingsRow)((Button)sender).Tag).Tool) { XamlRoot = XamlRoot });
+
+    /// <summary>Asks for what a tool needs, and then shows its folder, because the script goes there.</summary>
+    private async void NewTool_Click(object sender, RoutedEventArgs e)
+    {
+        string? folder = null;
+        var draft = new TextDraft("New tool", "", "Such as Make a slug", "", Save)
+        {
+            LineName = "Command",
+            TextHint = "Such as slug.js, or node slug.js",
+        };
+
+        await ShowWindow(new TextDialog(draft, XamlRoot));
+
+        if (folder is not null)
+        {
+            Tell(FolderWindow.Open(folder));
+        }
+
+        string? Save(string name, string run)
+        {
+            var builtIn = _arrangement.All.Where(tool => tool.Folder is null);
+            (folder, var problem) = OwnTools.Add(OwnTools.FolderIn(SettingsFolder.Current), name, run, builtIn);
+            return problem;
+        }
+    }
+
+    private void OpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var folder = OwnTools.FolderIn(SettingsFolder.Current);
+
+        try
+        {
+            Directory.CreateDirectory(folder);
+            Tell(FolderWindow.Open(folder));
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
+        {
+            Tell(problem.Message);
+        }
+    }
+
+    private void Tell(string? problem)
+    {
+        OwnProblem.Text = problem ?? "";
+        OwnProblem.Visibility = WhenAny(OwnProblem.Text);
+    }
+
+    /// <summary>Two windows at once would end the app, and a button can be pressed twice.</summary>
+    private async Task ShowWindow(ContentDialog window)
+    {
+        if (_isWindowOpen)
+        {
+            return;
+        }
+
+        _isWindowOpen = true;
+
+        try
+        {
+            await window.ShowAsync();
+        }
+        finally
+        {
+            _isWindowOpen = false;
+        }
+    }
 }
 
 public sealed record SettingsGroup(string Name, IReadOnlyList<SettingsRow> Rows);
