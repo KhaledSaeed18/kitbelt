@@ -88,6 +88,16 @@ public class SessionsToolTests
     }
 
     [Fact]
+    public void Tells_once_about_a_session_that_is_open_twice()
+    {
+        var alerts = new SessionAlerts(alsoDone: false);
+        AgentSession[] both = [Waiting, Waiting with { State = AgentState.Idle }];
+
+        Assert.NotNull(alerts.Next(both, Now));
+        Assert.Null(alerts.Next(both, Now));
+    }
+
+    [Fact]
     public void Is_silent_about_sessions_that_were_idle_from_the_start() =>
         Assert.Null(new SessionAlerts(alsoDone: true).Next([Waiting with { State = AgentState.Idle }], Now));
 

@@ -67,9 +67,7 @@ public static class SessionsTool
     internal static IReadOnlyList<ListSection> List(IReadOnlyList<AgentSession> sessions, Programs programs, DateTime now) =>
     [
         .. sessions
-            // The same session can be open twice.
-            .OrderBy(session => session.State)
-            .DistinctBy(session => session.Id)
+            .Once()
             .GroupBy(session => session.State)
             .Select(same => new ListSection(
                 same.Key.ToString(),

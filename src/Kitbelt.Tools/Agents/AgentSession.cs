@@ -18,3 +18,10 @@ internal sealed record AgentSession(string Id, string Agent, AgentState State, s
     /// <summary>The number of its process, when that is known.</summary>
     public int? Process { get; init; }
 }
+
+internal static class AgentSessions
+{
+    /// <summary>The same session can be open twice. The one that needs the user most counts.</summary>
+    public static IEnumerable<AgentSession> Once(this IEnumerable<AgentSession> sessions) =>
+        sessions.OrderBy(session => session.State).DistinctBy(session => session.Id);
+}

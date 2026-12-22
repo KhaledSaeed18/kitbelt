@@ -16,7 +16,7 @@ internal sealed class SessionAlerts(bool alsoDone)
     {
         var news = new List<(AgentSession Session, string What)>();
 
-        foreach (var session in sessions)
+        foreach (var session in sessions.Once())
         {
             var isKnown = _before.TryGetValue(session.Id, out var before);
 
