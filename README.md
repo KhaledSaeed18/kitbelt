@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 21 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 22 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -348,6 +348,19 @@ are in where it is.
 </details>
 
 <details>
+<summary><b>Screenshot</b> takes a picture of a window or any part of the screen, to draw on, copy or save.</summary>
+
+- Click a window, or drag over an area. The picture is copied at once, and its page shows it. A click on the empty desktop
+  takes the whole screen.
+- **Arrow** and **Number** point out what matters. The numbers count up by themselves.
+- **Hide** covers what nobody should see. It isn't a blur, which can sometimes be undone: only the average color of the area
+  is left. Then press **Copy** again, because the first copy still shows everything.
+- **Undo** takes back the last step, and **Save** makes a PNG file.
+- It takes what can be seen, so a window that is partly covered stays covered. Kitbelt itself is never in the picture.
+
+</details>
+
+<details>
 <summary><b>Text from screen</b> copies text that can't be selected, such as in a picture or a video.</summary>
 
 - Drag over the text, or click two corners around it. The text is copied, and the page shows all of it.
@@ -394,6 +407,8 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs a tool of your own |
 | <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
+| <kbd>Space</kbd> | marks the first corner of a screenshot, <kbd>Enter</kbd> the other one |
+| <kbd>Ctrl</kbd>+<kbd>Z</kbd> | takes back what you drew last on a screenshot |
 | <kbd>Esc</kbd> | stops aiming at the screen |
 
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the

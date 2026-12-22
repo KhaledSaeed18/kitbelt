@@ -26,6 +26,7 @@ report a barrier. A barrier is a bug.
 - The `kitbelt` command hasn't been tested with a screen reader either.
 - High contrast was tested with one dark theme of Windows, not with the light one.
 - The tools for the screen show a picture of the screen, which a screen reader can't describe.
+- A screenshot can be taken, copied and saved with the keyboard, but arrows, numbers and hidden parts need a pointer.
 - The size of the text can't be set in Kitbelt itself, only in Windows.
 - The interface is only in English.
 
