@@ -171,7 +171,11 @@ public sealed partial class MainWindow : Window
         {
             Show(typeof(SettingsPage), Settings);
         }
-        else if (args.InvokedItemContainer.Tag is ToolGroup group)
+        else if (args.InvokedItemContainer is not { } item)
+        {
+            // Windows also raises it when the selected item leaves the menu, and then there is none.
+        }
+        else if (item.Tag is ToolGroup group)
         {
             Show(typeof(GroupPage), group);
         }
