@@ -85,9 +85,7 @@ public static class RegexTool
 
         try
         {
-            return typed.Replacement is { } replacement
-                ? Replace(regex, input.Text, replacement)
-                : Find(regex, input.Text, onlyMatches: input.Options[Show] == OnlyMatches);
+            return Search(regex);
         }
         catch (RegexMatchTimeoutException)
         {
@@ -98,6 +96,21 @@ public static class RegexTool
         {
             return AboutAll(
                 $"This finds too much to show. Kitbelt stops at {Number(MaxMatches)} matches, or when the result gets too long. Showing only the matches needs less room.");
+        }
+
+        TextResult Search(Regex pattern)
+        {
+            try
+            {
+                return typed.Replacement is { } replacement
+                    ? Replace(pattern, input.Text, replacement)
+                    : Find(pattern, input.Text, onlyMatches: input.Options[Show] == OnlyMatches);
+            }
+            catch (ArgumentOutOfRangeException) when (!pattern.Options.HasFlag(RegexOptions.Compiled))
+            {
+                // With rare patterns .NET finds a group that ends before it starts. Compiled ones don't.
+                return Search(new Regex(typed.Pattern, pattern.Options | RegexOptions.Compiled, MaxForOne));
+            }
         }
     }
 

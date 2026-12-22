@@ -217,6 +217,15 @@ public class RegexToolTests
         Assert.True(Find("a").IsNo);
     }
 
+    [Fact]
+    public void Finds_groups_that_dotnet_gets_wrong()
+    {
+        var result = Run(@".*(?<n1>\w{1,2}\d?(.?)*?){2}", "1\n\nbc");
+
+        Assert.Null(result.Problem);
+        Assert.Equal("1 match", result.Note);
+    }
+
     /// <summary>Pieces that mean something in a pattern, in any order.</summary>
     [Fact]
     public void Survives_random_patterns()
