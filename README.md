@@ -103,8 +103,9 @@ you type. What you paste stays on your PC and is never saved.
 
 - It reads what programs and people write, such as `1766188800`, `Sun, 20 Dec 2026 09:30:00 GMT`,
   `9 pm Tokyo`, `tomorrow 15:00` or `now`.
-- Type a city above the boxes to see the same moment there. Letters such as `EST`, `CET` or `JST` work too,
-  but not `BST` or `IST`, which stand for more than one zone.
+- Type a city above the boxes to see the same moment there. A country works too when all of it has the same
+  time, such as `India`, and so do letters such as `EST`, `CET` or `JST`, but not `BST` or `IST`, which stand
+  for more than one zone.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - 12 digits such as `202612201530` are read as milliseconds, and it says so. Write `20261220T1530` for the date.
 - The time zones come from Windows, so they are as up to date as your PC.
@@ -416,8 +417,8 @@ A shortcut opens its tool from any app, also while Kitbelt's window is closed. C
 the keys, such as Ctrl+Alt+J. Keys that another app or tool already has are refused, and so are those that
 most apps need themselves, such as Ctrl+C. The shortcut for search is under **Settings**.
 
-**Settings**, at the bottom of the menu, lists every tool with a switch. A tool that is off is in neither
-the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
+**Settings**, at the bottom of the menu and in search, lists every tool with a switch. A tool that is off is
+in neither the menu, the home page nor search. It keeps its pin, its options and its shortcut for when you
 turn it on again.
 
 ### The look
