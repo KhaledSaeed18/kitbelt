@@ -122,6 +122,12 @@ internal sealed class Shell
     /// </summary>
     private void Open(Tool tool)
     {
+        if (tool is BackgroundTool { StartsWhenOpened: true } background)
+        {
+            Switch(background);
+            return;
+        }
+
         if (tool is not ScreenTool screen)
         {
             ShowWindow();
@@ -138,6 +144,29 @@ internal sealed class Shell
                 ShowWindow();
             }
         });
+    }
+
+    /// <summary>
+    /// Turns it on, or off when it is opened again. On Kitbelt's own page it stays on, or else nobody
+    /// could get to its options meanwhile.
+    /// </summary>
+    private void Switch(BackgroundTool tool)
+    {
+        var background = App.Toolbox.Background;
+
+        if (!background.On.Contains(tool))
+        {
+            background.Start(tool, tool.Ends[0]);
+
+            if (background.Problem is not null)
+            {
+                ShowWindow();
+            }
+        }
+        else if (!MainWindow.IsInFront)
+        {
+            background.Stop(tool);
+        }
     }
 
     private void Open(Shortcut shortcut)

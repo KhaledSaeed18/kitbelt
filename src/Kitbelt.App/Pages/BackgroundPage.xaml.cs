@@ -48,6 +48,9 @@ public sealed partial class BackgroundPage : Page
         SetText(Problem, problem ?? "");
         StatusDetail.Visibility = detail is null ? Visibility.Collapsed : Visibility.Visible;
         StopButton.Visibility = StatusDetail.Visibility;
+
+        // With only one way to turn it on, there is nothing to change to meanwhile.
+        Ends.Visibility = detail is not null && _tool.Ends.Count == 1 ? Visibility.Collapsed : Visibility.Visible;
         Problem.Visibility = problem is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
