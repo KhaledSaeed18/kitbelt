@@ -230,6 +230,14 @@ public class HashToolTests
     [InlineData("crc32:3610a686")]
     public void Knows_a_short_hash(string field) => Assert.Equal("Matches CRC-32", Run("hello", field).Note);
 
+    // About one in 2,000 starts like a number in hex.
+    [Theory]
+    [InlineData("text91", "0XvMjyY85D0IOV02m3YWOTH1qlrfdWElHNkFwfIZYcw=")]
+    [InlineData("text698", "0xniCz6Ox9HyRV5jgG2uETvilJ/3NikDw4jcg4K+BvA=")]
+    [InlineData("text91", "sha256-0XvMjyY85D0IOV02m3YWOTH1qlrfdWElHNkFwfIZYcw=")]
+    public void Knows_a_hash_in_Base64_that_starts_with_0x(string text, string field) =>
+        Assert.Equal("Matches SHA-256", Run(text, field).Note);
+
     private static TextResult Run(
         string text,
         string field = "",

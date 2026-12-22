@@ -174,8 +174,11 @@ public static partial class HashTool
         return null;
     }
 
-    /// <summary>The = that ends a short hash in Base64 has nothing behind it but another one.</summary>
-    [GeneratedRegex("^([A-Za-z0-9]{2,12}(-[0-9]{1,3})?[:=-](?![=]|$))?(0[xX])?")]
+    /// <summary>
+    /// The = that ends a short hash in Base64 has nothing behind it but another one. A hash in Base64 can start
+    /// with 0x too, so that only goes away in front of hex.
+    /// </summary>
+    [GeneratedRegex("^([A-Za-z0-9]{2,12}(-[0-9]{1,3})?[:=-](?![=]|$))?(0[xX](?=[0-9A-Fa-f]+$))?")]
     private static partial Regex NamedHash();
 
     [GeneratedRegex("^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){3,}$")]
