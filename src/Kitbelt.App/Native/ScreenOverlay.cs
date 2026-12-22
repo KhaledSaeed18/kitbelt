@@ -389,7 +389,7 @@ internal sealed class ScreenOverlay
 
         if (_aim == ScreenAim.Part)
         {
-            return _read(new ScreenSpot(_picture, _x, _y) { Parts = PartsThere(), Scale = _scale });
+            return _read(new ScreenSpot(_picture, _x, _y) { Parts = PartsThere(), Window = HighestThere()?.Area, Scale = _scale });
         }
 
         var marked = Marked();

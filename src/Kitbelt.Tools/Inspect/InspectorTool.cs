@@ -26,20 +26,16 @@ public static class InspectorTool
 
     private static ScreenResult Read(ScreenSpot spot, IReadOnlyDictionary<string, string> options)
     {
-        if (spot.Parts is not { } parts)
-        {
-            return new("") { Problem = "Reading this window" };
-        }
-
-        if (Smallest(parts.Where(part => part.Area.Contains(spot.X, spot.Y))) is not { } part)
-        {
-            return new("") { Problem = "Nothing is described here" };
-        }
-
         var scale = ScreenUnit.Of(spot, options);
+
+        if (spot.Parts is not { } parts || Smallest(parts.Where(part => part.Area.Contains(spot.X, spot.Y))) is not { } part)
+        {
+            return OnlyWindow(spot, scale);
+        }
+
         var gaps = PartGaps.Around(part, parts);
         var name = Shorten(part.Name);
-        var size = $"{ScreenUnit.Write(part.Area.Width / scale)} × {ScreenUnit.Write(part.Area.Height / scale)}";
+        var size = SizeOf(part.Area, scale);
         List<ScreenValue> values = [new("Size", size), new("Role", part.Role) { IsToCopy = false }];
 
         if (name.Length > 0)
@@ -63,6 +59,27 @@ public static class InspectorTool
             Gaps = [.. gaps.Where(gap => gap.Pixels > 0).Select(gap => new ScreenGap(gap.Line, ScreenUnit.Write(gap.Pixels / scale)))],
         };
     }
+
+    /// <summary>An app that hangs says nothing, but Windows knows how large its window is.</summary>
+    private static ScreenResult OnlyWindow(ScreenSpot spot, double scale)
+    {
+        if (spot.Window is not { } window)
+        {
+            return new("") { Problem = "Nothing is described here" };
+        }
+
+        var size = SizeOf(window, scale);
+
+        return new(size)
+        {
+            Remark = spot.Parts is null ? "window, still reading" : "only the window",
+            Values = [new("Size", size), new("Role", "window") { IsToCopy = false }],
+            Marked = window,
+        };
+    }
+
+    private static string SizeOf(ScreenArea area, double scale) =>
+        $"{ScreenUnit.Write(area.Width / scale)} × {ScreenUnit.Write(area.Height / scale)}";
 
     private static string Describe(PartGap gap)
     {

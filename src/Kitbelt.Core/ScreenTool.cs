@@ -74,7 +74,10 @@ public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
     /// <summary>From the first pixel to this one.</summary>
     public ScreenArea? Area => First is { } first ? ScreenArea.Between(first.X, first.Y, X, Y) : null;
 
-    /// <summary>The window there, or the whole screen where there is none. Only for tools that take windows.</summary>
+    /// <summary>
+    /// The window there. For tools that take windows it is the whole screen where there is none, and for those
+    /// that take parts it is null then.
+    /// </summary>
     public ScreenArea? Window { get; init; }
 
     /// <summary>

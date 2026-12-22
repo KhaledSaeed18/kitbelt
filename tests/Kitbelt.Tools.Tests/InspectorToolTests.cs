@@ -79,9 +79,24 @@ public class InspectorToolTests
     [Fact]
     public void Without_a_part_there_is_nothing_to_copy()
     {
-        Assert.Equal("Reading this window", Read(5, 5, null).Problem);
         Assert.Equal("Nothing is described here", Read(5, 5, []).Problem);
         Assert.Equal("", Read(5, 5, []).Text);
+    }
+
+    [Theory]
+    [InlineData(true, "still reading")]
+    [InlineData(false, "only the window")]
+    public void A_window_that_says_nothing_still_has_a_size(bool isReading, string remark)
+    {
+        var spot = new ScreenSpot(new Black(), 5, 5) { Parts = isReading ? null : [], Window = new(0, 0, 400, 300), Scale = 2 };
+
+        var result = InspectorTool.Tool.Read(spot, new Dictionary<string, string> { ["unit"] = "Pixels of the screen" });
+
+        Assert.Equal("400 × 300", result.Text);
+        Assert.Null(result.Problem);
+        Assert.Contains(remark, result.Remark);
+        Assert.Equal(spot.Window, result.Marked);
+        Assert.Equal("window", Value(result, "Role"));
     }
 
     [Fact]
