@@ -59,7 +59,16 @@ internal sealed class LoupeWindow : IDisposable
                 DispatchMessageW(ref message);
             }
 
-            Show();
+            if (ScreenAiming.IsOn)
+            {
+                // Screen tools have a zoomed-in view of their own, in the same place.
+                const int hide = 0;
+                ShowWindow(_window, hide);
+            }
+            else
+            {
+                Show();
+            }
 
             // Waits until the screen shows the next picture. It can't when the screen is off or locked.
             if (DwmFlush() != 0)
@@ -211,6 +220,9 @@ internal sealed class LoupeWindow : IDisposable
     private static extern nint CreateWindowExW(
         uint extendedStyle, string className, string name, uint style,
         int x, int y, int width, int height, nint parent, nint menu, nint instance, nint value);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(nint window, int how);
 
     [DllImport("user32.dll")]
     private static extern bool DestroyWindow(nint window);

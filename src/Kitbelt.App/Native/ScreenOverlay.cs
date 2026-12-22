@@ -110,6 +110,7 @@ internal sealed class ScreenOverlay
         try
         {
             _open = new ScreenOverlay(picture, aim, read, pick, note);
+            ScreenAiming.IsOn = true;
         }
         catch
         {
@@ -449,6 +450,7 @@ internal sealed class ScreenOverlay
         }
 
         _open = null;
+        ScreenAiming.IsOn = false;
         DestroyWindow(_window);
         _picture.Dispose();
     }
