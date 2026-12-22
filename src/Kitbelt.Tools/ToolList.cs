@@ -12,6 +12,7 @@ using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
+using Kitbelt.Tools.Prompts;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.Yaml;
 
@@ -39,5 +40,6 @@ public static class ToolList
         SessionsTool.Tool,
         UsageTool.Tool,
         AgentFilesTool.Tool,
+        PromptsTool.Tool,
     ];
 }
