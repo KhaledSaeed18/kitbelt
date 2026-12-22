@@ -95,6 +95,7 @@ internal static class McpServers
             return openCode;
         }
 
+        var settings = ClaudeSettings.For(place, homes, files).ToArray();
         var project = files.Read(homes.ClaudeState, ClaudeState.From)?.Value?.Projects.GetValueOrDefault(place.Folder);
         var shared = Path.Combine(place.Folder, ".mcp.json");
         var servers = files.Read(shared, text => new ServerFile(McpServer.In(SettingsFiles.Json(text).ValueOf("mcpServers"))));
@@ -102,10 +103,14 @@ internal static class McpServers
         return
         [
             .. Items(homes.ClaudeState, Claude, SwitchOff(project?.Servers, project?.Off), null),
-            .. Items(shared, Claude, SwitchOff(servers?.Value?.Servers, project?.OffInFile), servers?.Problem),
+            .. Items(shared, Claude, SwitchOff(servers?.Value?.Servers, OffInFile()), servers?.Problem),
             .. ForCodex(Path.Combine(place.Folder, ".codex"), files),
             .. openCode,
         ];
+
+        // Any settings file can switch one off, and none can undo it.
+        IReadOnlySet<string> OffInFile() =>
+            settings.Select(file => file.Value?.OffServers).Append(project?.OffInFile).OfType<IReadOnlySet<string>>().SelectMany(names => names).ToHashSet();
     }
 
     private static IEnumerable<AgentItem> ForCodex(string folder, SettingsFiles files)

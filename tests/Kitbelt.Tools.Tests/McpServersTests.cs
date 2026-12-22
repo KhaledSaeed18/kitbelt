@@ -76,6 +76,18 @@ public sealed class McpServersTests : IDisposable
         Assert.Equal(["a: Claude Code"], ForAll());
     }
 
+    [Theory]
+    [InlineData("me/.claude/settings.json")]
+    [InlineData("me/shop/.claude/settings.json")]
+    [InlineData("me/shop/.claude/settings.local.json")]
+    public void Any_settings_file_can_switch_a_server_of_a_project_off(string file)
+    {
+        _pc.Write("me/shop/.mcp.json", """{"mcpServers": {"a": {"command": "npx"}, "b": {}}}""");
+        _pc.Write(file, """{"disabledMcpjsonServers": ["a", 5]}""");
+
+        Assert.Equal(["a: Claude Code, starts npx, off", "b: Claude Code"], In("me/shop"));
+    }
+
     [Fact]
     public void Reads_the_servers_of_opencode()
     {

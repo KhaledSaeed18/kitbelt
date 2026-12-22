@@ -42,10 +42,38 @@ public sealed class AgentSecretsTests : IDisposable
         http_headers_helper = "echo SECRET-1"
         [mcp_servers.remote.oauth]
         client_secret = "SECRET-1"
+        [[hooks.PreToolUse]]
+        matcher = "Bash"
+        [[hooks.PreToolUse.hooks]]
+        type = "command"
+        command = "python check.py --key SECRET-1"
+        command_windows = "KEY=SECRET-1 python"
+        statusMessage = "SECRET-1"
+        [hooks.state.SECRET-1]
+        trusted_hash = "SECRET-1"
         """;
 
     // The remembered files are in a tuple, which has fields.
     private static readonly JsonSerializerOptions WithFields = new() { IncludeFields = true };
+
+    private const string Hooks = """
+        {
+          "PreToolUse": [
+            {"matcher": "Bash", "SECRET-1": "SECRET-1", "hooks": [
+              {"type": "command", "command": "python check.py --key SECRET-1", "statusMessage": "SECRET-1", "if": "Bash(SECRET-1)"},
+              {"type": "command", "command": "KEY=SECRET-1 ./check.sh"},
+              {"type": "command", "command": "node", "args": ["SECRET-1"], "commandWindows": "KEY=SECRET-1 node", "command_windows": "node SECRET-1"},
+              {"type": "http", "url": "https://SECRET-1@hooks.example.com/SECRET-1", "headers": {"Authorization": "SECRET-1"}},
+              {"type": "prompt", "prompt": "SECRET-1", "model": "SECRET-1"},
+              {"type": "mcp_tool", "server": "scanner", "tool": "SECRET-1", "input": {"key": "SECRET-1"}},
+              {"type": "SECRET-1", "command": ["SECRET-1"]}
+            ]},
+            {"matcher": "Bash(curl -H SECRET-1)", "hooks": [{"command": "npx"}]},
+            "SECRET-1"
+          ],
+          "Stop": "SECRET-1"
+        }
+        """;
 
     private const string OpenCodeServers = """
           "local": {"type": "local", "command": ["npx", "-y", "SECRET-1", "--key=SECRET-1"], "environment": {"KEY": "SECRET-1"}, "cwd": "SECRET-1"},
@@ -63,7 +91,7 @@ public sealed class AgentSecretsTests : IDisposable
     {
         WriteAll();
 
-        AssertNoSecrets(expectedServers: 33);
+        AssertNoSecrets(expectedServers: 33, expectedHooks: 42);
     }
 
     [Fact]
@@ -81,7 +109,7 @@ public sealed class AgentSecretsTests : IDisposable
                 File.WriteAllText(path, round % 2 == 0 ? text[..at] : text[..at] + "\"}]=,:"[random.Next(6)] + text[(at + 1)..]);
             }
 
-            AssertNoSecrets(expectedServers: 0);
+            AssertNoSecrets(expectedServers: 0, expectedHooks: 0);
         }
     }
 
@@ -101,17 +129,29 @@ public sealed class AgentSecretsTests : IDisposable
             ("me/shop/.opencode/opencode.json", $$"""{"mcp": {"servers": { {{OpenCodeServers}} } } }"""),
             ("me/.codex/config.toml", CodexConfig),
             ("me/shop/.codex/config.toml", CodexConfig),
+            ("me/.codex/hooks.json", $$"""{"description": "SECRET-1", "hooks": {{Hooks}} }"""),
+            ("me/shop/.codex/hooks.json", $$"""{"hooks": {{Hooks}} }"""),
+            ("me/.claude/settings.json", $$"""{"env": {"KEY": "SECRET-1"}, "apiKeyHelper": "SECRET-1", "hooks": {{Hooks}} }"""),
+            ("me/shop/.claude/settings.json", $$"""{"env": {"KEY": "SECRET-1"}, "hooks": {{Hooks}} }"""),
+            ("me/shop/.claude/settings.local.json", $$"""{"hooks": {{Hooks}} }"""),
         }.ToDictionary(file => _pc.Write(file.Name, file.Text), file => file.Text);
     }
 
-    private void AssertNoSecrets(int expectedServers)
+    private void AssertNoSecrets(int expectedServers, int expectedHooks)
     {
         var files = new SettingsFiles();
         var place = _pc.Place("me/shop");
-        AgentItem[] items = [.. McpServers.ForAll(_pc.Homes, files), .. McpServers.In(place, _pc.Homes, files)];
+        AgentItem[] items =
+        [
+            .. McpServers.ForAll(_pc.Homes, files),
+            .. McpServers.In(place, _pc.Homes, files),
+            .. HookFiles.ForAll(_pc.Homes, files),
+            .. HookFiles.In(place, _pc.Homes, files),
+        ];
 
         Assert.All(items, item => Assert.DoesNotContain(Secret, $"{item} {string.Join(' ', item.Agents)}", StringComparison.OrdinalIgnoreCase));
         Assert.True(items.Count(item => item.Kind == AgentItemKind.Server) >= expectedServers);
+        Assert.True(items.Count(item => item.Kind == AgentItemKind.Hook) >= expectedHooks);
         AssertNotRemembered(files);
     }
 
