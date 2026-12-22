@@ -15,8 +15,15 @@ internal sealed class CodexUsage
 
     private sealed class Log(string path) : UsageLog(path)
     {
+        // A session that goes on from another one begins with a copy of it, all written at once and with new
+        // times. No answer of its own comes that early.
+        private static readonly TimeSpan CopyTime = TimeSpan.FromSeconds(1);
+
         private readonly List<AgentAnswer> _answers = [];
-        private string _id = path;
+
+        // A session has a second log when it was taken back to an earlier point.
+        private readonly string _name = Path.GetFileName(path);
+
         private DateTime _started;
         private TokenUse _before;
 
@@ -38,7 +45,6 @@ internal sealed class CodexUsage
             if (isStart && entry.TextOf("type") == "session_meta")
             {
                 Folder = AgentFiles.Folder(payload.TextOf("cwd"));
-                _id = payload.TextOf("id") ?? _id;
                 _started = time;
             }
             else if (payload.TextOf("type") == "token_count"
@@ -46,17 +52,17 @@ internal sealed class CodexUsage
                 && info.ValueKind == JsonValueKind.Object
                 && UseIn(info, "total_token_usage") is { } total)
             {
-                // After the memory of a session was cut down, some versions count from the start again.
-                var use = total.In < _before.In || total.Out < _before.Out || total.Cached < _before.Cached
+                // The first total can include that of the session it goes on from. And after the memory of a
+                // session was cut down, some versions count from the start again.
+                var use = _before == default || total.In < _before.In || total.Out < _before.Out || total.Cached < _before.Cached
                     ? UseIn(info, "last_token_usage") ?? total
                     : new TokenUse(total.In - _before.In, total.Out - _before.Out, total.Cached - _before.Cached);
 
                 _before = total;
 
-                // A session that goes on from another one begins with a copy of it, which was counted there.
-                if (use != default && time >= _started)
+                if (use != default && time >= _started + CopyTime)
                 {
-                    _answers.Add(new AgentAnswer($"codex {_id} {_answers.Count}", "Codex", Folder, time, use));
+                    _answers.Add(new AgentAnswer($"codex {_name} {_answers.Count}", "Codex", Folder, time, use));
                 }
             }
         }

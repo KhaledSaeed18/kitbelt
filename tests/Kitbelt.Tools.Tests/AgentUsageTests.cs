@@ -101,7 +101,7 @@ public sealed class AgentUsageTests : IDisposable
     {
         Write(
             "sessions/2026/12/22/rollout-1.jsonl",
-            CodexStart(Noon),
+            CodexStart(Noon.AddMinutes(-1)),
             Codex(Noon, 100, 60, 5),
             Codex(Noon, 100, 60, 5),
             """{"timestamp":"2026-12-22T12:00:00Z","type":"event_msg","payload":{"type":"token_count","info":null}}""",
@@ -123,6 +123,37 @@ public sealed class AgentUsageTests : IDisposable
 
         Assert.Equal(new TokenUse(50, 1, 0), Assert.Single(new CodexUsage().Read(_folder, LongAgo)).Use);
     }
+
+    [Fact]
+    public void Counts_a_copied_codex_session_once_when_the_copy_has_new_times()
+    {
+        Write("sessions/2026/12/22/rollout-1.jsonl", CodexStart(Noon.AddHours(-2)), Codex(Noon.AddHours(-1), 100, 60, 5));
+        Write("sessions/2026/12/22/rollout-2.jsonl", CodexStart(Noon), Codex(Noon.AddMilliseconds(3), 100, 60, 5), Codex(Noon.AddMinutes(1), 150, 60, 6));
+
+        Assert.Equal([new TokenUse(40, 5, 60), new TokenUse(50, 1, 0)], Uses());
+    }
+
+    [Fact]
+    public void Counts_only_the_new_answer_when_the_total_goes_on_from_another_codex_session()
+    {
+        Write("sessions/2026/12/22/rollout-1.jsonl", CodexStart(Noon.AddHours(-2)), Codex(Noon.AddHours(-1), 9_000, 6_000, 500));
+        Write(
+            "sessions/2026/12/22/rollout-2.jsonl",
+            CodexStart(Noon),
+            Codex(Noon.AddMinutes(1), 9_100, 6_060, 505).Replace(
+                """
+                "last_token_usage":{"input_tokens":9100,"cached_input_tokens":6060,"output_tokens":505}
+                """,
+                """
+                "last_token_usage":{"input_tokens":100,"cached_input_tokens":60,"output_tokens":5}
+                """),
+            Codex(Noon.AddMinutes(2), 9_150, 6_060, 506));
+
+        Assert.Equal([new TokenUse(3_000, 500, 6_000), new TokenUse(40, 5, 60), new TokenUse(50, 1, 0)], Uses());
+    }
+
+    private IEnumerable<TokenUse> Uses() =>
+        new CodexUsage().Read(_folder, LongAgo).DistinctBy(answer => answer.Id).OrderBy(answer => answer.Time).Select(answer => answer.Use);
 
     [Fact]
     public void Reads_the_answers_of_opencode()
