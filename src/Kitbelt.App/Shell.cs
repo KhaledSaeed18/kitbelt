@@ -83,6 +83,7 @@ internal sealed class Shell
         App.Toolbox.ShortcutChosen += SaveShortcut;
         App.Toolbox.LookChosen += SaveLook;
         App.Toolbox.ToolOpened += Open;
+        App.Toolbox.SettingsOpened += ShowWindow;
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
 

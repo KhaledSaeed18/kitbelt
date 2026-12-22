@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="Kitbelt.Pages.SettingsPage"
+    AutomationProperties.Name="Settings"
+    UseSystemFocusVisuals="False"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:Kitbelt.Controls"

@@ -31,6 +31,21 @@ public sealed partial class SettingsPage : Page
         };
     }
 
+    /// <summary>After search opened the page, so the next Tab goes into it.</summary>
+    public void TakeFocus()
+    {
+        IsTabStop = true;
+
+        if (IsLoaded)
+        {
+            Focus(FocusState.Programmatic);
+        }
+        else
+        {
+            Loaded += (_, _) => Focus(FocusState.Programmatic);
+        }
+    }
+
     public static Visibility WhenAny(string text) => text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
 
     private void ShowSearchKeys() =>

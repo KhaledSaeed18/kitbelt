@@ -54,6 +54,12 @@ public sealed partial class SearchPanel : UserControl
         var isFitting = Results.Items.IndexOf(tool) < _fitting;
         Closed?.Invoke();
 
+        if (ReferenceEquals(tool, SettingsEntry.Tool))
+        {
+            App.Toolbox.OpenSettings();
+            return;
+        }
+
         if (isFitting && tool is TextTool textTool)
         {
             TextPage.Hand(textTool, _forTools);

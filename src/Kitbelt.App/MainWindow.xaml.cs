@@ -44,6 +44,7 @@ public sealed partial class MainWindow : Window
             handledEventsToo: true);
         App.Toolbox.Arranged += BuildMenu;
         App.Toolbox.ToolOpened += tool => Show(PageOf(tool), tool);
+        App.Toolbox.SettingsOpened += ShowSettings;
 
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));
@@ -114,6 +115,12 @@ public sealed partial class MainWindow : Window
         {
             PageFrame.Navigate(page, content);
         }
+    }
+
+    private void ShowSettings()
+    {
+        Show(typeof(SettingsPage), Settings);
+        (PageFrame.Content as SettingsPage)?.TakeFocus();
     }
 
     private void GoBack()

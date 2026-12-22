@@ -9,7 +9,7 @@ public sealed class Toolbox
     public Toolbox(IReadOnlyList<Tool> tools)
     {
         Catalog = new(ToolGroups.All, tools);
-        Search = new(tools);
+        Search = SearchIn(tools);
         Home = new(tools);
         Arrangement = new(tools);
         Arrangement.Changed += UseArrangement;
@@ -71,6 +71,9 @@ public sealed class Toolbox
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
 
+    /// <summary>Raised when the settings page should be shown.</summary>
+    public event Action? SettingsOpened;
+
     /// <summary>Raised when the tools that are shown, their names or their groups are different.</summary>
     public event Action? Arranged;
 
@@ -79,6 +82,8 @@ public sealed class Toolbox
         Home.MarkUsed(tool);
         ToolOpened?.Invoke(Arrangement.Current(tool));
     }
+
+    public void OpenSettings() => SettingsOpened?.Invoke();
 
     public void ChooseShortcut(Shortcut? shortcut) => ShortcutChosen?.Invoke(shortcut);
 
@@ -89,10 +94,12 @@ public sealed class Toolbox
         ShortcutPlan.Objection(shortcut, owner, Shortcut, Arrangement)
         ?? (Shortcuts?.CanUse(shortcut) == false ? $"Windows or another app already uses {shortcut}." : null);
 
+    private static ToolSearch SearchIn(IEnumerable<Tool> tools) => new([.. tools, SettingsEntry.Tool]);
+
     private void UseArrangement()
     {
         Catalog = new(ToolGroups.All, Arrangement.Shown);
-        Search = new(Arrangement.Shown);
+        Search = SearchIn(Arrangement.Shown);
         Home.Use(Arrangement.Shown);
         Arranged?.Invoke();
     }
