@@ -16,6 +16,13 @@ public sealed class ScreenPicker(ToolOptions options)
     /// <summary>Why the user can't aim right now.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>Shows what was typed as if it had been picked. Nothing is copied, because nobody clicked.</summary>
+    public void Show(ScreenTool tool, ScreenResult result)
+    {
+        _last[tool.Id] = result;
+        Changed?.Invoke();
+    }
+
     public ScreenResult? LastOf(ScreenTool tool) => _last.GetValueOrDefault(tool.Id);
 
     public void Start(ScreenTool tool)

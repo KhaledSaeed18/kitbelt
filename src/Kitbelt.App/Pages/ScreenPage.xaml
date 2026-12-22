@@ -20,6 +20,16 @@
                 <controls:OptionsButton x:Name="Options" />
             </StackPanel>
 
+            <Grid x:Name="TypedPart">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MaxWidth="560" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="Typed"
+                    IsSpellCheckEnabled="False"
+                    TextChanged="Typed_TextChanged" />
+            </Grid>
+
             <TextBlock
                 x:Name="Note"
                 AutomationProperties.LiveSetting="Polite"
@@ -39,13 +49,20 @@
                         Height="96"
                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                         BorderThickness="1"
-                        CornerRadius="{ThemeResource ControlCornerRadius}" />
+                        CornerRadius="{ThemeResource ControlCornerRadius}">
+                        <TextBlock
+                            x:Name="Sample"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="16"
+                            Text="This is how it looks" />
+                    </Border>
                     <ItemsControl x:Name="Values" IsTabStop="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="core:ScreenValue">
                                 <Grid Height="44" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="96" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
@@ -67,7 +84,8 @@
                                         AutomationProperties.Name="{x:Bind local:ScreenPage.NameOfCopy(Name)}"
                                         Click="Copy_Click"
                                         Content="Copy"
-                                        Tag="{x:Bind Text}" />
+                                        Tag="{x:Bind Text}"
+                                        Visibility="{x:Bind IsToCopy}" />
                                 </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

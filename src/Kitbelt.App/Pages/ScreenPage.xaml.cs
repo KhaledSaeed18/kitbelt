@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
@@ -12,6 +13,7 @@ namespace Kitbelt.Pages;
 public sealed partial class ScreenPage : Page
 {
     private ScreenTool _tool = null!;
+    private bool _isTyped;
 
     public ScreenPage()
     {
@@ -26,6 +28,10 @@ public sealed partial class ScreenPage : Page
         Header.Show(_tool);
         Options.Show(_tool);
         StartButton.Content = _tool.Start;
+        Typed.Text = "";
+        Typed.PlaceholderText = _tool.Typing?.Hint ?? "";
+        AutomationProperties.SetName(Typed, Typed.PlaceholderText);
+        TypedPart.Visibility = _tool.Typing is null ? Visibility.Collapsed : Visibility.Visible;
         Show();
     }
 
@@ -49,16 +55,54 @@ public sealed partial class ScreenPage : Page
         var result = App.Toolbox.Screen.LastOf(_tool);
         var problem = App.Toolbox.Screen.Problem;
 
-        Note.Text = problem ?? _tool.Hint;
-        Note.Visibility = problem is null && result is not null ? Visibility.Collapsed : Visibility.Visible;
+        if (!_isTyped)
+        {
+            // Otherwise it would look as if the result were about these colors.
+            Typed.Text = "";
+        }
+
+        var isUnclear = _tool.Typing is { } typing && Typed.Text.Trim().Length > 0 && typing.Read(Typed.Text) is null;
+
+        Note.Text = problem ?? (isUnclear ? _tool.Typing!.Unclear : _tool.Hint);
+        Note.Visibility = problem is null && result is not null && !isUnclear ? Visibility.Collapsed : Visibility.Visible;
         Result.Visibility = result is null ? Visibility.Collapsed : Visibility.Visible;
         Values.ItemsSource = result?.Values;
         Swatch.Visibility = result?.Color is null ? Visibility.Collapsed : Visibility.Visible;
 
+        Sample.Visibility = result?.TextColor is null ? Visibility.Collapsed : Visibility.Visible;
+
         if (result?.Color is { } color)
         {
-            Swatch.Background = new SolidColorBrush(Color.FromArgb(255, color.Red, color.Green, color.Blue));
+            Swatch.Background = Brush(color);
         }
+
+        if (result?.TextColor is { } text)
+        {
+            Sample.Foreground = Brush(text);
+        }
+    }
+
+    private static SolidColorBrush Brush(Rgb color) => new(Color.FromArgb(255, color.Red, color.Green, color.Blue));
+
+    private void Typed_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_tool.Typing is not { } typing)
+        {
+            return;
+        }
+
+        _isTyped = true;
+
+        if (typing.Read(Typed.Text) is { } result)
+        {
+            App.Toolbox.Screen.Show(_tool, result);
+        }
+        else
+        {
+            Show();
+        }
+
+        _isTyped = false;
     }
 
     /// <summary>The same as opening the tool again.</summary>

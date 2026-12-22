@@ -3,6 +3,7 @@ using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
+using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Hashes;
 using Kitbelt.Tools.Ids;
@@ -36,6 +37,7 @@ public static class ToolList
         CompareTool.Tool,
         ColorPickerTool.Tool,
         MeasureTool.Tool,
+        ContrastTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

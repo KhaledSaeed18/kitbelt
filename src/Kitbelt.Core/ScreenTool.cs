@@ -18,12 +18,20 @@ public sealed record ScreenTool : Tool
     /// <summary>What the user aims at.</summary>
     public ScreenAim Aim { get; init; }
 
+    /// <summary>For tools that don't need the screen when the user knows what is on it.</summary>
+    public ScreenTyping? Typing { get; init; }
+
     /// <summary>What a click does on the last pixel, while the user aims.</summary>
     public string ClickNote { get; init; } = "Click to copy";
 
     /// <summary>What a click will do, shown on the page until there is a result.</summary>
     public required string Hint { get; init; }
 }
+
+/// <param name="Hint">What to type, shown while there is nothing.</param>
+/// <param name="Unclear">What to say while it can't be read.</param>
+/// <param name="Read">Called after every change. Returns null for what it can't read.</param>
+public sealed record ScreenTyping(string Hint, string Unclear, Func<string, ScreenResult?> Read);
 
 public enum ScreenAim
 {
@@ -58,11 +66,21 @@ public readonly record struct ScreenSpot(IScreenPicture Picture, int X, int Y)
 /// <param name="Text">What a click copies.</param>
 public sealed record ScreenResult(string Text)
 {
+    /// <summary>What it means, in two or three words. It is shown while the user aims, and never copied.</summary>
+    public string? Remark { get; init; }
+
     /// <summary>A color to show next to the text.</summary>
     public Rgb? Color { get; init; }
+
+    /// <summary>The color of a text to show on the other one.</summary>
+    public Rgb? TextColor { get; init; }
 
     /// <summary>Everything worth copying. The page lists it.</summary>
     public IReadOnlyList<ScreenValue> Values { get; init; } = [];
 }
 
-public sealed record ScreenValue(string Name, string Text);
+public sealed record ScreenValue(string Name, string Text)
+{
+    /// <summary>Whether anyone would paste it somewhere.</summary>
+    public bool IsToCopy { get; init; } = true;
+}
