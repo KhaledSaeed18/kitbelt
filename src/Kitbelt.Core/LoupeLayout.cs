@@ -51,11 +51,18 @@ public sealed class LoupeLayout(double scale)
 
     /// <summary>Below and right of the pointer, or on the other side where the screen ends.</summary>
     public ScreenArea Beside(int x, int y, ScreenArea screen) =>
-        new(Place(x, Width, screen.Left, screen.Right), Place(y, Height, screen.Top, screen.Bottom), Width, Height);
+        Beside(x, y, Width, Height, Scaled(DistanceToPointer), screen);
 
-    private int Place(int pointer, int size, int start, int end)
+    /// <summary>The same for a view of any size.</summary>
+    public static ScreenArea Beside(int x, int y, int width, int height, int distance, ScreenArea screen) =>
+        new(
+            Place(x, width, distance, screen.Left, screen.Right),
+            Place(y, height, distance, screen.Top, screen.Bottom),
+            width,
+            height);
+
+    private static int Place(int pointer, int size, int distance, int start, int end)
     {
-        var distance = Scaled(DistanceToPointer);
         var after = pointer + distance;
         var place = after + size <= end ? after : pointer - distance - size;
 

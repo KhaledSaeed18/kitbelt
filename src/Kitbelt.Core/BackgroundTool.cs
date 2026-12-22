@@ -24,6 +24,11 @@ public sealed record BackgroundTool : Tool
     /// <summary>The ways to turn it on. Each one is a button.</summary>
     public required IReadOnlyList<BackgroundEnd> Ends { get; init; }
 
+    /// <summary>
+    /// Whether opening the tool turns it on in the first way. Opened again from another app, it goes off.
+    /// </summary>
+    public bool StartsWhenOpened { get; init; }
+
     /// <summary>More ways, for tools with too many to show.</summary>
     public BackgroundSearch? Search { get; init; }
 }
