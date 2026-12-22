@@ -117,6 +117,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBox
                 x:Name="Search"
@@ -124,7 +125,12 @@
                 IsSpellCheckEnabled="False"
                 PreviewKeyDown="Search_PreviewKeyDown"
                 TextChanged="Search_TextChanged" />
-            <controls:OptionsButton x:Name="Options" Grid.Column="1" />
+            <Button
+                x:Name="New"
+                Grid.Column="1"
+                VerticalAlignment="Stretch"
+                Click="New_Click" />
+            <controls:OptionsButton x:Name="Options" Grid.Column="2" />
         </Grid>
 
         <!-- The negative margin puts the text of the rows in line with everything else on the page. -->

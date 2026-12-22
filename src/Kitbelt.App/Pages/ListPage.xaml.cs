@@ -1,10 +1,12 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using Kitbelt.Controls;
 using Kitbelt.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.System;
 
@@ -72,6 +74,8 @@ public sealed partial class ListPage : Page
 
         Header.Show(_tool);
         Options.Show(_tool);
+        New.Content = _tool.New?.Name;
+        New.Visibility = ShownIfAny(_tool.New);
         Search.PlaceholderText = _tool.SearchHint;
         Search.Text = _handed;
         Search.Select(_handed.Length, 0);
@@ -268,6 +272,14 @@ public sealed partial class ListPage : Page
         }
     }
 
+    private void New_Click(object sender, RoutedEventArgs e)
+    {
+        if (_tool.New is { } action)
+        {
+            Do(action);
+        }
+    }
+
     private void More_Click(object sender, RoutedEventArgs e)
     {
         if (RowOf(sender) is { } row)
@@ -380,6 +392,7 @@ public sealed partial class ListPage : Page
             CopyAction copy => Copy(copy.Text),
             OpenAction open => Open(open.Target),
             ShowAction show => Show(show),
+            EditAction edit => await Write(edit),
             DoAction other => await Task.Run(() => RunSafely(other)),
             _ => null,
         };
@@ -433,6 +446,23 @@ public sealed partial class ListPage : Page
             Do(next);
         }
     }
+
+    private async Task<ActionResult?> Write(EditAction edit)
+    {
+        // Two windows of this kind at once would end the app.
+        if (IsWindowOpen())
+        {
+            return null;
+        }
+
+        var dialog = new TextDialog(edit.Start(), XamlRoot);
+        await dialog.ShowAsync();
+        Search.Focus(FocusState.Programmatic);
+        return dialog.IsSaved ? new ActionResult("Saved.", Worked: true) : null;
+    }
+
+    private bool IsWindowOpen() =>
+        VisualTreeHelper.GetOpenPopupsForXamlRoot(XamlRoot).Any(popup => popup.Child is ContentDialog);
 
     private static ActionResult? Show(ShowAction show)
     {

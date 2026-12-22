@@ -18,6 +18,9 @@ public sealed record ListTool : Tool
     /// <summary>What to say when nothing fits what was typed.</summary>
     public required Func<string, string> NothingFound { get; init; }
 
+    /// <summary>For a list the user adds to. It gets a button next to the search.</summary>
+    public EditAction? New { get; init; }
+
     /// <summary>
     /// For a tool that tells about news while its page isn't open. It gets the options, and returns what to
     /// ask again and again, or null when the user doesn't want to be told. What it returns is never called
@@ -79,6 +82,16 @@ public sealed record OpenAction(string Name, string Target) : RowAction(Name)
 
 /// <summary>Shows another list tool, with something typed into its search.</summary>
 public sealed record ShowAction(string Name, string ToolId, string Search) : RowAction(Name);
+
+/// <summary>Opens a window to write a text.</summary>
+/// <param name="Start">What the window begins with. It is called when the window opens.</param>
+public sealed record EditAction(string Name, Func<TextDraft> Start) : RowAction(Name);
+
+/// <summary>A text with a name, while the user writes it.</summary>
+/// <param name="Title">What the window is called.</param>
+/// <param name="NameHint">What to say while there is no name.</param>
+/// <param name="Save">Gets the name and the text. Returns why they can't be saved, or null when they are.</param>
+public sealed record TextDraft(string Title, string Name, string NameHint, string Text, Func<string, string, string?> Save);
 
 /// <summary>Anything else.</summary>
 /// <param name="Run">Never called on the thread of the window.</param>
