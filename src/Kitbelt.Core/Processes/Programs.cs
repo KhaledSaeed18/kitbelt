@@ -23,11 +23,10 @@ public sealed class Programs(
     public RunningProgram? Find(int id) => _byId.GetValueOrDefault(id);
 
     /// <summary>The newest one with this name that works in the folder.</summary>
-    public RunningProgram? Find(string name, string folder) =>
-        programs
-            .Where(program => program.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
-                && string.Equals(FolderOf(program.Id), folder, StringComparison.OrdinalIgnoreCase))
-            .MaxBy(program => program.Started);
+    public RunningProgram? Find(string name, string folder) => In(name, folder).MaxBy(program => program.Started);
+
+    /// <summary>How many programs with this name work in the folder.</summary>
+    public int Count(string name, string folder) => In(name, folder).Count();
 
     /// <summary>
     /// The window that shows a program: its own, or that of the terminal or editor it was started in. Zero
@@ -51,6 +50,10 @@ public sealed class Programs(
 
         return 0;
     }
+
+    private IEnumerable<RunningProgram> In(string name, string folder) =>
+        programs.Where(program => program.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(FolderOf(program.Id), folder, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>A parent is always older. A younger process only has the number of one that ended.</summary>
     private RunningProgram? ParentOf(RunningProgram program) =>

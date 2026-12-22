@@ -33,6 +33,7 @@ public class ProgramsTests
     public void Finds_the_newest_program_in_a_folder()
     {
         Assert.Equal(5, Sample.Find("Codex", @"c:\CODE\shop")?.Id);
+        Assert.Equal(2, Sample.Count("Codex", @"c:\CODE\shop"));
         Assert.Null(Sample.Find("codex", @"C:\code"));
         Assert.Null(Sample.Find("claude", @"C:\code\shop"));
     }

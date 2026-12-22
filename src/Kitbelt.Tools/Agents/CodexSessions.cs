@@ -55,24 +55,26 @@ internal sealed class CodexSessions
 
         ReadNames(Path.Combine(folder, "session_index.jsonl"));
 
-        foreach (var path in paths.Union(_older))
-        {
-            // The time in the folder is old while a file is open, so each one is asked itself.
-            var written = File.GetLastWriteTimeUtc(path);
+        var open = new OpenSessions(programs, "codex");
 
+        // The time in the folder is old while a file is open, so each one is asked itself.
+        foreach (var (path, written) in paths.Union(_older)
+            .Select(path => (path, File.GetLastWriteTimeUtc(path)))
+            .OrderByDescending(log => log.Item2))
+        {
             if (!SessionAge.IsShown(written, now, isRunning: true) || ReadLog(path, written) is not { Start: { } start } log)
             {
                 continue;
             }
 
-            var program = start.Folder is { } place ? programs.Find("codex", place) : null;
+            var (program, isOpen) = open.Of(start.Folder);
 
-            if (!SessionAge.IsShown(written, now, isRunning: program is not null))
+            if (!SessionAge.IsShown(written, now, isOpen))
             {
                 continue;
             }
 
-            var isWorking = log.IsWorking && SessionAge.MayStillWork(written, now, isRunning: program is not null);
+            var isWorking = log.IsWorking && SessionAge.MayStillWork(written, now, isOpen);
 
             yield return new AgentSession(
                 $"codex {start.Id}",

@@ -43,21 +43,24 @@ internal sealed class OpenCodeSessions
             }
         }
 
+        var open = new OpenSessions(programs, "opencode");
+
         foreach (var row in _rows)
         {
             var place = AgentFiles.Folder(row[2]);
-            var program = place is null ? null : programs.Find("opencode", place);
             var (busy, idle) = (Time(row[3]), Time(row[4]));
             var last = new[] { busy, idle, Time(row[5]) }.Max() ?? DateTime.MinValue;
 
-            if (row[0] is not { } id || !SessionAge.IsShown(last, now, isRunning: program is not null))
+            var (program, isOpen) = open.Of(place);
+
+            if (row[0] is not { } id || !SessionAge.IsShown(last, now, isOpen))
             {
                 continue;
             }
 
             var isWorking = busy is not null
                 && (idle is null || busy > idle)
-                && SessionAge.MayStillWork(last, now, isRunning: program is not null);
+                && SessionAge.MayStillWork(last, now, isOpen);
 
             yield return new AgentSession(
                 $"opencode {id}",

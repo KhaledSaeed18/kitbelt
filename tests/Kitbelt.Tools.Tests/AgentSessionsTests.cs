@@ -160,6 +160,16 @@ public sealed class AgentSessionsTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_last_codex_session_of_a_folder_is_open_in_the_program_there()
+    {
+        var (longAgo, now) = (Now.AddHours(-20), Now.AddMinutes(-1));
+        CodexFrom("user", longAgo, [Event("task_started", longAgo)], id: "crashed");
+        CodexFrom("user", now, [Event("task_started", now)], id: "open");
+
+        Assert.Equal(["codex open"], new CodexSessions().Read(_folder, Running, Now).Select(session => session.Id));
+    }
+
+    [Fact]
     public void Leaves_out_agents_that_codex_started()
     {
         CodexFrom("subagent", Now, [Event("task_started", Now)]);
