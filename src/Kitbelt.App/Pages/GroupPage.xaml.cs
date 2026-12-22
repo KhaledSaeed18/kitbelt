@@ -32,7 +32,7 @@ public sealed partial class GroupPage : Page
 
         if (_group == ToolGroups.Mine)
         {
-            EmptyText.Text = "Nothing here yet. Tools you add yourself will show up here.";
+            EmptyText.Text = "Nothing here yet. New tool under Settings makes one from a script.";
         }
 
         if (e.NavigationMode == NavigationMode.Back && LeftAt.TryGetValue(_group, out var offset))
