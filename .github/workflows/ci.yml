@@ -25,3 +25,8 @@ jobs:
         run: dotnet build -c Release
       - name: Test
         run: dotnet test -c Release --no-build
+      - name: Install the command
+        run: |
+          dotnet pack src/Kitbelt.Cli -c Release
+          dotnet tool update Kitbelt.Cli --tool-path artifacts/command --source artifacts
+          '[1]' | artifacts/command/kitbelt json --indent one
