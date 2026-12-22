@@ -57,12 +57,25 @@ internal readonly record struct Moment(long Seconds, int Nanoseconds)
             < 60 and var length => (length, "second"),
             < 3600 and var length => (length / 60, "minute"),
             < 2 * 86_400 and var length => (length / 3600, "hour"),
-            < 60 * 86_400 and var length => (length / 86_400, "day"),
-            < 730 * 86_400 and var length => (length / 2_629_746, "month"),
-            var length => (length / 31_556_952, "year"),
+            var length => MonthsTo(now) switch
+            {
+                < 2 => (length / 86_400, "day"),
+                < 24 and var months => (months, "month"),
+                var months => (months / 12, "year"),
+            },
         };
         var text = $"{count.ToString(CultureInfo.InvariantCulture)} {unit}{(count == 1 ? "" : "s")}";
 
         return seconds == 0 ? "now" : seconds < 0 ? $"{text} ago" : $"in {text}";
+    }
+
+    /// <summary>Whole months on the calendar, because they aren't equally long.</summary>
+    private long MonthsTo(Moment other)
+    {
+        var first = DateTimeOffset.FromUnixTimeSeconds(Math.Min(Seconds, other.Seconds));
+        var last = DateTimeOffset.FromUnixTimeSeconds(Math.Max(Seconds, other.Seconds));
+        var months = ((last.Year - first.Year) * 12) + last.Month - first.Month;
+
+        return first.AddMonths(months) > last ? months - 1 : months;
     }
 }

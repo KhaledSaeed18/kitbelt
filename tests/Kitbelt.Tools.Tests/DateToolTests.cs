@@ -232,6 +232,23 @@ public class DateToolTests
     [Fact]
     public void Is_quick_with_a_huge_line() => Assert.NotNull(Run(new string('(', 200_000)).Problem);
 
+    // Each date is a round time away from now, except where one day is missing.
+    [Theory]
+    [InlineData("2024-12-20 12:00", "2 years ago")]
+    [InlineData("2024-12-21 12:00", "23 months ago")]
+    [InlineData("2022-12-20 12:00", "4 years ago")]
+    [InlineData("2022-12-21 12:00", "3 years ago")]
+    [InlineData("2026-02-20 12:00", "10 months ago")]
+    [InlineData("2026-02-21 12:00", "9 months ago")]
+    [InlineData("2026-10-20 12:00", "2 months ago")]
+    [InlineData("2026-10-21 12:00", "60 days ago")]
+    [InlineData("2027-02-20 12:00", "in 2 months")]
+    [InlineData("2028-12-20 12:00", "in 2 years")]
+    [InlineData("0001-01-01 00:00", "2025 years ago")]
+    [InlineData("9999-12-31 23:59", "in 7973 years")]
+    public void Counts_months_and_years_on_the_calendar(string text, string expected) =>
+        Assert.EndsWith($"From now      {expected}", Run(text, noZone: "UTC").Text);
+
     private static TextResult Run(
         string text, string form = "All forms", string field = "", string noZone = "Your time", bool isDayFirst = false) =>
         DateTool.Run(
