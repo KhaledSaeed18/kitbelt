@@ -17,6 +17,8 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <!-- Without it, dotnet publish leaves out the pages, and the published app doesn't start. -->
     <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Compiles the published app ahead of time, so it starts faster. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
   <ItemGroup>
