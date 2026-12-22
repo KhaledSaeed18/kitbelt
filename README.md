@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 23 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 24 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -251,8 +251,8 @@ you type. What you paste stays on your PC and is never saved.
 
 </details>
 
-Keep awake goes on while the window is closed. The icon next to the clock tells what is on, and its menu
-turns it off.
+Keep awake and Loupe go on while the window is closed. The icon next to the clock tells what is on, and its
+menu turns it off.
 
 ### AI agents
 
@@ -332,6 +332,18 @@ are in where it is.
 - The first and the last pixel both count, and the zoomed-in view helps to hit them.
 - With the keyboard, go to a corner with the arrow keys and press <kbd>Enter</kbd>, then do the same for the other one.
 - Under Options you choose to count as at 100% display scaling, as CSS and design tools do.
+
+</details>
+
+<details>
+<summary><b>Loupe</b> magnifies what is at the pointer, while you go on working.</summary>
+
+- Opening it turns it on. The view follows the pointer and is live, so you can watch an animation or a hover effect. Clicks
+  and keys go to the app below.
+- Open it again from another app to turn it off, or use its page or the menu of the icon next to the clock. A shortcut of
+  its own is the quickest way, see [Names, places and shortcuts](#names-places-and-shortcuts).
+- Under Options you choose 2, 4, 8 or 16 times larger, also while it is on.
+- It doesn't show up in screenshots, recordings or shared screens.
 
 </details>
 

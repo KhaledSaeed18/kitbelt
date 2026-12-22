@@ -53,6 +53,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   headers or full addresses, starts nothing that is written there, and changes none of these files.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
+- Loupe reads the pixels around the pointer while it is on, and keeps none of them.
 - Inspector asks the open windows for the places, roles, names and ids of their parts, the way a screen reader does. It never
   asks for what is typed into a box, and keeps only the part you click, until Kitbelt quits.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
