@@ -9,12 +9,6 @@ namespace Kitbelt.Tools.Projects;
 /// <summary>Shows the projects on this PC, and what runs in each one.</summary>
 public static class ProjectsTool
 {
-    private static readonly TimeSpan LookEvery = TimeSpan.FromMinutes(1);
-
-    // Looking through the folders takes longer than reading what runs, and changes less often.
-    private static IReadOnlyList<FoundProject> _found = [];
-    private static DateTime _lookedAt;
-
     public static ListTool Tool { get; } = new()
     {
         Id = "projects",
@@ -24,22 +18,11 @@ public static class ProjectsTool
         Icon = "\uE8B7",
         OtherWords = ["workspace", "git repository", "repository list", "folders", "my projects"],
         SearchHint = "Search by name, folder, program or port",
-        Read = _ => List(Snapshot.Take(), Find(), DateTime.UtcNow),
+        Read = _ => List(Snapshot.Take(), ProjectFolders.Known(), DateTime.UtcNow),
         NothingFound = typed => typed.Length == 0
             ? "No projects found. A project is a folder with a Git repository, in your user folder or close to the top of a drive."
             : $"Nothing found for \"{typed}\".",
     };
-
-    private static IReadOnlyList<FoundProject> Find()
-    {
-        if (DateTime.UtcNow - _lookedAt is var age && (age > LookEvery || age < TimeSpan.Zero))
-        {
-            _found = ProjectFolders.Find();
-            _lookedAt = DateTime.UtcNow;
-        }
-
-        return _found;
-    }
 
     internal static IReadOnlyList<ListSection> List(Snapshot snapshot, IReadOnlyList<FoundProject> found, DateTime now)
     {

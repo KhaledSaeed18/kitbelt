@@ -17,6 +17,29 @@ public static class ProjectFolders
         "AppData", "node_modules", "Windows", "Program Files", "Program Files (x86)", "ProgramData", "Users",
     };
 
+    private static readonly TimeSpan LookEvery = TimeSpan.FromMinutes(1);
+    private static readonly Lock OneAtATime = new();
+    private static IReadOnlyList<FoundProject> _known = [];
+    private static DateTime _lookedAt;
+
+    /// <summary>
+    /// What was found last, by any tool, and at most a minute ago. Looking through the folders takes longer than
+    /// reading what runs, and changes less often.
+    /// </summary>
+    public static IReadOnlyList<FoundProject> Known()
+    {
+        lock (OneAtATime)
+        {
+            if (DateTime.UtcNow - _lookedAt is var age && (age > LookEvery || age < TimeSpan.Zero))
+            {
+                _known = Find();
+                _lookedAt = DateTime.UtcNow;
+            }
+
+            return _known;
+        }
+    }
+
     /// <summary>
     /// Looks in the user's folder and on every built-in drive. It can take a second, so call it outside the
     /// thread of the window.
