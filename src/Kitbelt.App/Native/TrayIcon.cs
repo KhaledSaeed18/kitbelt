@@ -13,10 +13,12 @@ internal sealed class TrayIcon
     private const int Selected = 0x0400;
     private const int SelectedByKey = 0x0401;
     private const int MenuRequested = 0x007B;
+    private const int NotificationClicked = 0x0405;
 
     private readonly nint _window;
     private readonly uint _taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
     private IconData _data;
+    private Action? _told;
 
     public TrayIcon(MessageWindow window, string iconFile)
     {
@@ -54,8 +56,10 @@ internal sealed class TrayIcon
     }
 
     /// <summary>Shows a notification from the icon.</summary>
-    public void Tell(string title, string text)
+    /// <param name="clicked">What a click on it does.</param>
+    public void Tell(string title, string text, Action? clicked = null)
     {
+        _told = clicked;
         _data.InfoTitle = title;
         _data.Info = text;
         _data.Flags = Parts.Info;
@@ -84,6 +88,9 @@ internal sealed class TrayIcon
             {
                 case Selected or SelectedByKey:
                     Clicked?.Invoke();
+                    break;
+                case NotificationClicked:
+                    _told?.Invoke();
                     break;
                 case MenuRequested:
                     ShowMenu((short)wParam, (short)(wParam >> 16));

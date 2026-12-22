@@ -86,6 +86,9 @@ internal sealed class Shell
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
 
+        var alerts = new AlertWatcher(App.Toolbox);
+        alerts.Alerted += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
+
         // What was typed, and what runs in the background, is worth more than a clean end.
         Application.Current.UnhandledException += (_, mistake) =>
         {
