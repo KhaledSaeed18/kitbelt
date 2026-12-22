@@ -6,6 +6,9 @@ namespace Kitbelt.Tools.Agents;
 /// <summary>A log with one JSON object in each line, to which an agent only adds. Each part is read once.</summary>
 internal abstract class UsageLog(string path)
 {
+    // The end of what was read. It is still there when the agent only added to the file.
+    private readonly byte[] _end = new byte[64];
+
     private long _position;
     private DateTime _written;
 
@@ -16,7 +19,7 @@ internal abstract class UsageLog(string path)
 
     public abstract IEnumerable<AgentAnswer> Answers { get; }
 
-    /// <returns>False when the file became shorter, so it isn't the same log any more.</returns>
+    /// <returns>False when what was read isn't in the file any more, so it has to be read from its start.</returns>
     public bool Update()
     {
         var info = new FileInfo(path);
@@ -28,13 +31,14 @@ internal abstract class UsageLog(string path)
 
         using var file = AgentFiles.Open(path);
 
-        if (file.Length < _position)
+        if (file.Length < _position || !EndOf(file).SequenceEqual(_end))
         {
             return false;
         }
 
         file.Position = _position;
         ReadLines(file);
+        EndOf(file).CopyTo(_end, 0);
         _written = info.LastWriteTimeUtc;
         return true;
     }
@@ -59,6 +63,17 @@ internal abstract class UsageLog(string path)
         entry.TryGetProperty("timestamp", out var time) && time.ValueKind == JsonValueKind.String && time.TryGetDateTimeOffset(out var at)
             ? at.UtcDateTime
             : null;
+
+    /// <summary>The last bytes before the place up to which the file was read.</summary>
+    private byte[] EndOf(FileStream file)
+    {
+        var end = new byte[_end.Length];
+        var length = (int)Math.Min(_position, end.Length);
+
+        file.Position = _position - length;
+        file.ReadAtLeast(end.AsSpan(0, length), length, throwOnEndOfStream: false);
+        return end;
+    }
 
     /// <summary>The last line stays for the next time when its end isn't written yet.</summary>
     private void ReadLines(FileStream file)

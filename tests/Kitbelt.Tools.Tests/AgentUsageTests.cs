@@ -66,7 +66,10 @@ public sealed class AgentUsageTests : IDisposable
         File.AppendAllText(path, next[50..] + "\n");
         Assert.Equal(2, usage.Read(_folder, LongAgo).Count());
 
-        // Another log has this name now.
+        // Another log has this name now, first a longer one and then a shorter one.
+        File.WriteAllLines(path, [Prompt(@"C:\new"), Claude("m3", 1, 0, 0, 1), Claude("m4", 1, 0, 0, 1), Claude("m5", 1, 0, 0, 1)]);
+        Assert.Equal(["claude m3", "claude m4", "claude m5"], usage.Read(_folder, LongAgo).Select(answer => answer.Id));
+
         File.WriteAllText(path, Prompt(@"C:\new") + "\n");
         Assert.Empty(usage.Read(_folder, LongAgo));
 
