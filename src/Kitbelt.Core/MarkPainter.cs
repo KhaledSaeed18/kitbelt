@@ -57,6 +57,15 @@ internal sealed class MarkPainter(byte[] pixels, int width, int height, double s
                 var away = Math.Abs((fromX * y) - (fromY * x));
 
                 return Math.Min(ToLine(along, away, length - head, line), ToHead(along, away, length, head, side));
+            },
+            atY =>
+            {
+                // A long arrow across the picture is almost nowhere, so only the part of the line near it is looked at.
+                var near = side + (2 * (Edge + 1));
+                var fromY = atY - arrow.FromY;
+                double one = ((fromY * x) - near) / y, other = ((fromY * x) + near) / y;
+
+                return y == 0 ? (0, width) : (arrow.FromX + Math.Min(one, other), arrow.FromX + Math.Max(one, other));
             });
     }
 
@@ -93,13 +102,19 @@ internal sealed class MarkPainter(byte[] pixels, int width, int height, double s
     }
 
     /// <param name="distance">How far a place is from the shape. Less than 0 is inside.</param>
-    private void Fill(double left, double top, double right, double bottom, Func<double, double, double> distance)
+    /// <param name="across">Between which places the shape is at a height, for one that leaves most of its area empty.</param>
+    private void Fill(
+        double left, double top, double right, double bottom, Func<double, double, double> distance,
+        Func<double, (double From, double To)>? across = null)
     {
         var around = Edge + 1;
 
         for (var y = Math.Max(0, (int)(top - around)); y <= Math.Min(height - 1, bottom + around); y++)
         {
-            for (var x = Math.Max(0, (int)(left - around)); x <= Math.Min(width - 1, right + around); x++)
+            var (from, to) = across?.Invoke(y) ?? (left, right);
+            var last = Math.Min(width - 1, Math.Min(right, to) + around);
+
+            for (var x = (int)Math.Max(0, Math.Max(left, from) - around); x <= last; x++)
             {
                 var away = distance(x, y);
                 Mix(x, y, White, 0.5 + Edge - away);

@@ -31,6 +31,23 @@ public class ScreenshotTests
         Assert.Equal(new Rgb(128, 128, 128), At(drawn, 200, 195, 50));
     }
 
+    [Theory]
+    [InlineData(10, 10, 190, 90)]
+    [InlineData(190, 90, 10, 10)]
+    [InlineData(20, 90, 26, 10)]
+    [InlineData(100, 10, 100, 90)]
+    [InlineData(10, 88, 190, 90)]
+    public void An_arrow_has_no_gap_in_any_direction(int fromX, int fromY, int toX, int toY)
+    {
+        var screenshot = Gray(200, 100, 1);
+        screenshot.Add(new ArrowMark(fromX, fromY, toX, toY));
+        var drawn = screenshot.Draw(NoDigits);
+
+        Assert.All(Enumerable.Range(0, 95), percent => Assert.Equal(
+            MarkPainter.Color,
+            At(drawn, 200, fromX + ((toX - fromX) * percent / 100), fromY + ((toY - fromY) * percent / 100))));
+    }
+
     [Fact]
     public void Numbers_count_up_and_start_again_after_undo()
     {
