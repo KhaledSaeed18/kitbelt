@@ -76,6 +76,15 @@ public sealed class AgentSessionsTests : IDisposable
     }
 
     [Theory]
+    [InlineData("short", "short")]
+    [InlineData("exactly 10", "exactly 10")]
+    [InlineData("this is too long", "this is to…")]
+    [InlineData("a space    after", "a space…")]
+    [InlineData("nine char\U0001F600", "nine char…")]
+    [InlineData("8 letter\U0001F600!", "8 letter\U0001F600…")]
+    public void Cuts_a_long_text(string text, string expected) => Assert.Equal(expected, AgentFiles.Cut(text, 10));
+
+    [Theory]
     [InlineData("task_started", AgentState.Working)]
     [InlineData("task_complete", AgentState.Idle)]
     [InlineData("turn_aborted", AgentState.Idle)]

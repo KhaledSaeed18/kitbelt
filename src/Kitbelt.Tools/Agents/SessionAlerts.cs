@@ -39,12 +39,11 @@ internal sealed class SessionAlerts(bool alsoDone)
         return news switch
         {
             [] => null,
-            [var (session, what)] => new Alert($"{Shorten(session.Title, 45)} {what}", SessionsTool.Describe(session)),
-            _ => new Alert($"{news.Count} sessions", string.Join('\n', news.Select(one => $"{Shorten(one.Session.Title, 45)} {one.What}"))),
+            [var (session, what)] => new Alert($"{Title(session)} {what}", SessionsTool.Describe(session)),
+            _ => new Alert($"{news.Count} sessions", string.Join('\n', news.Select(one => $"{Title(one.Session)} {one.What}"))),
         };
     }
 
     /// <summary>Windows cuts off a long title at its end, where the news is.</summary>
-    private static string Shorten(string title, int maxLength) =>
-        title.Length <= maxLength ? title : string.Concat(title.AsSpan(0, maxLength).TrimEnd(), "…");
+    private static string Title(AgentSession session) => AgentFiles.Cut(session.Title, 45);
 }

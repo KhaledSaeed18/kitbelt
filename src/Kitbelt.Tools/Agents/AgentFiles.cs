@@ -90,12 +90,19 @@ internal static class AgentFiles
             : null;
 
     /// <summary>In one line, and short enough for a list.</summary>
-    public static string Short(string text)
-    {
-        const int maxLength = 120;
-        var line = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    public static string Short(string text) =>
+        Cut(string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)), 120);
 
-        return line.Length <= maxLength ? line : string.Concat(line.AsSpan(0, maxLength).TrimEnd(), "…");
+    /// <summary>The start of a text that is too long. An emoji stays whole or is left out.</summary>
+    public static string Cut(string text, int maxLength)
+    {
+        if (text.Length <= maxLength)
+        {
+            return text;
+        }
+
+        var length = char.IsHighSurrogate(text[maxLength - 1]) ? maxLength - 1 : maxLength;
+        return string.Concat(text.AsSpan(0, length).TrimEnd(), "…");
     }
 
     /// <summary>As Windows writes it, also when the agent wrote it with other slashes.</summary>
