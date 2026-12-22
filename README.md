@@ -9,7 +9,7 @@
 A native Windows app for the small tools a developer needs all day.<br>
 Press a shortcut, type a few letters, and you are in the tool.
 
-[Tools](#tools) · [Get it](#get-kitbelt) · [Shortcuts](#getting-around) · [Make it yours](#make-it-yours) · [How it is built](#how-it-is-built)
+[Tools](#tools) · [Get it](#get-kitbelt) · [Shortcuts](#getting-around) · [Terminal](#in-a-terminal) · [Make it yours](#make-it-yours) · [How it is built](#how-it-is-built)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/readme/hero-dark.png">
@@ -65,11 +65,12 @@ It is made to hold a lot of tools and still feel like a small app.
 
 - **Native and light on its feet.** No browser inside, and one shortcut opens it from any app.
 - **Private.** No account and no telemetry. Kitbelt never goes online, and what you paste is never saved.
+- **In your terminal too.** `kitbelt json data.json` gives the same result as the app, and works in scripts.
 - **All in a file.** Every setting is in one JSON file that you can edit, copy and keep in Git.
 
 ## Tools
 
-There are 14 so far. Open one to see all it can do.
+There are 14 so far. Open one to see all it can do. Twelve of them also work [in a terminal](#in-a-terminal).
 
 ### Text and data
 
@@ -284,7 +285,7 @@ To have the shortcut ready as soon as you sign in, right-click Kitbelt's icon ne
 **Start with Windows**. Kitbelt then waits there, without opening its window.
 
 **To update**, quit Kitbelt with a right-click on that icon, run `git pull` in the folder, and start it
-again. Your settings stay.
+again. Your settings stay. If you use [the command](#in-a-terminal), install it again too.
 
 ## Getting around
 
@@ -302,6 +303,70 @@ Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its 
 clock opens it again, and a right-click on the icon quits it.
 
 Right-click a tool to pin it to the home page. There, drag the pinned tools into the order you like.
+
+## In a terminal
+
+The text tools, **Projects** and **Ports and processes** are also a command. Install it in the folder of Kitbelt:
+
+```powershell
+dotnet pack src/Kitbelt.Cli -c Release
+```
+
+```powershell
+dotnet tool update --global Kitbelt.Cli --source artifacts
+```
+
+The same two commands update it after a `git pull`. It goes where .NET keeps its tools, a folder that the .NET SDK
+puts on your PATH, so a new terminal finds it. `dotnet tool uninstall --global Kitbelt.Cli` removes it again.
+
+```powershell
+kitbelt
+kitbelt json package.json --path '$.scripts'
+Get-Content data.json | kitbelt yaml
+kitbelt hash setup.exe --with setup.exe.sha256
+git log -1 --format=%ct | kitbelt dates --zone Tokyo
+kitbelt jwt token.txt --key public.pem
+kitbelt compare old.txt new.txt
+kitbelt uuid 5 --kind 7
+kitbelt ports 3000
+```
+
+`kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
+app, and part of a choice is enough: `--kind 7` means **UUID version 7, sorted by time**. The command always starts
+from the defaults and doesn't read your settings, so a choice in the app never changes what a script does.
+
+- **Input.** If there is a file with that name, it is read, and anything else is taken as the text itself. What is
+  missing comes from the pipe, and `-` stands for it, as in `git show HEAD:a.txt | kitbelt compare - a.txt`.
+- **Line breaks.** One at the very end isn't part of the text, because `echo` adds it. Only `compare` and `hash` count
+  it, and `hash` takes every byte as it is, as `sha256sum` does.
+- **Output.** Only the result goes to the output, in UTF-8. Mistakes and notes go to the error output.
+- **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
+  it, and not the secret itself.
+- **Limits.** A text can have up to 100 MB, and `hash` takes files of any size.
+- **Only reading.** It shows what runs with its process number, but doesn't end anything. `:3000` looks for the port
+  alone, and `3000` also for a process with that number.
+
+| Exit code | What it means |
+|---|---|
+| 0 | it worked |
+| 1 | there is a mistake in the input, or the answer is no: nothing was found, the texts differ, the hash doesn't match, or a token isn't valid with the `--key` |
+| 2 | the command was typed wrong |
+
+<details>
+<summary>In Windows PowerShell and Git Bash</summary>
+
+- **Windows PowerShell 5.1** turns letters such as é into `?` in a pipe. This line in your `$PROFILE` changes it for
+  all programs. PowerShell 7 needs only the part about `[Console]`.
+
+  ```powershell
+  $OutputEncoding = [Console]::InputEncoding = [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+  ```
+
+- It also removes the double quotes inside an argument, so hand JSON over in a pipe or a file.
+- **Git Bash** turns an argument that starts with a slash, such as `/error/i`, into a path. Type
+  `--pattern error --case same` instead, or put `MSYS_NO_PATHCONV=1` in front of the command.
+
+</details>
 
 ## Make it yours
 
@@ -372,16 +437,19 @@ C# and .NET 10, with WinUI 3 from the Windows App SDK for the interface. The onl
 ```mermaid
 flowchart LR
     App["<b>Kitbelt.App</b><br>window, pages, search panel,<br>tray icon, screen overlay"]
+    Cli["<b>Kitbelt.Cli</b><br>the kitbelt command"]
     Tools["<b>Kitbelt.Tools</b><br>one folder for each tool"]
     Core["<b>Kitbelt.Core</b><br>catalog, search, settings,<br>shortcuts, look"]
     Tests["<b>tests</b>"]
     App --> Tools --> Core
+    Cli --> Tools
+    Tests -.-> Cli
     Tests -.-> Tools
     Tests -.-> Core
 ```
 
 Only the app knows about windows. A tool is described once, in
-[`ToolList.cs`](src/Kitbelt.Tools/ToolList.cs), and the menu, the pages and search all read it from there.
+[`ToolList.cs`](src/Kitbelt.Tools/ToolList.cs), and the menu, the pages, search and the command all read it from there.
 It is one of four kinds, and its page comes with it:
 
 | Kind | What the tool is | For example |
@@ -391,7 +459,7 @@ It is one of four kinds, and its page comes with it:
 | Screen | a function that says what is at a pixel | Color picker |
 | Background | how to start, and when to stop | Keep awake |
 
-The tests cover the core and the tools. They also check the limits that keep the app simple: a short menu,
+The tests cover the core, the tools and the command. They also check the limits that keep the app simple: a short menu,
 short sections, and a search that puts the right tool first.
 
 ### Work on it
