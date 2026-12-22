@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 19 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 20 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -335,6 +335,18 @@ are in where it is.
 
 </details>
 
+<details>
+<summary><b>Contrast check</b> tells whether a text can be read on its background.</summary>
+
+- Click a pixel of the text, then one of its background. The ratio is copied, such as `4.54:1`. Small letters are smoothed
+  at their edges, so aim at the middle of a stroke.
+- Or type two colors into the box, such as `#777 on white` or `rgb(0, 187, 85) #123`.
+- It says what the colors are enough for under [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum): normal text,
+  large text and icons. Large means 24 pixels, or about 19 when it is bold.
+- When normal text is too weak, it names the closest color that can be read.
+
+</details>
+
 ## Get Kitbelt
 
 You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
@@ -554,7 +566,7 @@ It is one of four kinds, and its page comes with it:
 |---|---|---|
 | Text | a function that gets a text and returns one | JSON |
 | List | a function that returns rows | Ports and processes |
-| Screen | a function that says what is at a pixel or in an area | Color picker |
+| Screen | a function that says what is at a pixel, at two, or in an area | Color picker |
 | Background | how to start, and when to stop | Keep awake |
 
 The tests cover the core, the tools and the command. They also check the limits that keep the app simple: a short menu,
