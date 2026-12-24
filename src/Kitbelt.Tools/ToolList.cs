@@ -9,6 +9,7 @@ using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Hashes;
 using Kitbelt.Tools.Ids;
+using Kitbelt.Tools.Images;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
@@ -52,6 +53,7 @@ public static class ToolList
         ScreenTextTool.Tool,
         DesignTool.Tool,
         ColorBlindTool.Tool,
+        ImageTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
