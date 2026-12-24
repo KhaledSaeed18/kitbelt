@@ -212,7 +212,14 @@ internal sealed class Shell
 
     private void Open(Shortcut shortcut)
     {
-        if (_plan.Tools.GetValueOrDefault(shortcut) is { } tool)
+        if (_plan.Tools.GetValueOrDefault(shortcut) is BackgroundTool { StartsWhenOpened: true, Picture: null or { Value: not null } } background
+            && ScreenAiming.IsOn)
+        {
+            // Its page would take the focus, and that ends the aiming.
+            App.Toolbox.Home.MarkUsed(background);
+            Switch(background);
+        }
+        else if (_plan.Tools.GetValueOrDefault(shortcut) is { } tool)
         {
             App.Toolbox.Open(tool);
         }
