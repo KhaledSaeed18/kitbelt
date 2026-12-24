@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 28 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 29 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -452,6 +452,23 @@ are in where it is.
 - **Save** suggests the folder of the image, with the new size in the name. **Copy** puts the result on the clipboard.
 - The new file has nothing in it about the place or the camera. A photo that lies on its side is turned upright.
 - Of an animated image, it takes the first picture.
+
+</details>
+
+<details>
+<summary><b>App icons</b> makes every icon size an app needs out of one image.</summary>
+
+- Open an image, paste one, or drop one on the page. A square one with 1024 pixels or more is best. The page shows how it
+  looks at 16, 32, 48 and 128 pixels.
+- Choose everything, or only one of them:
+  - **Web**: `favicon.ico`, the icon for the iPhone home screen, icons for a web app, a manifest, and the lines for your page.
+  - **Windows**: `app.ico` with all sizes from 16 to 256.
+  - **Android**: the folder `res` with adaptive, round and older icons, and the picture for the Play Store.
+  - **iOS**: `AppIcon.appiconset` for Xcode.
+- **Save in a folder** always makes a new folder, so nothing you have is replaced. The page says where each part goes.
+- Phones cut icons into a circle or another shape. Kitbelt makes the image just small enough that nothing of it is cut off.
+- Where an icon can't have clear parts, they get white or black, as you choose. An image without clear parts goes on in the
+  color of its upper left corner.
 
 </details>
 
