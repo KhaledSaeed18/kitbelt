@@ -3,6 +3,8 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Windows.Storage.Pickers;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 
 namespace Kitbelt.Pages;
@@ -32,6 +34,9 @@ public sealed partial class BackgroundPage : Page
         TextName.Text = _tool.Text?.Name ?? "";
         Kept.PlaceholderText = _tool.Text?.Hint ?? "";
         ShowKept();
+        Body.AllowDrop = _tool.Picture is not null;
+        PicturePart.Visibility = _tool.Picture is null ? Visibility.Collapsed : Visibility.Visible;
+        PictureName.Text = _tool.Picture?.Name ?? "";
         Show();
     }
 
@@ -62,7 +67,11 @@ public sealed partial class BackgroundPage : Page
         StopButton.Visibility = StatusDetail.Visibility;
 
         // With only one way to turn it on, there is nothing to change to meanwhile.
-        Ends.Visibility = detail is not null && _tool.Ends.Count == 1 ? Visibility.Collapsed : Visibility.Visible;
+        var needsPicture = _tool.Picture is { Value: null };
+        Ends.Visibility = needsPicture || (detail is not null && _tool.Ends.Count == 1) ? Visibility.Collapsed : Visibility.Visible;
+        SetText(PictureDetail, _tool.Picture?.Value is { } picture
+            ? $"{picture.Name}, {picture.Width} × {picture.Height}"
+            : _tool.Picture?.Hint ?? "");
         Problem.Visibility = problem is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -78,7 +87,9 @@ public sealed partial class BackgroundPage : Page
     /// <summary>Enter turns it on, or off when it is on already.</summary>
     private void FocusMainButton()
     {
-        var button = StopButton.Visibility == Visibility.Visible ? StopButton : Ends.GetOrCreateElement(0) as Control;
+        var button = _tool.Picture is { Value: null } ? OpenPicture
+            : StopButton.Visibility == Visibility.Visible ? StopButton
+            : Ends.GetOrCreateElement(0) as Control;
         button?.UpdateLayout();
         button?.Focus(FocusState.Programmatic);
     }
@@ -123,6 +134,60 @@ public sealed partial class BackgroundPage : Page
         else
         {
             ShowKept();
+        }
+    }
+
+    private async void OpenPicture_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker(XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+        };
+
+        foreach (var ending in PictureReader.Endings)
+        {
+            picker.FileTypeFilter.Add(ending);
+        }
+
+        await Use(async () => await picker.PickSingleFileAsync() is { } file ? await PictureReader.Open(file.Path) : null);
+    }
+
+    private async void PastePicture_Click(object sender, RoutedEventArgs e) =>
+        await Use(() => PictureReader.Read(Clipboard.GetContent(), "Pasted image"));
+
+    private void Body_DragOver(object sender, DragEventArgs e) =>
+        e.AcceptedOperation = PictureReader.CanRead(e.DataView) ? DataPackageOperation.Copy : DataPackageOperation.None;
+
+    private async void Body_Drop(object sender, DragEventArgs e)
+    {
+        // The app it comes from keeps it only until this is over.
+        var wait = e.GetDeferral();
+        await Use(() => PictureReader.Read(e.DataView, "Dropped image"));
+        wait.Complete();
+    }
+
+    /// <summary>Shows the image at once, because that is what it was chosen for.</summary>
+    private async Task Use(Func<Task<Picture?>> read)
+    {
+        var tool = _tool;
+
+        try
+        {
+            if (await read() is { } picture)
+            {
+                tool.Picture!.Use(picture);
+
+                if (!App.Toolbox.Background.On.Contains(tool))
+                {
+                    App.Toolbox.Background.Start(tool, tool.Ends[0]);
+                }
+
+                Show();
+            }
+        }
+        catch (PictureException mistake)
+        {
+            PictureDetail.Text = mistake.Message;
         }
     }
 

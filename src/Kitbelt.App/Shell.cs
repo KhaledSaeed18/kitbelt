@@ -156,7 +156,12 @@ internal sealed class Shell
     {
         var background = App.Toolbox.Background;
 
-        if (!background.On.Contains(tool))
+        if (tool.Picture is { Value: null })
+        {
+            // Its page asks for an image first.
+            ShowWindow();
+        }
+        else if (!background.On.Contains(tool))
         {
             background.Start(tool, tool.Ends[0]);
 
