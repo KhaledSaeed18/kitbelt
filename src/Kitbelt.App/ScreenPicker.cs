@@ -10,6 +10,8 @@ public sealed class ScreenPicker(ToolOptions options)
 {
     private const string InUse = "Not copied, the clipboard is in use";
 
+    private const string IsNewer = "Not copied, you copied something else";
+
     private readonly Dictionary<string, ScreenResult> _last = [];
 
     /// <summary>Raised when something was picked, or when aiming isn't possible.</summary>
@@ -53,6 +55,7 @@ public sealed class ScreenPicker(ToolOptions options)
         ScreenTool tool, IReadOnlyDictionary<string, string> chosen, Chosen picked)
     {
         var result = picked.Result;
+        var copies = ClipboardTurn.Count();
 
         if (tool.ReadText is { } read && picked.Area is { } marked)
         {
@@ -68,6 +71,8 @@ public sealed class ScreenPicker(ToolOptions options)
         _last[tool.Id] = result;
         var note = result.Screenshot is { } taken ? await PictureFile.TryCopy(taken) ? "Copied. Draw on it in Kitbelt" : InUse
             : result.Text.Length == 0 ? "Nothing copied"
+            // Reading text takes a moment, and what the user copied meanwhile is what they want to paste.
+            : ClipboardTurn.Count() != copies ? IsNewer
             : await ClipboardText.TrySet(result.Text.Replace("\n", "\r\n")) ? "Copied"
             : InUse;
         Changed?.Invoke();

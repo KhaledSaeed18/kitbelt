@@ -63,6 +63,10 @@ internal static class ClipboardTurn
         return true;
     }
 
+    /// <summary>Another number each time that any app copies something.</summary>
+    [DllImport("user32.dll", EntryPoint = "GetClipboardSequenceNumber")]
+    public static extern uint Count();
+
     [DllImport("user32.dll")]
     private static extern bool OpenClipboard(nint window);
 
