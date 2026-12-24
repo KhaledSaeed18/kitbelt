@@ -41,6 +41,11 @@ internal sealed class ScreenOverlay
     private readonly nint _window;
     private readonly nint _previous;
 
+    // For tools that show the screen in other ways: the ways, and the pixels as they were.
+    private readonly IReadOnlyList<ScreenView> _views;
+    private readonly byte[] _pixels;
+    private int _view;
+
     private int _x;
     private int _y;
     private ScreenResult _result;
@@ -56,9 +61,12 @@ internal sealed class ScreenOverlay
     private bool _picked;
 
     private ScreenOverlay(
-        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note)
+        ScreenPicture picture, ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note,
+        IReadOnlyList<ScreenView> views)
     {
         _aim = aim;
+        _views = views;
+        _pixels = aim == ScreenAim.View ? picture.Copy(picture.Area with { Left = 0, Top = 0 }) : [];
         _windows = aim is ScreenAim.AreaOrWindow or ScreenAim.Part ? WindowAreas.Find(picture.Area) : [];
         _picture = picture;
         _read = read;
@@ -68,6 +76,12 @@ internal sealed class ScreenOverlay
 
         GetCursorPos(out var pointer);
         _result = Aim(pointer.X - picture.Area.Left, pointer.Y - picture.Area.Top);
+
+        if (aim == ScreenAim.View)
+        {
+            // Before the window is there, so the usual colors don't flash up.
+            Use(0);
+        }
 
         Register();
 
@@ -99,8 +113,10 @@ internal sealed class ScreenOverlay
     /// <param name="read">What is at a pixel.</param>
     /// <param name="pick">Called for what was chosen. The picture is there only until it first waits.</param>
     /// <param name="note">What to say while the user aims.</param>
+    /// <param name="views">The ways to show the screen, for <see cref="ScreenAim.View"/>.</param>
     public static void Open(
-        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note)
+        ScreenAim aim, Func<ScreenSpot, ScreenResult> read, Func<Chosen, Task<Picked>> pick, string note,
+        IReadOnlyList<ScreenView> views)
     {
         // The last result may still be on screen.
         _open?.Close();
@@ -109,7 +125,7 @@ internal sealed class ScreenOverlay
 
         try
         {
-            _open = new ScreenOverlay(picture, aim, read, pick, note);
+            _open = new ScreenOverlay(picture, aim, read, pick, note, views);
             ScreenAiming.IsOn = true;
         }
         catch
@@ -183,6 +199,25 @@ internal sealed class ScreenOverlay
                 MoveTo((short)lParam, (short)(lParam >> 16));
                 return true;
 
+            case Message.Cursor when _aim == ScreenAim.View:
+                const int arrow = 32512;
+                SetCursor(LoadCursorW(0, arrow));
+                return true;
+
+            case Message.LeftDown when _aim == ScreenAim.View:
+                _pressed = true;
+                return true;
+
+            // The click that opened the tool may only end here, and doesn't count.
+            case Message.LeftUp when _aim == ScreenAim.View:
+                if (_pressed)
+                {
+                    Use(_view + 1);
+                }
+
+                _pressed = false;
+                return true;
+
             case Message.LeftDown when !_picked:
                 _pressed = true;
                 SetCapture(_window);
@@ -226,6 +261,19 @@ internal sealed class ScreenOverlay
                 Cancel();
                 break;
 
+            case > '0' and <= '9' when _aim == ScreenAim.View && key - '1' < _views.Count:
+                Use(key - '1');
+                break;
+            case 0x27 or 0x28 when _aim == ScreenAim.View:
+            case enter or space when _aim == ScreenAim.View && !isRepeat:
+                Use(_view + 1);
+                break;
+            case 0x25 or 0x26 when _aim == ScreenAim.View:
+                Use(_view - 1);
+                break;
+            case not escape when _aim == ScreenAim.View:
+                break;
+
             // The Enter that opened the tool may still be held down.
             case space when !isRepeat && !_picked && _aim == ScreenAim.AreaOrWindow && _start is null:
                 _isStartedByKey = true;
@@ -251,6 +299,29 @@ internal sealed class ScreenOverlay
                 MovePointer(0, 1);
                 break;
         }
+    }
+
+    /// <summary>Shows the whole screen in another way. After the last one comes the first.</summary>
+    private void Use(int view)
+    {
+        _view = (view + _views.Count) % _views.Count;
+        _picture.Use(_views[_view].Change?.Invoke(_pixels) ?? _pixels);
+
+        if (_window != 0)
+        {
+            Repaint(_picture.Area with { Left = 0, Top = 0 });
+        }
+    }
+
+    /// <summary>
+    /// The sign with the name of the view, at the top of the screen with the pointer. It goes to the bottom when
+    /// the pointer comes close, so it never hides what the user looks at.
+    /// </summary>
+    private ScreenArea SignPlace()
+    {
+        var (width, height, space) = (_layout.Scaled(340), _layout.Scaled(48), _layout.Scaled(24));
+        var top = _y - _screen.Top < _screen.Height / 4 ? _screen.Bottom - height - (3 * space) : _screen.Top + space;
+        return new(_screen.Left + ((_screen.Width - width) / 2), top, width, height);
     }
 
     /// <summary>The arrow keys are for aiming at a single pixel.</summary>
@@ -386,7 +457,7 @@ internal sealed class ScreenOverlay
             info.Left - all.Left, info.Top - all.Top, info.Right - info.Left, info.Bottom - info.Top);
         _scale = dpi / 96.0;
         _layout = new LoupeLayout(_scale);
-        _loupe = _layout.Beside(_x, _y, _screen);
+        _loupe = _aim == ScreenAim.View ? SignPlace() : _layout.Beside(_x, _y, _screen);
 
         if (_aim == ScreenAim.Part)
         {
@@ -488,7 +559,17 @@ internal sealed class ScreenOverlay
                 }
             }
 
-            LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _aim is ScreenAim.Area or ScreenAim.TwoPixels && _start is null ? "Esc to cancel" : _note);
+            if (_aim == ScreenAim.View)
+            {
+                LoupePainter.Label(
+                    context, _layout, _loupe, $"{_view + 1}  {_views[_view].Name}",
+                    $"Click for the next one, or press 1 to {_views.Count}. Esc to close");
+            }
+            else
+            {
+                LoupePainter.Paint(context, _picture, _layout, _loupe, _x, _y, _result, _aim is ScreenAim.Area or ScreenAim.TwoPixels && _start is null ? "Esc to cancel" : _note);
+            }
+
             BitBlt(screen, box.Left, box.Top, width, height, context, box.Left, box.Top, copy);
 
             SelectObject(context, before);
@@ -507,6 +588,7 @@ internal sealed class ScreenOverlay
         public const uint Activate = 0x0006;
         public const uint Paint = 0x000F;
         public const uint EraseBackground = 0x0014;
+        public const uint Cursor = 0x0020;
         public const uint ScreensChanged = 0x007E;
         public const uint KeyDown = 0x0100;
         public const uint Timer = 0x0113;
@@ -543,6 +625,9 @@ internal sealed class ScreenOverlay
 
     [DllImport("user32.dll")]
     private static extern nint LoadCursorW(nint instance, nint name);
+
+    [DllImport("user32.dll")]
+    private static extern nint SetCursor(nint cursor);
 
     [DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();

@@ -38,7 +38,8 @@ public sealed class ScreenPicker(ToolOptions options)
                 tool.Aim,
                 spot => tool.Read(spot, chosen),
                 picked => Pick(tool, chosen, picked),
-                $"{tool.ClickNote}, Esc to cancel"));
+                $"{tool.ClickNote}, Esc to cancel",
+                tool.Views));
         }
         catch (Win32Exception problem)
         {
