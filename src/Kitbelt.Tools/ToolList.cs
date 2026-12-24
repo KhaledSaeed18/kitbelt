@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
+using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
@@ -50,6 +51,7 @@ public static class ToolList
         ScreenshotTool.Tool,
         ScreenTextTool.Tool,
         DesignTool.Tool,
+        ColorBlindTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

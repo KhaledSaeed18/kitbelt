@@ -26,6 +26,8 @@ public class SearchTests
     [InlineData("guide lines", "rulers")]
     [InlineData("ruler", "rulers")]
     [InlineData("figma", "design-overlay")]
+    [InlineData("colorblind", "color-blind")]
+    [InlineData("deuteranopia", "color-blind")]
     [InlineData("pixel perfect", "design-overlay")]
     [InlineData("legibility", "contrast")]
     [InlineData("new prompt", "prompts")]
