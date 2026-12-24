@@ -1,7 +1,9 @@
 using Kitbelt.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.System;
 
 namespace Kitbelt.Pages;
 
@@ -26,17 +28,27 @@ public sealed partial class BackgroundPage : Page
         SearchPart.Visibility = _tool.Search is null ? Visibility.Collapsed : Visibility.Visible;
         SearchName.Text = _tool.Search?.Name ?? "";
         Search.PlaceholderText = _tool.Search?.Hint ?? "";
+        TextPart.Visibility = _tool.Text is null ? Visibility.Collapsed : Visibility.Visible;
+        TextName.Text = _tool.Text?.Name ?? "";
+        Kept.PlaceholderText = _tool.Text?.Hint ?? "";
+        ShowKept();
         Show();
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         App.Toolbox.Background.Changed += Show;
+        _tool.Text?.Changed += Text_Changed;
         Show();
+        ShowKept();
         FocusMainButton();
     }
 
-    private void Page_Unloaded(object sender, RoutedEventArgs e) => App.Toolbox.Background.Changed -= Show;
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        App.Toolbox.Background.Changed -= Show;
+        _tool.Text?.Changed -= Text_Changed;
+    }
 
     private void Show()
     {
@@ -79,6 +91,39 @@ public sealed partial class BackgroundPage : Page
         App.Toolbox.Background.Stop(_tool);
         // The button is gone now, and the focus would go with it.
         FocusMainButton();
+    }
+
+    /// <summary>The tool changes it from its own thread, such as when a guide was dragged.</summary>
+    private void Text_Changed() => DispatcherQueue.TryEnqueue(ShowKept);
+
+    private void ShowKept()
+    {
+        Kept.Text = _tool.Text?.Value ?? "";
+        Mistake.Text = "";
+    }
+
+    private void Kept_LostFocus(object sender, RoutedEventArgs e) => UseKept();
+
+    private void Kept_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.Enter)
+        {
+            e.Handled = true;
+            UseKept();
+        }
+    }
+
+    /// <summary>With a mistake, the text stays in the box, so it can be repaired.</summary>
+    private void UseKept()
+    {
+        if (_tool.Text?.Use(Kept.Text) is { } mistake)
+        {
+            Mistake.Text = mistake;
+        }
+        else
+        {
+            ShowKept();
+        }
     }
 
     private void Search_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
