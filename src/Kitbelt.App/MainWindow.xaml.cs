@@ -58,6 +58,12 @@ public sealed partial class MainWindow : Window
     /// <summary>Whether the user is in this window, and in no other app.</summary>
     public static bool IsInFront => GetForegroundWindow() == _handle;
 
+    /// <summary>What Windows calls this window.</summary>
+    public static nint Handle => _handle;
+
+    /// <summary>Lets the user go on in the window where they were.</summary>
+    public static void GiveBack(nint window) => SetForegroundWindow(window);
+
     /// <summary>Brings the window to the front, wherever it is now.</summary>
     public void Present()
     {

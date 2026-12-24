@@ -155,24 +155,36 @@ internal sealed class Shell
     private void Switch(BackgroundTool tool)
     {
         var background = App.Toolbox.Background;
+        var openedOver = _search?.OpenedOver ?? 0;
+        var isInKitbelt = openedOver == 0 ? MainWindow.IsInFront : openedOver == MainWindow.Handle;
 
         if (tool.Picture is { Value: null })
         {
             // Its page asks for an image first.
             ShowWindow();
+            return;
         }
-        else if (!background.On.Contains(tool))
+
+        if (!background.On.Contains(tool))
         {
             background.Start(tool, tool.Ends[0]);
 
             if (background.Problem is not null)
             {
                 ShowWindow();
+                return;
             }
         }
-        else if (!MainWindow.IsInFront)
+        else if (!isInKitbelt)
         {
             background.Stop(tool);
+        }
+
+        if (openedOver != 0)
+        {
+            // The page takes the focus when it is ready, even in a hidden window, and nobody could go on typing.
+            DispatcherQueue.GetForCurrentThread().TryEnqueue(
+                DispatcherQueuePriority.Low, () => MainWindow.GiveBack(openedOver));
         }
     }
 

@@ -23,15 +23,21 @@ public sealed partial class SearchWindow : Window
         App.Appearance.Add(Root);
     }
 
+    /// <summary>
+    /// The window that search was opened over. Only there while search opens what was chosen, and 0 otherwise.
+    /// </summary>
+    public nint OpenedOver { get; private set; }
+
     /// <summary>Shows search, or hides it when it is already there.</summary>
     public void Toggle()
     {
         if (AppWindow.IsVisible)
         {
-            AppWindow.Hide();
+            Hide();
             return;
         }
 
+        OpenedOver = GetForegroundWindow();
         MatchCorners();
         MoveToPointer();
         Search.Start();
@@ -77,13 +83,21 @@ public sealed partial class SearchWindow : Window
 
     private void Search_ResultsChanged() => Fit();
 
-    private void Search_Closed() => AppWindow.Hide();
+    private void Search_Closed() => Hide();
+
+    private void Hide()
+    {
+        AppWindow.Hide();
+
+        // The panel closes search first, and opens the tool right after it.
+        DispatcherQueue.TryEnqueue(() => OpenedOver = AppWindow.IsVisible ? OpenedOver : 0);
+    }
 
     private void Window_Activated(object sender, WindowActivatedEventArgs args)
     {
         if (args.WindowActivationState == WindowActivationState.Deactivated)
         {
-            AppWindow.Hide();
+            Hide();
         }
     }
 
@@ -95,6 +109,9 @@ public sealed partial class SearchWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(nint window);
