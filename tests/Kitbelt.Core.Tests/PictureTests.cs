@@ -66,6 +66,33 @@ public class PictureTests
     }
 
     [Fact]
+    public void A_color_shows_behind_what_is_clear() =>
+        Assert.Equal(
+            [30, 20, 10, 255, 65, 70, 75, 255],
+            new Picture("test", [0, 0, 0, 0, 50, 60, 70, 128], 2, 1).On(new(10, 20, 30)).Pixels);
+
+    [Fact]
+    public void Reaches_as_far_as_its_last_visible_pixel()
+    {
+        Assert.Equal(Math.Sqrt(0.5), Of(4, [.. Enumerable.Repeat((byte)9, 16)]).Reach, 6);
+        // Only the four pixels in the middle can be seen.
+        Assert.Equal(Math.Sqrt(2) / 4, Of(4, 0, 0, 0, 0, 0, 9, 9, 0, 0, 9, 9, 0, 0, 0, 0, 0).Reach, 6);
+        Assert.Equal(0, Of(2, 0, 0).Reach);
+    }
+
+    [Fact]
+    public void In_a_square_it_keeps_its_shape_and_stays_in_the_middle()
+    {
+        var square = Of(4, 9, 9, 9, 9, 9, 9, 9, 9).InSquare(4);
+        Assert.Equal([0, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 0, 0, 0, 0], Values(square));
+
+        var half = Of(2, 9, 9, 9, 9).InSquare(8, 0.5);
+        Assert.Equal((8, 8), (half.Width, half.Height));
+        Assert.Equal(16, Values(half).Count(value => value == 9));
+        Assert.Equal(9, Values(half)[(2 * 8) + 2]);
+    }
+
+    [Fact]
     public void On_white_nothing_is_see_through()
     {
         var picture = new Picture("test", [0, 0, 0, 0, 50, 60, 70, 100, 1, 2, 3, 255], 3, 1);

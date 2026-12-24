@@ -57,20 +57,72 @@ public sealed record Picture(string Name, byte[] Pixels, int Width, int Height)
                 height > Height ? Between(Height, height) : Covered(Height, height));
 
     /// <summary>The same image on white, for files that can't keep what is see-through.</summary>
-    public Picture OnWhite()
+    public Picture OnWhite() => On(new(255, 255, 255));
+
+    /// <summary>The same image with a color behind it.</summary>
+    public Picture On(Rgb color)
     {
         var pixels = new byte[Pixels.Length];
 
         for (var at = 0; at < pixels.Length; at += Bytes)
         {
             var missing = byte.MaxValue - Pixels[at + 3];
-            pixels[at] = (byte)(Pixels[at] + missing);
-            pixels[at + 1] = (byte)(Pixels[at + 1] + missing);
-            pixels[at + 2] = (byte)(Pixels[at + 2] + missing);
+            pixels[at] = Behind(Pixels[at], color.Blue);
+            pixels[at + 1] = Behind(Pixels[at + 1], color.Green);
+            pixels[at + 2] = Behind(Pixels[at + 2], color.Red);
             pixels[at + 3] = byte.MaxValue;
+
+            byte Behind(byte front, byte back) => (byte)Math.Min(byte.MaxValue, front + ((back * missing) + 127) / 255);
         }
 
         return this with { Pixels = pixels };
+    }
+
+    /// <summary>
+    /// How far the image reaches from its middle, as a part of its longer side: 0.5 for a circle that fills it, and
+    /// 0.71 for a square. What is clear doesn't count.
+    /// </summary>
+    public double Reach
+    {
+        get
+        {
+            var most = 0.0;
+
+            for (var y = 0; y < Height; y++)
+            {
+                for (var x = 0; x < Width; x++)
+                {
+                    if (Pixels[(((y * Width) + x) * Bytes) + 3] > 0)
+                    {
+                        // The corner of the pixel that is farthest away.
+                        var (across, down) = (Math.Abs(x + 0.5 - (Width / 2.0)) + 0.5, Math.Abs(y + 0.5 - (Height / 2.0)) + 0.5);
+                        most = Math.Max(most, (across * across) + (down * down));
+                    }
+                }
+            }
+
+            return Math.Sqrt(most) / Math.Max(Width, Height);
+        }
+    }
+
+    /// <summary>The image in the middle of a clear square.</summary>
+    /// <param name="part">How much of the square its longer side takes, up to 1.</param>
+    public Picture InSquare(int size, double part = 1)
+    {
+        var factor = size * part / Math.Max(Width, Height);
+        var small = ResizeSmoothly(Side(Width), Side(Height));
+        var pixels = new byte[size * size * Bytes];
+        var (left, top) = ((size - small.Width) / 2, (size - small.Height) / 2);
+
+        for (var y = 0; y < small.Height; y++)
+        {
+            small.Pixels.AsSpan(y * small.Width * Bytes, small.Width * Bytes)
+                .CopyTo(pixels.AsSpan((((top + y) * size) + left) * Bytes));
+        }
+
+        return new(Name, pixels, size, size);
+
+        int Side(int before) => Math.Clamp((int)Math.Round(before * factor), 1, size);
     }
 
     /// <param name="columns">For every new column, the old ones it is made of and how much each one counts.</param>
