@@ -118,8 +118,8 @@ public static partial class HashTool
             // Behind a long hash, a mark would be out of sight, so the note says which one matches.
             Note = expected is not null ? match is null ? "Matches none" : $"Matches {match.Name}"
                 : key is not null ? "HMAC with the key"
-                : file is not null ? $"Of the file, {Size(size)}"
-                : input.Data is not null ? $"Of the input, {Size(size)}"
+                : file is not null ? $"Of the file, {ByteText.Of(size)}"
+                : input.Data is not null ? $"Of the input, {ByteText.Of(size)}"
                 : "Of the text, as UTF-8",
             IsNo = expected is not null && match is null,
         };
@@ -189,15 +189,6 @@ public static partial class HashTool
         CapitalHex => Convert.ToHexString(bytes),
         Base64 => Convert.ToBase64String(bytes),
         _ => Convert.ToHexStringLower(bytes),
-    };
-
-    internal static string Size(long bytes) => bytes switch
-    {
-        1 => "1 byte",
-        < 1024 => $"{bytes} bytes",
-        < 1024 * 1024 => string.Create(CultureInfo.InvariantCulture, $"{bytes / 1024.0:0.#} KB"),
-        < 1024L * 1024 * 1024 => string.Create(CultureInfo.InvariantCulture, $"{bytes / 1024.0 / 1024:0.#} MB"),
-        _ => string.Create(CultureInfo.InvariantCulture, $"{bytes / 1024.0 / 1024 / 1024:0.#} GB"),
     };
 
     private static TextResult AboutAll(string message) => new("") { Problem = new(message, 0) { IsAboutAll = true } };

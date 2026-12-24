@@ -98,7 +98,7 @@ public static class AgentFilesTool
                 _ => item.Kind.ToString(),
             },
             Detail = string.Join(": ", new[] { string.Join(", ", item.Agents), item.About }.Where(text => !string.IsNullOrEmpty(text))),
-            Value = item.IsOff ? "off" : item.Size is { } size ? HashTool.Size(size) : null,
+            Value = item.IsOff ? "off" : item.Size is { } size ? ByteText.Of(size) : null,
             Main = item.IsFolder ? openFolder : new OpenAction("Open file", item.Path),
             More = item.IsFolder ? [copy] : [openFolder, copy],
         };
