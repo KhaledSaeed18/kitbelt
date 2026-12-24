@@ -54,6 +54,7 @@ public static class ToolList
         DesignTool.Tool,
         ColorBlindTool.Tool,
         ImageTool.Tool,
+        AppIconsTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

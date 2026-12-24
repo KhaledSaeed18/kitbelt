@@ -30,6 +30,8 @@ public class SearchTests
     [InlineData("deuteranopia", "color-blind")]
     [InlineData("resize image", "image-convert")]
     [InlineData("webp", "image-convert")]
+    [InlineData("favicon", "app-icons")]
+    [InlineData("ico", "app-icons")]
     [InlineData("pixel perfect", "design-overlay")]
     [InlineData("legibility", "contrast")]
     [InlineData("new prompt", "prompts")]
