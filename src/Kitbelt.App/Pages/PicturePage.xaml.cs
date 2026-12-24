@@ -7,7 +7,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
 using Microsoft.Windows.Storage.Pickers;
-using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage.Streams;
 
 namespace Kitbelt.Pages;
@@ -37,7 +36,7 @@ public sealed partial class PicturePage : Page
     {
         _tool = (PictureTool)e.Parameter;
         Header.Show(_tool);
-        About.Text = _tool.Hint;
+        Input.Show(_tool.Hint);
         Work.Visibility = Visibility.Collapsed;
 
         while (Choices.Children.Count > 2)
@@ -56,7 +55,7 @@ public sealed partial class PicturePage : Page
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         App.Toolbox.Options.Changed += Make;
-        OpenButton.Focus(FocusState.Programmatic);
+        Input.TakeFocus();
     }
 
     /// <summary>An image can take 200 MB, so it doesn't stay after the page is left.</summary>
@@ -71,59 +70,13 @@ public sealed partial class PicturePage : Page
         Task.Run(() => GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true));
     }
 
-    private async void Open_Click(object sender, RoutedEventArgs e)
+    private void Input_Picked(Picture picture)
     {
-        var picker = new FileOpenPicker(XamlRoot.ContentIslandEnvironment.AppWindowId)
-        {
-            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
-        };
-
-        foreach (var ending in PictureReader.Endings)
-        {
-            picker.FileTypeFilter.Add(ending);
-        }
-
-        await Use(async () => await picker.PickSingleFileAsync() is { } file ? await PictureReader.Open(file.Path) : null);
-    }
-
-    private async void Paste_Click(object sender, RoutedEventArgs e) =>
-        await Use(() => PictureReader.Read(Clipboard.GetContent(), "Pasted image"));
-
-    private void Body_DragOver(object sender, DragEventArgs e) =>
-        e.AcceptedOperation = PictureReader.CanRead(e.DataView) ? DataPackageOperation.Copy : DataPackageOperation.None;
-
-    private async void Body_Drop(object sender, DragEventArgs e)
-    {
-        // The app it comes from keeps it only until this is over.
-        var wait = e.GetDeferral();
-        await Use(() => PictureReader.Read(e.DataView, "Dropped image"));
-        wait.Complete();
-    }
-
-    /// <summary>With a mistake, the image before stays.</summary>
-    private async Task Use(Func<Task<Picture?>> read)
-    {
-        ShowProblem(null);
-
-        try
-        {
-            if (await read() is not { } picture || !IsLoaded)
-            {
-                return;
-            }
-
-            _picture = picture;
-            _size = new(picture.Width, picture.Height);
-            About.Text = $"{picture.Name}, {picture.Width} × {picture.Height}"
-                + (picture.FileSize is { } bytes ? $", {ByteText.Of(bytes)}" : "");
-            Work.Visibility = Visibility.Visible;
-            Fill();
-            Make();
-        }
-        catch (PictureException mistake)
-        {
-            ShowProblem(mistake.Message);
-        }
+        _picture = picture;
+        _size = new(picture.Width, picture.Height);
+        Work.Visibility = Visibility.Visible;
+        Fill();
+        Make();
     }
 
     private void Size_TextChanged(object sender, TextChangedEventArgs e)
@@ -137,7 +90,7 @@ public sealed partial class PicturePage : Page
         }
 
         _size = box == WidthBox ? PictureSize.FromWidth(box.Text, picture) : PictureSize.FromHeight(box.Text, picture);
-        ShowProblem(_size is null ? "Type the size in pixels, such as 640, or a part, such as 50%."
+        Input.ShowProblem(_size is null ? "Type the size in pixels, such as 640, or a part, such as 50%."
             : _size.Value.IsTooLarge ? "That is too large. An image can have up to 50 million pixels."
             : null);
 
@@ -228,7 +181,7 @@ public sealed partial class PicturePage : Page
             catch (Exception problem) when (problem is COMException or OutOfMemoryException)
             {
                 Show(null);
-                ShowProblem($"Windows can't make this image. {problem.Message}");
+                Input.ShowProblem($"Windows can't make this image. {problem.Message}");
             }
         }
     }
@@ -283,7 +236,7 @@ public sealed partial class PicturePage : Page
             DefaultFileExtension = ending,
         };
         picker.FileTypeChoices.Add(result.Plan.Format == PictureFormat.Jpeg ? "JPEG image" : "PNG image", [ending]);
-        ShowProblem(null);
+        Input.ShowProblem(null);
 
         // The result can change or go while the window to save is open.
         using var file = result.File.CloneStream();
@@ -303,7 +256,7 @@ public sealed partial class PicturePage : Page
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or COMException)
         {
-            ShowProblem($"The image isn't saved. {problem.Message}");
+            Input.ShowProblem($"The image isn't saved. {problem.Message}");
         }
     }
 
@@ -316,12 +269,6 @@ public sealed partial class PicturePage : Page
             using var file = result.File.CloneStream();
             await Say(CopyButton, "Copy", await PictureFile.TryCopy(file) ? "Copied" : "Try again");
         }
-    }
-
-    private void ShowProblem(string? problem)
-    {
-        Problem.Text = problem ?? "";
-        Problem.Visibility = problem is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private static async Task Say(Button button, string usual, string now)
