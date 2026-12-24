@@ -12,6 +12,10 @@ public class PictureSizeTests
     [InlineData("200%", 8000, 6000)]
     [InlineData("1", 1, 1)]
     [InlineData("0.001%", 1, 1)]
+    [InlineData("1,000", 1000, 750)]
+    [InlineData("1.000", 1000, 750)]
+    [InlineData("1 000 px", 1000, 750)]
+    [InlineData("12.500%", 500, 375)]
     public void A_width_brings_its_height(string typed, int width, int height) =>
         Assert.Equal(new PictureSize(width, height), PictureSize.FromWidth(typed, Photo));
 
@@ -27,6 +31,9 @@ public class PictureSizeTests
     [InlineData("0")]
     [InlineData("-5")]
     [InlineData("1.5")]
+    [InlineData("1,00")]
+    [InlineData("0,500")]
+    [InlineData("1,0000")]
     [InlineData("1e3")]
     [InlineData("640x480")]
     [InlineData("wide")]
