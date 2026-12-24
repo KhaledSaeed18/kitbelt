@@ -13,12 +13,11 @@ internal sealed class PictureException(string message) : Exception(message);
 /// <summary>Reads images from files, from the clipboard, and from what is dropped on a page.</summary>
 internal static class PictureReader
 {
-    // Each one takes four bytes, and is there more than once while it is shown.
-    private const long MostPixels = 50_000_000;
-
-    /// <summary>What to offer. Windows only reads WebP when its extension is installed, as on most PCs.</summary>
+    /// <summary>
+    /// What to offer. Windows only reads WebP, HEIC and AVIF when their extensions are installed, as on most PCs.
+    /// </summary>
     public static IReadOnlyList<string> Endings { get; } =
-        [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"];
+        [".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".avif", ".gif", ".bmp", ".tif", ".tiff"];
 
     public static bool CanRead(DataPackageView data) =>
         data.Contains(StandardDataFormats.StorageItems) || data.Contains(StandardDataFormats.Bitmap);
@@ -55,7 +54,8 @@ internal static class PictureReader
         {
             using var file = File.OpenRead(path);
             using var stream = file.AsRandomAccessStream();
-            return await Read(stream, Path.GetFileName(path));
+            var picture = await Read(stream, Path.GetFileName(path));
+            return picture with { Folder = Path.GetDirectoryName(path), FileSize = file.Length };
         }
         catch (Exception problem) when (problem is IOException or UnauthorizedAccessException)
         {
@@ -69,7 +69,7 @@ internal static class PictureReader
         {
             var decoder = await BitmapDecoder.CreateAsync(stream);
 
-            if ((long)decoder.PixelWidth * decoder.PixelHeight > MostPixels)
+            if ((long)decoder.PixelWidth * decoder.PixelHeight > Picture.MostPixels)
             {
                 throw new PictureException($"{name} is too large. It can have up to 50 million pixels.");
             }
