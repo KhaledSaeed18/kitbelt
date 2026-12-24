@@ -23,21 +23,26 @@ public sealed partial class OptionsButton : UserControl
     private void Options_Opening(object sender, object e)
     {
         var tool = _tool!;
-        var chosen = App.Toolbox.Options.Of(tool);
         Options.Children.Clear();
 
         foreach (var option in tool.Options)
         {
-            var choices = new ComboBox
-            {
-                Header = option.Name,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                ItemsSource = option.Choices.ToArray(),
-                SelectedItem = chosen[option.Id],
-            };
-            choices.SelectionChanged += (_, _) =>
-                App.Toolbox.Options.Choose(tool, option, (string)choices.SelectedItem);
-            Options.Children.Add(choices);
+            Options.Children.Add(BoxFor(tool, option));
         }
+    }
+
+    /// <summary>What to choose for one option. A choice counts, and is kept, at once.</summary>
+    public static ComboBox BoxFor(Tool tool, ToolOption option)
+    {
+        var choices = new ComboBox
+        {
+            Header = option.Name,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            ItemsSource = option.Choices.ToArray(),
+            SelectedItem = App.Toolbox.Options.Of(tool)[option.Id],
+        };
+        choices.SelectionChanged += (_, _) =>
+            App.Toolbox.Options.Choose(tool, option, (string)choices.SelectedItem);
+        return choices;
     }
 }
