@@ -11,7 +11,7 @@ public sealed class BackgroundRunner
 
     private readonly ToolOptions _options;
     private readonly DispatcherQueueTimer _checkAgain;
-    private readonly Dictionary<BackgroundTool, (BackgroundRun Run, IDisposable Work)> _on = [];
+    private readonly Dictionary<BackgroundTool, (BackgroundRun Run, IDisposable Work, IReadOnlyDictionary<string, string> Chosen)> _on = [];
     private bool _checking;
 
     public BackgroundRunner(ToolOptions options)
@@ -66,9 +66,10 @@ public sealed class BackgroundRunner
         try
         {
             // The new one starts before the old one ends, so there is no gap.
-            var work = tool.Start(_options.Of(tool));
+            var chosen = _options.Of(tool);
+            var work = tool.Start(chosen);
             _on.GetValueOrDefault(tool).Work?.Dispose();
-            _on[tool] = (run, work);
+            _on[tool] = (run, work, chosen);
             _checkAgain.Start();
             Problem = null;
         }
@@ -78,11 +79,15 @@ public sealed class BackgroundRunner
         }
     }
 
+    /// <summary>Only for those with other options now, because a tool that starts again forgets what it was doing.</summary>
     private void UseOptions()
     {
         foreach (var (tool, on) in _on.ToArray())
         {
-            Run(tool, on.Run);
+            if (!ToolOptions.AreSame(on.Chosen, _options.Of(tool)))
+            {
+                Run(tool, on.Run);
+            }
         }
     }
 
@@ -95,7 +100,7 @@ public sealed class BackgroundRunner
 
         _checking = true;
 
-        foreach (var (tool, (run, _)) in _on.ToArray())
+        foreach (var (tool, (run, _, _)) in _on.ToArray())
         {
             var isThere = await Task.Run(() => IsThere(run.End.While));
 
