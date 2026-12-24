@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 24 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 25 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -251,7 +251,7 @@ you type. What you paste stays on your PC and is never saved.
 
 </details>
 
-Keep awake and Loupe go on while the window is closed. The icon next to the clock tells what is on, and its
+Keep awake, Loupe and Rulers and guides go on while the window is closed. The icon next to the clock tells what is on, and its
 menu turns it off.
 
 ### AI agents
@@ -332,6 +332,21 @@ are in where it is.
 - The first and the last pixel both count, and the zoomed-in view helps to hit them.
 - With the keyboard, go to a corner with the arrow keys and press <kbd>Enter</kbd>, then do the same for the other one.
 - Under Options you choose to count as at 100% display scaling, as CSS and design tools do.
+
+</details>
+
+<details>
+<summary><b>Rulers and guides</b> puts rulers at the edges of every screen, and lines that stay on top.</summary>
+
+- Opening it turns it on. Click a ruler to place a line at that pixel, or drag to place it exactly. Drag its number to move
+  it, or click the number to remove it.
+- A line is exactly one pixel wide, and clicks go through it to the app below. The rulers themselves take clicks, so what is
+  behind them can't be reached. When all lines are placed, choose **Only the guides** under Options.
+- The page lists all of them, such as `x 320, y 96`. Type there for exact places, or empty the box to remove them all. On
+  another screen it is `x 320 on screen 2`.
+- They count the pixels of the screen, from its upper left corner, and are still there after a restart of Kitbelt.
+- Open it again from another app to turn it off, or use its page or the menu of the icon next to the clock.
+- They show up in screenshots, and you can measure from one line to the other.
 
 </details>
 

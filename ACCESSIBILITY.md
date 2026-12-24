@@ -8,7 +8,7 @@ report a barrier. A barrier is a bug.
 
 - **Keyboard.** Search opens with a shortcut, and every tool opens from there without a mouse. Moving pinned
   tools, choosing a shortcut and ending a process work with keys too. The tools for the
-  screen move by one pixel with the arrow keys, and Enter does the same as a click.
+  screen move by one pixel with the arrow keys, and Enter does the same as a click. Guides can be typed on their page.
 - **Screen readers.** It uses the standard controls of Windows. Buttons, boxes and headings have names, search
   says which tool is selected, and results and mistakes are marked to be read out when they change.
 - **In a terminal.** The text tools and the lists also work as a command, `kitbelt`. It writes plain text without
@@ -27,6 +27,7 @@ report a barrier. A barrier is a bug.
 - High contrast was tested with one dark theme of Windows, not with the light one.
 - The tools for the screen show a picture of the screen, which a screen reader can't describe.
 - A screenshot can be taken, copied and saved with the keyboard, but arrows, numbers and hidden parts need a pointer.
+- The rulers and guides on the screen always have the same colors, also with a high contrast theme.
 - The size of the text can't be set in Kitbelt itself, only in Windows.
 - The interface is only in English.
 

@@ -39,8 +39,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 
 - It runs with the rights of the user, and never asks for those of an administrator.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
-- What is typed or pasted into a tool is never written to disk, except for a prompt you save in **Prompts**. That is a
-  normal text file in `prompts`, in the folder with the settings, and it isn't encrypted. Deleting one moves it to the
+- What is typed or pasted into a tool is never written to disk, except for guides, and a prompt you save in **Prompts**. That
+  is a normal text file in `prompts`, in the folder with the settings, and it isn't encrypted. Deleting one moves it to the
   Recycle Bin.
 - For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
@@ -54,14 +54,16 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
+- Rulers and guides puts windows of its own on top of others and reads nothing from the screen. It keeps the places of the
+  guides in `memory.json`, in the folder with the settings.
 - Inspector asks the open windows for the places, roles, names and ids of their parts, the way a screen reader does. It never
   asks for what is typed into a box, and leaves out text that the app or browser says is being edited. It keeps only the
   part you click, until Kitbelt quits.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
   makes a file only when you save one. What you hide is gone from everything you copy or save after that.
 - Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
-- It writes its settings and the list of the tools last used to `%APPDATA%\Kitbelt`, or to the folder it is
-  started with. **New tool** makes a folder in `tools` there.
+- It writes its settings, the list of the tools last used and the places of guides to `%APPDATA%\Kitbelt`, or to the
+  folder it is started with. **New tool** makes a folder in `tools` there.
 - It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights
   of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
   `kitbelt <name>`. One with `"live": true` in its file runs while its page is open and has a text. The text goes to the
