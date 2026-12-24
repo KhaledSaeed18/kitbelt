@@ -59,7 +59,7 @@ public sealed partial class PictureInput : UserControl
     }
 
     private async void Paste_Click(object sender, RoutedEventArgs e) =>
-        await Use(() => PictureReader.Read(Clipboard.GetContent(), "Pasted image"));
+        await Use(PictureReader.Paste);
 
     /// <summary>With a mistake, the image before stays.</summary>
     private async Task Use(Func<Task<Picture?>> read)

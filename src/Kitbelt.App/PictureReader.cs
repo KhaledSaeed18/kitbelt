@@ -22,6 +22,10 @@ internal static class PictureReader
     public static bool CanRead(DataPackageView data) =>
         data.Contains(StandardDataFormats.StorageItems) || data.Contains(StandardDataFormats.Bitmap);
 
+    /// <summary>Reads what was copied.</summary>
+    public static async Task<Picture?> Paste() =>
+        await ClipboardTurn.Wait() ? await Read(Clipboard.GetContent(), "Pasted image") : throw InUse();
+
     /// <param name="name">What to call it when it isn't a file.</param>
     public static async Task<Picture?> Read(DataPackageView data, string name)
     {
@@ -42,11 +46,13 @@ internal static class PictureReader
         }
         catch (System.Runtime.InteropServices.COMException)
         {
-            throw new PictureException("Another app is using it right now. Try again.");
+            throw InUse();
         }
 
         throw new PictureException("There is no image to paste. Copy one, or an image file, first.");
     }
+
+    private static PictureException InUse() => new("Another app is using it right now. Try again.");
 
     public static async Task<Picture> Open(string path)
     {

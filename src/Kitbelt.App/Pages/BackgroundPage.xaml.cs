@@ -153,7 +153,7 @@ public sealed partial class BackgroundPage : Page
     }
 
     private async void PastePicture_Click(object sender, RoutedEventArgs e) =>
-        await Use(() => PictureReader.Read(Clipboard.GetContent(), "Pasted image"));
+        await Use(PictureReader.Paste);
 
     private void Body_DragOver(object sender, DragEventArgs e) =>
         e.AcceptedOperation = PictureReader.CanRead(e.DataView) ? DataPackageOperation.Copy : DataPackageOperation.None;

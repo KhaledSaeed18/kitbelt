@@ -13,6 +13,27 @@ internal static class ClipboardTurn
     private static int _last;
 
     /// <summary>
+    /// Waits until no other app uses it. Windows doesn't say when one does, and then the clipboard looks empty.
+    /// </summary>
+    /// <returns>False when another app doesn't let go of it.</returns>
+    public static async Task<bool> Wait()
+    {
+        // Without a window of its own, Windows can take Kitbelt for the app that is using it, and end its turn.
+        for (var waited = 0; !OpenClipboard(MainWindow.Handle); waited += TryEvery)
+        {
+            if (waited >= WaitFor)
+            {
+                return false;
+            }
+
+            await Task.Delay(TryEvery);
+        }
+
+        CloseClipboard();
+        return true;
+    }
+
+    /// <summary>
     /// Returns false when another app doesn't let go of it. What is newer wins: once there is something else to
     /// copy, this one has nothing left to do.
     /// </summary>
@@ -41,4 +62,10 @@ internal static class ClipboardTurn
 
         return true;
     }
+
+    [DllImport("user32.dll")]
+    private static extern bool OpenClipboard(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern bool CloseClipboard();
 }
