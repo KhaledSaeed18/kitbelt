@@ -44,6 +44,56 @@ public sealed class PromptsToolTests : IDisposable
     }
 
     [Fact]
+    public void Delete_moves_the_file_to_the_recycle_bin()
+    {
+        var path = Write("a.md");
+        var moved = new List<string>();
+
+        var result = Delete(file => { moved.Add(file); return true; });
+
+        Assert.Equal([path], moved);
+        Assert.Equal((true, null), (result.Worked, result.Next));
+        Assert.Contains("is in the Recycle Bin", result.Message);
+    }
+
+    [Fact]
+    public void Without_a_recycle_bin_a_prompt_is_only_deleted_when_asked_again()
+    {
+        var path = Write("a.md");
+
+        var result = Delete(_ => false);
+
+        Assert.False(result.Worked);
+        Assert.Contains("still there", result.Message);
+        Assert.True(File.Exists(path));
+
+        Assert.True(result.Next!.Run().Worked);
+        Assert.False(File.Exists(path));
+    }
+
+    [Fact]
+    public void A_file_that_is_gone_is_not_said_to_be_in_the_recycle_bin()
+    {
+        var path = Write("a.md");
+        File.Delete(path);
+
+        Assert.Throws<FileNotFoundException>(() => RecycleBin.TryMove(path));
+    }
+
+    [Fact]
+    public void A_file_in_use_stays_and_is_not_said_to_be_in_the_recycle_bin()
+    {
+        var path = Write("a.md");
+
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Throws<IOException>(() => RecycleBin.TryMove(path));
+        }
+
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
     public void A_folder_named_like_the_first_section_is_its_own_section()
     {
         Write("a.md");
@@ -54,6 +104,9 @@ public sealed class PromptsToolTests : IDisposable
         Assert.Equal(["Your prompts", "own"], sections.Select(section => section.Name));
         Assert.Equal(2, sections.Select(section => section.Id).Distinct().Count());
     }
+
+    private ActionResult Delete(Func<string, bool> recycle) =>
+        PromptsTool.List(new(_folder, recycle))[0].Rows[0].More.OfType<DoAction>().Single().Run();
 
     private ListRow Row() => PromptsTool.List(new(_folder))[0].Rows[0];
 

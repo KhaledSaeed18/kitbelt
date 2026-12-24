@@ -1,5 +1,4 @@
 using System.Text;
-using Microsoft.VisualBasic.FileIO;
 
 namespace Kitbelt.Tools.Prompts;
 
@@ -21,7 +20,8 @@ internal sealed record PromptGroup(string? Name, IReadOnlyList<Prompt> Prompts);
 /// <summary>
 /// The saved prompts: one text file for each, so that any editor can open them and nothing is locked in.
 /// </summary>
-internal sealed class PromptFiles(string folder)
+/// <param name="recycle">Moves a file to the Recycle Bin, or returns false where there is none.</param>
+internal sealed class PromptFiles(string folder, Func<string, bool>? recycle = null)
 {
     private const long MaxSize = 1024 * 1024;
 
@@ -109,9 +109,10 @@ internal sealed class PromptFiles(string folder)
         return null;
     });
 
-    /// <summary>Moves a prompt to the Recycle Bin.</summary>
-    public static void Delete(Prompt prompt) =>
-        FileSystem.DeleteFile(prompt.Path, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+    /// <summary>Moves a prompt to the Recycle Bin. Where there is none it stays, and the answer is false.</summary>
+    public bool Recycle(Prompt prompt) => (recycle ?? RecycleBin.TryMove)(prompt.Path);
+
+    public static void DeleteForGood(Prompt prompt) => File.Delete(prompt.Path);
 
     private static string NameFor(string name, string text) =>
         string.IsNullOrWhiteSpace(name) ? PromptName.From(WithSimpleLines(text)) : name.Trim();

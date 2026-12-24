@@ -36,11 +36,7 @@ public static class PromptsTool
     private static ListRow ToRow(Prompt prompt, PromptFiles files)
     {
         var openFolder = OpenAction.ForFolder("Open folder", Path.GetDirectoryName(prompt.Path)!);
-        var delete = new DoAction("Delete", () =>
-        {
-            PromptFiles.Delete(prompt);
-            return new ActionResult($"\"{prompt.Name}\" is in the Recycle Bin.", Worked: true);
-        });
+        var delete = new DoAction("Delete", () => Delete(prompt, files));
 
         return prompt.Text is { } text
             ? new(prompt.Path, prompt.Name)
@@ -56,6 +52,18 @@ public static class PromptsTool
             }
             : new(prompt.Path, prompt.Name) { Detail = prompt.Problem, Main = openFolder, More = [delete] };
     }
+
+    private static ActionResult Delete(Prompt prompt, PromptFiles files) =>
+        files.Recycle(prompt)
+            ? new($"\"{prompt.Name}\" is in the Recycle Bin.", Worked: true)
+            : new($"\"{prompt.Name}\" is still there, because it can't go to the Recycle Bin.", Worked: false)
+            {
+                Next = new("Delete for good", () =>
+                {
+                    PromptFiles.DeleteForGood(prompt);
+                    return new($"\"{prompt.Name}\" is deleted.", Worked: true);
+                }),
+            };
 
     /// <summary>
     /// Without line breaks at the end, because a terminal could take one for Enter and send the prompt before
