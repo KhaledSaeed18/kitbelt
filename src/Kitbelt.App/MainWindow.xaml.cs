@@ -103,6 +103,7 @@ public sealed partial class MainWindow : Window
         ListTool => typeof(ListPage),
         ScreenTool => typeof(ScreenPage),
         BackgroundTool => typeof(BackgroundPage),
+        PictureTool => typeof(PicturePage),
         _ => typeof(ToolPage),
     };
 
