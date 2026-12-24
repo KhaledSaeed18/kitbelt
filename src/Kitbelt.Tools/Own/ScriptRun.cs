@@ -59,25 +59,19 @@ internal static class ScriptRun
 
         var output = new Written(process.StandardOutput.BaseStream, ending.Cancel);
         var errors = new Written(process.StandardError.BaseStream, ending.Cancel);
-        var writing = Task.Run(() => Write(process.StandardInput.BaseStream, text), CancellationToken.None);
+        var writing = OnOwnThread(() => Write(process.StandardInput.BaseStream, text));
 
-        if (limit is { } most)
-        {
-            ending.CancelAfter(most);
-        }
+        using var over = new ProcessEnd(process);
+        var isEnded = WaitHandle.WaitAny([over, ending.Token.WaitHandle], limit ?? Timeout.InfiniteTimeSpan) != 0;
 
-        var isEnded = false;
-
-        try
+        if (isEnded)
         {
-            process.WaitForExitAsync(ending.Token).GetAwaiter().GetResult();
-            job.LetGo();
-        }
-        catch (OperationCanceledException)
-        {
-            isEnded = true;
             job.End();
             process.WaitForExit(LastWords);
+        }
+        else
+        {
+            job.LetGo();
         }
 
         Task.WaitAll([output.Reading, errors.Reading, writing], LastWords);
@@ -105,6 +99,13 @@ internal static class ScriptRun
         };
     }
 
+    /// <summary>
+    /// Starts at once. The shared threads can all be busy, and then a script would be over before anyone reads
+    /// what it wrote.
+    /// </summary>
+    private static Task OnOwnThread(Action work) =>
+        Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
     private static void Write(Stream input, string text)
     {
         try
@@ -120,13 +121,19 @@ internal static class ScriptRun
         }
     }
 
+    /// <summary>Lets a thread wait for the end of a program or for something else, whichever comes first.</summary>
+    private sealed class ProcessEnd : WaitHandle
+    {
+        public ProcessEnd(Process process) => SafeWaitHandle = new(process.Handle, ownsHandle: false);
+    }
+
     /// <summary>Collects what a script writes, up to a limit.</summary>
     private sealed class Written
     {
         private readonly MemoryStream _bytes = new();
         private readonly Lock _lock = new();
 
-        public Written(Stream stream, Action tooMuch) => Reading = Task.Run(() => Read(stream, tooMuch));
+        public Written(Stream stream, Action tooMuch) => Reading = OnOwnThread(() => Read(stream, tooMuch));
 
         public Task Reading { get; }
 

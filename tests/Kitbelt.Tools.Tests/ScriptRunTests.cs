@@ -109,6 +109,23 @@ public sealed class ScriptRunTests : IDisposable
     public void A_script_does_not_have_to_read_its_text() =>
         Assert.Equal("hi", Run("echo hi", new string('a', 5_000_000)).Output.Trim());
 
+    [Fact]
+    public async Task Nothing_gets_lost_while_the_shared_threads_are_busy()
+    {
+        using var over = new ManualResetEventSlim();
+        var busy = Enumerable.Range(0, ThreadPool.ThreadCount + 100).Select(_ => Task.Run(over.Wait)).ToArray();
+        ScriptResult? result = null;
+        var running = new Thread(() => result = Run("echo hi", "")) { IsBackground = true };
+
+        running.Start();
+        var isDone = running.Join(TimeSpan.FromSeconds(10));
+        over.Set();
+        await Task.WhenAll(busy);
+
+        Assert.True(isDone);
+        Assert.Equal("hi", result?.Output.Trim());
+    }
+
     [Theory]
     [InlineData("a.js", "node a.js")]
     [InlineData("A.PY x", "python A.PY x")]
