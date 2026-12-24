@@ -49,6 +49,9 @@ public sealed record Memory
 
     /// <summary>Whether the user was told that a closed Kitbelt keeps running.</summary>
     public bool ToldItKeepsRunning { get; set; }
+
+    /// <summary>What background tools keep, by tool id.</summary>
+    public Dictionary<string, string> Kept { get; set; } = [];
 }
 
 [JsonSourceGenerationOptions(

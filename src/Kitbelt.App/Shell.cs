@@ -97,6 +97,8 @@ internal sealed class Shell
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
 
+        KeepTexts();
+
         var alerts = new AlertWatcher(App.Toolbox);
         alerts.Alerted += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
 
@@ -166,6 +168,28 @@ internal sealed class Shell
         else if (!MainWindow.IsInFront)
         {
             background.Stop(tool);
+        }
+    }
+
+    /// <summary>Gives background tools back what they kept, and remembers what changes.</summary>
+    private void KeepTexts()
+    {
+        var queue = DispatcherQueue.GetForCurrentThread();
+
+        foreach (var tool in _builtIn.OfType<BackgroundTool>())
+        {
+            if (tool.Text is not { } text)
+            {
+                continue;
+            }
+
+            // One that can't be read any more is left out.
+            text.Use(_storage.Memory.Value.Kept.GetValueOrDefault(tool.Id) ?? "");
+            text.Changed += () => queue.TryEnqueue(() =>
+            {
+                var memory = _storage.Memory.Value;
+                _storage.Memory.Save(memory with { Kept = new(memory.Kept) { [tool.Id] = text.Value } });
+            });
         }
     }
 
