@@ -41,7 +41,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
 - What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and a prompt
   you save in **Prompts**. That is a normal text file in `prompts`, in the folder with the settings, and it isn't encrypted.
-  Deleting one moves it to the Recycle Bin.
+  Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you confirm it.
 - For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages

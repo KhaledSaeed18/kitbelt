@@ -302,7 +302,8 @@ what is on, and its menu turns it off.
 
 - **New prompt** opens a window for the text. Without a name, its first words become the name.
 - Type a few letters of a prompt and press <kbd>Enter</kbd>. It is copied, so you can paste it into any app.
-- The menu of a row changes a prompt, opens its folder, or moves it to the Recycle Bin.
+- The menu of a row changes a prompt, opens its folder, or moves it to the Recycle Bin. Where Windows has none, such as on
+  a network drive, Kitbelt asks before it deletes one for good.
 - Each prompt is a text file in `%APPDATA%\Kitbelt\prompts`, so any editor and Git work with it too. Kitbelt also shows
   `.md` and `.txt` files that you put there, and a folder in there gets its own heading.
 
@@ -418,6 +419,7 @@ are in where it is.
 
 - Open an image, paste one with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or drop one on the page. It is on the screen at once, half
   see-through, and clicks go through it to the app below.
+- Hide the design before you use Color picker below it, which would otherwise read the mixed color.
 - Drag the handle above its upper left corner to move it. A click on the handle hides the design, and another one shows it
   again. Going back and forth shows even small differences.
 - For an exact place, type it on the page, such as `x 100, y 80`.
