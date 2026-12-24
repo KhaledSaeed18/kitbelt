@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.PictureSetPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    Loaded="Page_Loaded"
+    Unloaded="Page_Unloaded">
+    <ScrollViewer
+        AllowDrop="True"
+        DragOver="{x:Bind Input.DragOverPage}"
+        Drop="{x:Bind Input.DropOnPage}">
+        <StackPanel Padding="{ThemeResource PagePadding}" Spacing="16">
+            <controls:ToolHeader x:Name="Header" />
+            <controls:PictureInput x:Name="Input" Picked="Input_Picked" />
+
+            <StackPanel x:Name="Work" Spacing="16">
+                <controls:WrappingRow x:Name="Choices" Spacing="12" />
+                <controls:WrappingRow
+                    x:Name="Shown"
+                    AutomationProperties.Name="The icon in small sizes"
+                    Spacing="16" />
+                <TextBlock
+                    x:Name="Note"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        x:Name="SaveButton"
+                        Click="Save_Click"
+                        Content="Save in a folder"
+                        Style="{ThemeResource AccentButtonStyle}" />
+                    <Button
+                        x:Name="FolderButton"
+                        Click="Folder_Click"
+                        Content="Open folder" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="Outcome"
+                    AutomationProperties.LiveSetting="Polite"
+                    Style="{StaticResource StrongStyle}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="About"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    IsTextSelectionEnabled="True"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
