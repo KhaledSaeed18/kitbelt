@@ -4,6 +4,7 @@ using Kitbelt.Tools.Patterns;
 
 namespace Kitbelt.Tools.Tests;
 
+[Collection(Alone.Name)]
 public class RegexToolTests
 {
     private const string OnlyMatches = "Only the matches";

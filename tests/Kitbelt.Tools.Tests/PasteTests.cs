@@ -3,6 +3,7 @@ using Kitbelt.Core;
 namespace Kitbelt.Tools.Tests;
 
 /// <summary>What search suggests for a text that was pasted into it.</summary>
+[Collection(Alone.Name)]
 public class PasteTests
 {
     private static readonly ToolSearch Search = new(ToolList.All);

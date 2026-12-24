@@ -3,6 +3,7 @@ using Kitbelt.Tools.Json;
 
 namespace Kitbelt.Tools.Tests;
 
+[Collection(Alone.Name)]
 public class JsonPathTests
 {
     private const string Shop = """

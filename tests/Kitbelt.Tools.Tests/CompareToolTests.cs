@@ -5,6 +5,7 @@ using Kitbelt.Tools.Compare;
 
 namespace Kitbelt.Tools.Tests;
 
+[Collection(Alone.Name)]
 public class CompareToolTests
 {
     private const string Words = "Word by word";

@@ -8,6 +8,7 @@ using Kitbelt.Tools.Jwt;
 
 namespace Kitbelt.Tools.Tests;
 
+[Collection(Alone.Name)]
 public class JwtToolTests
 {
     // The first example in RFC 7515, which says what a signature is.
