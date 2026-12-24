@@ -27,6 +27,9 @@ public sealed record ScreenTool : Tool
     /// <summary>What the user aims at.</summary>
     public ScreenAim Aim { get; init; }
 
+    /// <summary>The ways to show the screen, for tools where the user only looks. It starts with the first one.</summary>
+    public IReadOnlyList<ScreenView> Views { get; init; } = [];
+
     /// <summary>For tools that don't need the screen when the user knows what is on it.</summary>
     public ScreenTyping? Typing { get; init; }
 
@@ -57,7 +60,17 @@ public enum ScreenAim
 
     /// <summary>A click takes the window there, and a drag takes an area.</summary>
     AreaOrWindow,
+
+    /// <summary>Nothing. The whole screen is shown in one of the views of the tool, and a click goes to the next.</summary>
+    View,
 }
+
+/// <param name="Name">What the user sees while it is shown.</param>
+/// <param name="Change">
+/// Gets all pixels of the screen, with one byte for each of blue, green and red, and one that isn't used. Gives
+/// back as many new ones, and leaves the old ones alone. Null for the screen as it is.
+/// </param>
+public sealed record ScreenView(string Name, Func<byte[], byte[]>? Change);
 
 /// <summary>A picture of everything on screen. Its first pixel is at 0, 0.</summary>
 public interface IScreenPicture
