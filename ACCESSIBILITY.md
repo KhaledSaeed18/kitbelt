@@ -8,7 +8,8 @@ report a barrier. A barrier is a bug.
 
 - **Keyboard.** Search opens with a shortcut, and every tool opens from there without a mouse. Moving pinned
   tools, choosing a shortcut and ending a process work with keys too. The tools for the
-  screen move by one pixel with the arrow keys, and Enter does the same as a click. Guides can be typed on their page.
+  screen move by one pixel with the arrow keys, and Enter does the same as a click. The places of
+  guides and of a design can be typed.
 - **Screen readers.** It uses the standard controls of Windows. Buttons, boxes and headings have names, search
   says which tool is selected, and results and mistakes are marked to be read out when they change.
 - **In a terminal.** The text tools and the lists also work as a command, `kitbelt`. It writes plain text without

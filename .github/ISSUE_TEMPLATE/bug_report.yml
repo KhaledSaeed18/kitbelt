@@ -37,6 +37,7 @@ body:
         - Contrast check
         - Screenshot
         - Text from screen
+        - Design overlay
         - Keep awake
         - Sessions
         - Usage

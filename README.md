@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 25 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 26 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -251,8 +251,8 @@ you type. What you paste stays on your PC and is never saved.
 
 </details>
 
-Keep awake, Loupe and Rulers and guides go on while the window is closed. The icon next to the clock tells what is on, and its
-menu turns it off.
+Keep awake, Loupe, Rulers and guides, and Design overlay go on while the window is closed. The icon next to the clock tells
+what is on, and its menu turns it off.
 
 ### AI agents
 
@@ -410,6 +410,22 @@ are in where it is.
 - Under Options you choose whether it keeps the line breaks or makes one paragraph.
 - Check what it read. Normal text works well, but code often comes out with wrong or missing characters, and without its
   indents.
+
+</details>
+
+<details>
+<summary><b>Design overlay</b> lays an image of a design over the running app, to see where the two differ.</summary>
+
+- Open an image, paste one with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or drop one on the page. It is on the screen at once, half
+  see-through, and clicks go through it to the app below.
+- Drag the handle above its upper left corner to move it. A click on the handle hides the design, and another one shows it
+  again. Going back and forth shows even small differences.
+- For an exact place, type it on the page, such as `x 100, y 80`.
+- Under Options you choose how see-through it is, and its size: half or a third for designs saved at 2x or 3x, or larger by
+  the display scaling, as in CSS.
+- It reads PNG, JPEG, GIF, BMP and TIFF, and WebP when Windows can, up to 50 million pixels. It doesn't read SVG.
+- The place is still there after a restart of Kitbelt. The image isn't, because Kitbelt never saves it.
+- Open it again from another app to turn it off, or use its page or the menu of the icon next to the clock.
 
 </details>
 
