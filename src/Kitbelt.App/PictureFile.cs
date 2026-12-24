@@ -73,6 +73,60 @@ internal static class PictureFile
         return stream;
     }
 
+    /// <summary>Writes all files into a new folder. When one of them fails, the folder goes away again.</summary>
+    /// <returns>The new folder. It never is one that was there before.</returns>
+    public static async Task<string> Save(PictureSet set, string parent)
+    {
+        var folder = Path.Combine(parent, set.Name);
+
+        for (var next = 2; Path.Exists(folder); next++)
+        {
+            folder = Path.Combine(parent, $"{set.Name} {next}");
+        }
+
+        try
+        {
+            foreach (var file in set.Files)
+            {
+                var path = Path.Combine(folder, file.Path);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllBytesAsync(path, await Write(file));
+            }
+        }
+        catch when (Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+            throw;
+        }
+
+        return folder;
+    }
+
+    private static async Task<byte[]> Write(PictureSetFile file)
+    {
+        if (file.Text is { } text)
+        {
+            return System.Text.Encoding.UTF8.GetBytes(text);
+        }
+
+        var pictures = new List<byte[]>();
+
+        foreach (var picture in file.Pictures)
+        {
+            pictures.Add(file.IsIcon && !IconFile.IsPng(picture) ? IconFile.Entry(picture) : await Png(picture));
+        }
+
+        return file.IsIcon ? IconFile.Write(file.Pictures, pictures) : pictures[0];
+    }
+
+    private static async Task<byte[]> Png(Picture picture)
+    {
+        using var stream = await Write(new PicturePlan(picture, PictureFormat.Png, 1, picture.Name));
+        var bytes = new byte[stream.Size];
+        await stream.AsStreamForRead().ReadExactlyAsync(bytes);
+        return bytes;
+    }
+
     private static async Task<InMemoryRandomAccessStream> Write(Screenshot screenshot)
     {
         const double dotsPerInch = 96;
