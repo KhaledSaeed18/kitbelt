@@ -60,6 +60,7 @@ public sealed partial class PictureSetPage : Page
     private void Input_Picked(Picture picture)
     {
         _picture = picture;
+        Show(null);
         Work.Visibility = Visibility.Visible;
         Make();
     }
@@ -81,6 +82,7 @@ public sealed partial class PictureSetPage : Page
         {
             _isOutdated = false;
             var (tool, picture, chosen) = (_tool, _picture, App.Toolbox.Options.Of(_tool));
+            Outcome.Text = picture is null ? "" : "Working on it";
             var set = picture is null ? null : await Task.Run(() => tool.Make(picture, chosen));
 
             if (!_isOutdated)
