@@ -40,5 +40,38 @@ public class PictureTests
     {
         var picture = Of(2, 1, 2);
         Assert.Same(picture, picture.Resize(1));
+        Assert.Same(picture, picture.ResizeSmoothly(2, 1));
+    }
+
+    [Fact]
+    public void Smaller_is_the_same_in_both_ways() =>
+        Assert.Equal(Of(4, 0, 100, 200, 90).Resize(0.5).Pixels, Of(4, 0, 100, 200, 90).ResizeSmoothly(2, 1).Pixels);
+
+    [Fact]
+    public void Smooth_has_no_steps_and_keeps_one_color()
+    {
+        var larger = Values(Of(4, 0, 0, 200, 200).ResizeSmoothly(16, 1));
+
+        Assert.Equal((0, 200), (larger[0], larger[15]));
+        Assert.True(larger[7] is > 40 and < 100 && larger[8] is > 100 and < 160);
+        Assert.All(Of(3, 77, 77, 77, 77, 77, 77).ResizeSmoothly(10, 7).Pixels, part => Assert.Equal(77, part));
+    }
+
+    [Fact]
+    public void A_smooth_edge_is_never_brighter_than_it_is_solid()
+    {
+        var edge = new Picture("test", [0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255, 9, 9, 9, 255], 4, 1).ResizeSmoothly(23, 1).Pixels;
+
+        Assert.All(Enumerable.Range(0, edge.Length), at => Assert.True(edge[at] <= edge[at | 3]));
+    }
+
+    [Fact]
+    public void On_white_nothing_is_see_through()
+    {
+        var picture = new Picture("test", [0, 0, 0, 0, 50, 60, 70, 100, 1, 2, 3, 255], 3, 1);
+
+        Assert.True(picture.IsSeeThrough);
+        Assert.False(picture.OnWhite().IsSeeThrough);
+        Assert.Equal([255, 255, 255, 255, 205, 215, 225, 255, 1, 2, 3, 255], picture.OnWhite().Pixels);
     }
 }
