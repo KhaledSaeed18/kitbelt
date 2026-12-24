@@ -34,6 +34,9 @@ public sealed record BackgroundTool : Tool
 
     /// <summary>What it keeps, for tools where the user places or lists something.</summary>
     public BackgroundText? Text { get; init; }
+
+    /// <summary>The image it needs. Without one, it can't be turned on.</summary>
+    public BackgroundPicture? Picture { get; init; }
 }
 
 /// <param name="Name">The heading above the box.</param>
