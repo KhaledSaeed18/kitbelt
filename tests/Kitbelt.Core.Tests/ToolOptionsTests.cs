@@ -74,6 +74,18 @@ public class ToolOptionsTests
     }
 
     [Fact]
+    public void Tells_whether_the_options_of_a_tool_changed()
+    {
+        var before = _options.Of(Json);
+
+        _options.Restore(new() { ["later"] = new() { ["size"] = "big" } });
+        Assert.True(ToolOptions.AreSame(before, _options.Of(Json)));
+
+        _options.Choose(Json, Indent, "Tabs");
+        Assert.False(ToolOptions.AreSame(before, _options.Of(Json)));
+    }
+
+    [Fact]
     public void Keeps_options_of_tools_it_does_not_know()
     {
         _options.Restore(new() { ["later"] = new() { ["size"] = "big" } });

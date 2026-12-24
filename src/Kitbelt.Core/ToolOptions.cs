@@ -22,6 +22,10 @@ public sealed class ToolOptions
     public IReadOnlyDictionary<string, string> Of(Tool tool) =>
         tool.Options.ToDictionary(option => option.Id, option => Find(tool, option) ?? option.Choices[0]);
 
+    /// <summary>Whether two answers of <see cref="Of"/> for the same tool are the same.</summary>
+    public static bool AreSame(IReadOnlyDictionary<string, string> first, IReadOnlyDictionary<string, string> second) =>
+        first.Count == second.Count && first.All(option => second.GetValueOrDefault(option.Key) == option.Value);
+
     public void Choose(Tool tool, ToolOption option, string choice)
     {
         // A copy, because the old one may be what the settings still hold. A file edited by hand can hold
