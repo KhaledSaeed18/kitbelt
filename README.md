@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 26 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 27 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -426,6 +426,19 @@ are in where it is.
 - It reads PNG, JPEG, GIF, BMP and TIFF, and WebP when Windows can, up to 50 million pixels. It doesn't read SVG.
 - The place is still there after a restart of Kitbelt. The image isn't, because Kitbelt never saves it.
 - Open it again from another app to turn it off, or use its page or the menu of the icon next to the clock.
+
+</details>
+
+<details>
+<summary><b>Color-blind preview</b> shows the screen as someone color-blind sees it.</summary>
+
+- The screen stands still and shows how someone green-blind sees it. A click goes on to red-blind, blue-blind, no color at
+  all, and the usual colors to compare.
+- The keys <kbd>1</kbd> to <kbd>5</kbd> go straight to one of them, and the arrow keys go back and forth.
+  <kbd>Esc</kbd> or a right click closes it.
+- It shows the strongest form of each kind, calculated as in
+  [a study from 2009](https://doi.org/10.1109/TVCG.2009.113). What one person sees can be different, so use it to find
+  problems, and not as proof that there are none.
 
 </details>
 

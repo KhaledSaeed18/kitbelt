@@ -38,6 +38,7 @@ body:
         - Screenshot
         - Text from screen
         - Design overlay
+        - Color-blind preview
         - Keep awake
         - Sessions
         - Usage
