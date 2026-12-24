@@ -31,6 +31,9 @@ public sealed record BackgroundTool : Tool
 
     /// <summary>More ways, for tools with too many to show.</summary>
     public BackgroundSearch? Search { get; init; }
+
+    /// <summary>What it keeps, for tools where the user places or lists something.</summary>
+    public BackgroundText? Text { get; init; }
 }
 
 /// <param name="Name">The heading above the box.</param>
