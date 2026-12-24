@@ -5,6 +5,7 @@ using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Dates;
+using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Hashes;
 using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Json;
@@ -48,6 +49,7 @@ public static class ToolList
         ContrastTool.Tool,
         ScreenshotTool.Tool,
         ScreenTextTool.Tool,
+        DesignTool.Tool,
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,

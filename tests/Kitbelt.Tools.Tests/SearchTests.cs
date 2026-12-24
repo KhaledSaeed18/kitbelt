@@ -25,6 +25,8 @@ public class SearchTests
     [InlineData("magnifying glass", "loupe")]
     [InlineData("guide lines", "rulers")]
     [InlineData("ruler", "rulers")]
+    [InlineData("figma", "design-overlay")]
+    [InlineData("pixel perfect", "design-overlay")]
     [InlineData("legibility", "contrast")]
     [InlineData("new prompt", "prompts")]
     [InlineData("snippets", "prompts")]
