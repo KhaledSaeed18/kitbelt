@@ -1,16 +1,16 @@
 using System.Runtime.InteropServices;
 using Kitbelt.Core;
 
-namespace Kitbelt.Tools.Rulers;
+namespace Kitbelt.Tools.OnTop;
 
 /// <param name="Free">The part without the taskbar.</param>
 /// <param name="Scale">The display scaling, 1 for 100%.</param>
-internal readonly record struct RulerScreen(ScreenArea Area, ScreenArea Free, double Scale)
+internal readonly record struct DesktopScreen(ScreenArea Area, ScreenArea Free, double Scale)
 {
     /// <summary>The main screen first, then the others from left to right, so each one keeps its number.</summary>
-    public static IReadOnlyList<RulerScreen> All()
+    public static IReadOnlyList<DesktopScreen> All()
     {
-        var found = new List<(bool IsMain, RulerScreen Screen)>();
+        var found = new List<(bool IsMain, DesktopScreen Screen)>();
 
         EnumDisplayMonitors(
             0, 0,
