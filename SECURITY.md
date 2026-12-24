@@ -58,6 +58,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   guides in `memory.json`, in the folder with the settings.
 - Design overlay reads only the image you open, paste or drop, with the image reader of Windows. The image stays in memory
   until Kitbelt quits. Only its place is written, next to those of the guides.
+- Convert and resize images reads an image in the same way, and forgets it when you leave its page. It writes a file only
+  when you save one. That file doesn't take over what the old one says about the place, the camera or the time.
 - Inspector asks the open windows for the places, roles, names and ids of their parts, the way a screen reader does. It never
   asks for what is typed into a box, and leaves out text that the app or browser says is being edited. It keeps only the
   part you click, until Kitbelt quits.

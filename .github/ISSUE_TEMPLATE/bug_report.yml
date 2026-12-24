@@ -39,6 +39,7 @@ body:
         - Text from screen
         - Design overlay
         - Color-blind preview
+        - Convert and resize images
         - Keep awake
         - Sessions
         - Usage

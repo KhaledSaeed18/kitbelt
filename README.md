@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 27 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 28 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -439,6 +439,19 @@ are in where it is.
 - It shows the strongest form of each kind, calculated as in
   [a study from 2009](https://doi.org/10.1109/TVCG.2009.113). What one person sees can be different, so use it to find
   problems, and not as proof that there are none.
+
+</details>
+
+<details>
+<summary><b>Convert and resize images</b> changes the format, the size and the compression of an image.</summary>
+
+- Open an image, paste one with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or drop one on the page, one at a time. It reads PNG, JPEG,
+  GIF, BMP and TIFF, and WebP, HEIC and AVIF when Windows can, up to 50 million pixels.
+- Type a width or a height, in pixels or as a part such as `50%`. The other one follows, so nothing gets distorted.
+- Choose PNG or JPEG, and how good the JPEG is. The page shows at once how the result looks and how large the file will be.
+- **Save** suggests the folder of the image, with the new size in the name. **Copy** puts the result on the clipboard.
+- The new file has nothing in it about the place or the camera. A photo that lies on its side is turned upright.
+- Of an animated image, it takes the first picture.
 
 </details>
 
