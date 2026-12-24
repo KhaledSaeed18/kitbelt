@@ -111,6 +111,8 @@ public sealed class OwnToolsTests : IDisposable
     [InlineData("JSON", "x", "already a tool")]
     [InlineData("Help", "x", "already a tool")]
     [InlineData("你好", "x", "letters from a to z")]
+    [InlineData("Nul", "x", "Windows keeps the name nul")]
+    [InlineData("COM1!", "x", "Windows keeps the name com1")]
     public void A_new_tool_that_cannot_work_is_refused(string name, string run, string reason)
     {
         Assert.Contains(reason, OwnTools.Add(Folder, name, run, ToolList.All).Problem);

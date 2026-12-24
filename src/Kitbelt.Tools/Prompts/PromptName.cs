@@ -29,10 +29,13 @@ internal static class PromptName
             return $"This name is too long. {MaxLength} letters fit.";
         }
 
-        return name.Any(char.IsControl) || name.StartsWith('.') || name.EndsWith('.') || Devices.Contains(name.Split('.')[0].Trim().ToLowerInvariant())
+        return name.Any(char.IsControl) || name.StartsWith('.') || name.EndsWith('.') || IsDevice(name)
             ? "Windows doesn't allow this name for a file. Try another one."
             : null;
     }
+
+    /// <summary>Whether Windows keeps a name for a device, so that no file or folder can have it.</summary>
+    public static bool IsDevice(string name) => Devices.Contains(name.Split('.')[0].Trim().ToLowerInvariant());
 
     /// <summary>The first words of a text, as far as they can be in a name.</summary>
     public static string From(string text)
