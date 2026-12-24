@@ -34,6 +34,19 @@ internal static class LoupePainter
         Describe(context, layout, zoomed, result, note);
     }
 
+    /// <summary>A sign with a name and a line below it, for tools without a zoomed-in view.</summary>
+    public static void Label(nint context, LoupeLayout layout, ScreenArea place, string name, string note)
+    {
+        const int bold = 600;
+        const int normal = 400;
+        var (left, right) = (place.Left + layout.Scaled(12), place.Right - layout.Scaled(12));
+
+        Fill(context, place, Edge);
+        Fill(context, Inside(place, layout.Border), Background);
+        Write(context, name, Text, layout.Scaled(13), bold, new Box(left, place.Top + layout.Scaled(5), right, place.Top + layout.Scaled(25)));
+        Write(context, note, SoftText, layout.Scaled(12), normal, new Box(left, place.Top + layout.Scaled(24), right, place.Top + layout.Scaled(43)));
+    }
+
     /// <summary>A frame around an area. It lies outside, so it covers nothing of what is measured.</summary>
     public static void MarkArea(nint context, ScreenArea area, int line)
     {

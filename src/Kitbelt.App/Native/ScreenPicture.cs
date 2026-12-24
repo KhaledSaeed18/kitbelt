@@ -90,6 +90,13 @@ internal sealed class ScreenPicture : IScreenPicture, IDisposable
         return copy;
     }
 
+    /// <summary>Shows other pixels in place of its own, as many as there are.</summary>
+    public void Use(byte[] pixels)
+    {
+        ArgumentOutOfRangeException.ThrowIfNotEqual(pixels.Length, Area.Width * Area.Height * sizeof(int));
+        Marshal.Copy(pixels, 0, _pixels, pixels.Length);
+    }
+
     public void Dispose()
     {
         SelectObject(Context, _before);
