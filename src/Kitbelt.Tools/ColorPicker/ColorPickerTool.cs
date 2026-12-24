@@ -23,7 +23,10 @@ public static class ColorPickerTool
         Group = ToolGroups.Screen,
         Section = "Measure and inspect",
         Icon = "\uEF3C",
-        OtherWords = ["eyedropper", "pick color", "pixel color", "sample color", "hex code"],
+        OtherWords =
+        [
+            "eyedropper", "pick color", "pixel color", "sample color", "hex code", "pipette", "rgb",
+        ],
         Options = [new(Format, "Copy as", [.. Formats.Select(format => format.Name)])],
         Start = "Pick a color",
         Hint = "Point at any pixel on the screen and click to copy its color.",

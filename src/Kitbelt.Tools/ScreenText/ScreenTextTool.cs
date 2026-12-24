@@ -16,7 +16,11 @@ public static class ScreenTextTool
         Group = ToolGroups.Screen,
         Section = "Images",
         Icon = "\uE8FE",
-        OtherWords = ["ocr", "extract text", "copy text from image", "recognize text", "read text from image", "text from picture"],
+        OtherWords =
+        [
+            "ocr", "extract text", "copy text from image", "recognize text", "read text from image",
+            "text from picture", "scan text",
+        ],
         Options = [new(Breaks, "Line breaks", ["As on the screen", Paragraph])],
         Start = "Copy text",
         Hint = "Drag over the text, or click two corners around it. The text is copied.",

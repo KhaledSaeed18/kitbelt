@@ -16,7 +16,7 @@ public static class ColorBlindTool
         OtherWords =
         [
             "color blindness", "colorblind", "deuteranopia", "protanopia", "tritanopia", "achromatopsia",
-            "vision deficiency", "red green", "grayscale",
+            "vision deficiency", "red green", "grayscale", "daltonism", "monochrome",
         ],
         Start = "Show the screen",
         Hint = "The screen stands still and shows how someone green-blind sees it. Click for the next kind, or press 1 to 5. Esc closes it.",

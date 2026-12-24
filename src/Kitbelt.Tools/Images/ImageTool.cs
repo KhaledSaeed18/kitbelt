@@ -17,7 +17,12 @@ public static class ImageTool
         Group = ToolGroups.Screen,
         Section = "Images",
         Icon = "\uE7C5",
-        OtherWords = ["png", "jpg", "jpeg", "webp", "heic", "resize image", "compress image", "scale image", "image converter"],
+        OtherWords =
+        [
+            "png", "jpg", "jpeg", "webp", "heic", "resize image", "compress image", "scale image",
+            "image converter", "shrink image", "resize photo", "photo", "optimize image", "reduce size", "gif",
+            "bmp", "tiff", "avif", "exif", "remove metadata",
+        ],
         Options =
         [
             new("format", "Format", Same, Png, Jpeg),

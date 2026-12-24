@@ -19,7 +19,11 @@ public static class RulersTool
         Group = ToolGroups.Screen,
         Section = "Measure and inspect",
         Icon = "\uF0E2",
-        OtherWords = ["guides", "guide lines", "alignment", "align", "grid", "lines on screen", "pixel ruler"],
+        OtherWords =
+        [
+            "guides", "guide lines", "alignment", "align", "grid", "lines on screen", "pixel ruler",
+            "crosshair", "vertical line", "horizontal line",
+        ],
         Options = [new(Show, "Show", "Rulers and guides", OnlyGuides)],
         On = "The rulers and guides are on",
         Off = "The rulers and guides are off",

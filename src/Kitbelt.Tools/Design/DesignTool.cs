@@ -32,7 +32,11 @@ public static class DesignTool
         Group = ToolGroups.Screen,
         Section = "Images",
         Icon = "\uE81E",
-        OtherWords = ["figma", "mockup", "pixel perfect", "overlay image", "compare design", "transparent image"],
+        OtherWords =
+        [
+            "figma", "mockup", "pixel perfect", "overlay image", "compare design", "transparent image",
+            "image on top", "onion skin", "opacity",
+        ],
         Options =
         [
             new(Opacity, "Opacity", "50%", "25%", "75%", "100%"),

@@ -32,7 +32,12 @@ public static class AppIconsTool
         Group = ToolGroups.Screen,
         Section = "Images",
         Icon = "\uECAA",
-        OtherWords = ["favicon", "ico", "launcher icon", "icon generator", "apple touch icon", "adaptive icon", "maskable icon"],
+        OtherWords =
+        [
+            "favicon", "ico", "launcher icon", "icon generator", "apple touch icon", "adaptive icon",
+            "maskable icon", "logo", "png to ico", "android icon", "ios icon", "windows icon", "make icon",
+            "web manifest", "site icon",
+        ],
         Options =
         [
             new("for", "For", Everything, Web, Windows, Android, Ios),
