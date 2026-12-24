@@ -23,6 +23,8 @@ public class SearchTests
     [InlineData("margin", "inspector")]
     [InlineData("dev tools", "inspector")]
     [InlineData("magnifying glass", "loupe")]
+    [InlineData("guide lines", "rulers")]
+    [InlineData("ruler", "rulers")]
     [InlineData("legibility", "contrast")]
     [InlineData("new prompt", "prompts")]
     [InlineData("snippets", "prompts")]

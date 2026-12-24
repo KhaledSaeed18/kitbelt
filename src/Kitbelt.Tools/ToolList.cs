@@ -17,6 +17,7 @@ using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
 using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
 using Kitbelt.Tools.Url;
@@ -41,6 +42,7 @@ public static class ToolList
         CompareTool.Tool,
         ColorPickerTool.Tool,
         MeasureTool.Tool,
+        RulersTool.Tool,
         LoupeTool.Tool,
         InspectorTool.Tool,
         ContrastTool.Tool,
