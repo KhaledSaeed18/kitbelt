@@ -96,8 +96,14 @@ public sealed record TextDraft(string Title, string Name, string NameHint, strin
     /// <summary>What the text is when it is only one line, such as a command. The name then comes first.</summary>
     public string? LineName { get; init; }
 
+    /// <summary>What the text is when it can have many lines.</summary>
+    public string TextName { get; init; } = "Text";
+
     /// <summary>What to say while there is no text.</summary>
     public string TextHint { get; init; } = "";
+
+    /// <summary>Whether the user gives it a name. Without one, saving gets the name from the start.</summary>
+    public bool CanBeNamed { get; init; } = true;
 }
 
 /// <summary>Anything else.</summary>

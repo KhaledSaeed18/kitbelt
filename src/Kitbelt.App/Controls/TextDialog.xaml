@@ -16,7 +16,6 @@
             IsSpellCheckEnabled="False" />
         <TextBox
             x:Name="Written"
-            AutomationProperties.Name="Text"
             ScrollViewer.VerticalScrollBarVisibility="Auto"
             Style="{StaticResource LongTextStyle}">
             <TextBox.Header>
@@ -24,8 +23,7 @@
                 <TextBlock
                     x:Name="TextHeader"
                     FontFamily="{ThemeResource ContentControlThemeFontFamily}"
-                    FontSize="14"
-                    Text="Text" />
+                    FontSize="14" />
             </TextBox.Header>
         </TextBox>
         <TextBlock

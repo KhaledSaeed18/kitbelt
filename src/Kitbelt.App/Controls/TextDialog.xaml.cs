@@ -31,12 +31,10 @@ public sealed partial class TextDialog : ContentDialog
         TextName.PlaceholderText = draft.NameHint;
         Written.PlaceholderText = draft.TextHint;
 
-        if (draft.LineName is { } line)
-        {
-            TextHeader.Text = line;
-            AutomationProperties.SetName(Written, line);
-            Written.AcceptsReturn = false;
-        }
+        TextName.Visibility = draft.CanBeNamed ? Visibility.Visible : Visibility.Collapsed;
+        TextHeader.Text = draft.LineName ?? draft.TextName;
+        AutomationProperties.SetName(Written, TextHeader.Text);
+        Written.AcceptsReturn = draft.LineName is null;
 
         Written.Text = draft.Text;
         // The box ends lines in its own way.
