@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 30 so far. Open one to see all it can do. Seventeen of them also work [in a terminal](#in-a-terminal).
+There are 31 so far. Open one to see all it can do. Eighteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -223,8 +223,8 @@ you type. What you paste stays on your PC and is never saved.
   user folder and three on your drives. Somewhere else, a project shows up while something runs in it.
 - Those where something runs come first, with their programs, ports and memory. The others show when Git
   was last used in them.
-- **Open folder** opens it in Explorer. The menu of a row shows its processes, where you can end them,
-  opens its address in the browser, and copies its path.
+- **Open folder** opens it in Explorer. The menu of a row starts the project, shows its processes, where you
+  can end them, opens its address in the browser, and copies its path.
 
 </details>
 
@@ -262,6 +262,19 @@ you type. What you paste stays on your PC and is never saved.
 - A repository can name programs in its settings that Git starts by itself. Kitbelt has them switched off while it asks, so
   what changed inside a submodule isn't shown.
 - It needs [Git](https://git-scm.com/downloads/win) 2.35 or later.
+
+</details>
+
+<details>
+<summary><b>Start project</b> opens the editor, the terminal and the servers of a project at once.</summary>
+
+- Choose what belongs to a project, one thing on each line: a command such as `npm run dev`, an editor such as
+  `code .`, a web address or a folder. Kitbelt suggests your editor and the server of the project, and starts nothing
+  before you save it.
+- **Start** opens all of it. Each command gets a tab of its own in the terminal, so you see what it writes and Ctrl+C
+  ends it. An address on your PC opens as soon as its server is ready.
+- When the project already runs, Kitbelt says so and doesn't start a second server by accident.
+- It is all in [`start.json`](#the-settings-file) with your settings, and never in the project.
 
 </details>
 
@@ -534,8 +547,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes**, **Git overview**, **Sessions**, **Usage**, **Agent files** and
-**Prompts** are also a command, and so are [your own tools](#your-own-tools). Install it in the folder of Kitbelt:
+The text tools, **Projects**, **Ports and processes**, **Git overview**, **Start project**, **Sessions**, **Usage**,
+**Agent files** and **Prompts** are also a command, and so are [your own tools](#your-own-tools). Install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -559,6 +572,7 @@ kitbelt compare old.txt new.txt
 kitbelt uuid 5 --kind 7
 kitbelt ports 3000
 kitbelt git
+kitbelt start
 kitbelt sessions
 kitbelt usage --period today
 kitbelt agent-files mcp
@@ -578,8 +592,9 @@ script does. Only your own tools come from the folder with the settings.
 - **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
   it, and not the secret itself.
 - **Limits.** A text can have up to 100 MB, and `hash` takes files of any size.
-- **Only reading.** Except for your own tools, it changes nothing. It shows what runs with its process number, but doesn't end anything. `:3000` looks for the port
-  alone, and `3000` also for a process with that number.
+- **Only reading.** Except for your own tools, it changes nothing. It shows what runs with its process number, but
+  doesn't end anything, and `kitbelt start` shows what starts with a project, but doesn't start it. `:3000` looks for
+  the port alone, and `3000` also for a process with that number.
 
 | Exit code | What it means |
 |---|---|
@@ -682,6 +697,14 @@ as soon as you save it.
 
 Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects`, `agents`
 and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
+
+What **Start project** starts is in `start.json`, in the same folder:
+
+```json
+{
+  "C:/code/shop": ["code .", "npm run dev", "http://localhost:5173"]
+}
+```
 
 ## How it is built
 
