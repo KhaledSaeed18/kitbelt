@@ -21,6 +21,9 @@ public sealed record ListTool : Tool
     /// <summary>For a list the user adds to. It gets a button next to the search.</summary>
     public EditAction? New { get; init; }
 
+    /// <summary>Whether it needs the app, so that there is no command for it.</summary>
+    public bool IsOnlyForApp { get; init; }
+
     /// <summary>
     /// For a tool that tells about news while its page isn't open. It gets the options, and returns what to
     /// ask again and again, or null when the user doesn't want to be told. What it returns is never called
@@ -71,6 +74,14 @@ public sealed record ListRow(string Id, string Name)
 public abstract record RowAction(string Name);
 
 public sealed record CopyAction(string Name, string Text) : RowAction(Name);
+
+/// <summary>Puts something on the clipboard that isn't only a text, and pastes it into the app from before.</summary>
+/// <param name="Put">Returns why that isn't possible, or null when it is done. Called on the thread of the window.</param>
+public sealed record PutAction(string Name, Func<Task<string?>> Put) : RowAction(Name)
+{
+    /// <summary>Whether it is pasted too, and not only copied.</summary>
+    public bool IsPasted { get; init; } = true;
+}
 
 /// <param name="Target">A folder, a file or a web address.</param>
 public sealed record OpenAction(string Name, string Target) : RowAction(Name)

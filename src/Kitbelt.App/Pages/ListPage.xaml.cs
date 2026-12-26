@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using Kitbelt.Controls;
 using Kitbelt.Core;
+using Kitbelt.Native;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -251,7 +252,7 @@ public sealed partial class ListPage : Page
             (List.ContainerFromItem(first) as Control)?.Focus(FocusState.Keyboard);
             e.Handled = true;
         }
-        else if (e.Key == VirtualKey.Enter && _lines.FirstOrDefault(line => line.Row is not null) is { Row.Main: (CopyAction or EditAction) and var action })
+        else if (e.Key == VirtualKey.Enter && _lines.FirstOrDefault(line => line.Row is not null) is { Row.Main: (CopyAction or EditAction or PutAction) and var action })
         {
             Do(action);
             e.Handled = true;
@@ -268,7 +269,7 @@ public sealed partial class ListPage : Page
 
     /// <summary>
     /// Delete does the same as a button that ends or removes something, which asks first. Enter does the same as
-    /// one that copies or opens a text, because that can't do any harm.
+    /// one that copies, pastes or opens a text, because that can't do any harm.
     /// </summary>
     private void List_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -281,7 +282,7 @@ public sealed partial class ListPage : Page
         }
         else if (e.Key == VirtualKey.Enter
             && e.OriginalSource is ListViewItem row
-            && List.ItemFromContainer(row) is ListLine { Row.Main: (CopyAction or EditAction) and var main })
+            && List.ItemFromContainer(row) is ListLine { Row.Main: (CopyAction or EditAction or PutAction) and var main })
         {
             e.Handled = true;
             Do(main);
@@ -414,6 +415,7 @@ public sealed partial class ListPage : Page
         var result = action switch
         {
             CopyAction copy => await Copy(copy.Text),
+            PutAction put => await Put(put),
             OpenAction open => Open(open.Target),
             ShowAction show => Show(show),
             EditAction edit => await Write(edit),
@@ -503,6 +505,10 @@ public sealed partial class ListPage : Page
         await ClipboardText.TrySet(text)
             ? new ActionResult("Copied.", Worked: true)
             : new ActionResult("Another app is using the clipboard right now. Try again.", Worked: false);
+
+    private static async Task<ActionResult> Put(PutAction action) =>
+        await action.Put() is { } problem ? new(problem, Worked: false)
+        : new(action.IsPasted ? await Paster.Paste() ?? "Pasted." : "Copied.", Worked: true);
 
     private static ActionResult? Open(string target)
     {
