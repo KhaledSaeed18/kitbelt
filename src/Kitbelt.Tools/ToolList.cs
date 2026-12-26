@@ -18,6 +18,7 @@ using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Loupe;
 using Kitbelt.Tools.Measure;
+using Kitbelt.Tools.Notes;
 using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
@@ -67,6 +68,7 @@ public static class ToolList
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
+        NotesTool.Tool,
         CalculatorTool.Tool,
     ];
 }
