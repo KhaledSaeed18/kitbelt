@@ -74,6 +74,16 @@ public class ListSearchTests
     }
 
     [Fact]
+    public void Finds_a_text_that_is_not_shown()
+    {
+        ListSection[] notes = [new("notes", "Notes", [new("a", "Trip") { FoundBy = "Train at 8, seat 61" }, new("b", "Shopping")])];
+
+        Assert.Equal("a", Assert.Single(ListSearch.Find(notes, "seat")).Rows.Single().Id);
+        Assert.Equal("a", Assert.Single(ListSearch.FindWhole(notes, "61")).Rows.Single().Id);
+        Assert.Empty(ListSearch.Find(notes, "car"));
+    }
+
+    [Fact]
     public void Leaves_out_empty_sections() =>
         Assert.Equal("shop", Assert.Single(ListSearch.Find(Sections, "node")).Name);
 }

@@ -48,6 +48,9 @@ public sealed record ListRow(string Id, string Name)
     /// <summary>A second line.</summary>
     public string? Detail { get; init; }
 
+    /// <summary>A text that finds the row and isn't shown, such as all of a note.</summary>
+    public string? FoundBy { get; init; }
+
     /// <summary>A short value at the end, such as a size.</summary>
     public string? Value { get; init; }
 

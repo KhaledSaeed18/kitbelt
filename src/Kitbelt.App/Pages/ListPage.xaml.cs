@@ -251,9 +251,9 @@ public sealed partial class ListPage : Page
             (List.ContainerFromItem(first) as Control)?.Focus(FocusState.Keyboard);
             e.Handled = true;
         }
-        else if (e.Key == VirtualKey.Enter && _lines.FirstOrDefault(line => line.Row is not null) is { Row.Main: CopyAction copy })
+        else if (e.Key == VirtualKey.Enter && _lines.FirstOrDefault(line => line.Row is not null) is { Row.Main: (CopyAction or EditAction) and var action })
         {
-            Do(copy);
+            Do(action);
             e.Handled = true;
         }
     }
@@ -268,7 +268,7 @@ public sealed partial class ListPage : Page
 
     /// <summary>
     /// Delete does the same as a button that ends or removes something, which asks first. Enter does the same as
-    /// one that copies, because that can't do any harm.
+    /// one that copies or opens a text, because that can't do any harm.
     /// </summary>
     private void List_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -281,10 +281,10 @@ public sealed partial class ListPage : Page
         }
         else if (e.Key == VirtualKey.Enter
             && e.OriginalSource is ListViewItem row
-            && List.ItemFromContainer(row) is ListLine { Row.Main: CopyAction copy })
+            && List.ItemFromContainer(row) is ListLine { Row.Main: (CopyAction or EditAction) and var main })
         {
             e.Handled = true;
-            Do(copy);
+            Do(main);
         }
     }
 

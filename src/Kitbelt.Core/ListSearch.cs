@@ -56,7 +56,7 @@ public static class ListSearch
         words.All(word => HasNumber(row, word.Text, isWhole)
             || (!word.IsPort
                 && (isWhole && word.Text.All(char.IsAsciiDigit)
-                    ? HasExactNumber(row, word.Text) || NumbersIn(row.Name).Contains(word.Text)
+                    ? HasExactNumber(row, word.Text) || NumbersIn(row.Name).Contains(word.Text) || Contains(row.FoundBy, word.Text)
                     : Fits(section, row, word.Text))));
 
     /// <summary>Such as the day in "Monday, December 7".</summary>
@@ -71,6 +71,7 @@ public static class ListSearch
     private static bool Fits(ListSection section, ListRow row, string word) =>
         Contains(row.Name, word)
         || Contains(row.Detail, word)
+        || Contains(row.FoundBy, word)
         || Contains(section.Name, word)
         || (row.Mark?.Split(' ').Any(part => part.StartsWith(word, StringComparison.CurrentCultureIgnoreCase)) ?? false)
         || HasExactNumber(row, word);
