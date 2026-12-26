@@ -45,7 +45,18 @@ public sealed partial class TextDialog : ContentDialog
         Closed += (_, _) => root.Changed -= Root_Changed;
 
         // The text is what gets pasted or changed. The name is one step back.
-        Opened += (_, _) => (draft.LineName is null ? Written : TextName).Focus(FocusState.Programmatic);
+        if (draft.LineName is null)
+        {
+            // After a key, the window gives the focus to its first box, whatever is asked for. So it isn't one yet.
+            TextName.IsTabStop = false;
+            Written.GotFocus += (_, _) => TextName.IsTabStop = true;
+            Opened += (_, _) => Written.Focus(FocusState.Programmatic);
+        }
+        else
+        {
+            Opened += (_, _) => TextName.Focus(FocusState.Programmatic);
+        }
+
         TextName.TextChanged += (_, _) => Forget();
         Written.TextChanged += (_, _) => Forget();
     }
