@@ -42,6 +42,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and a prompt
   you save in **Prompts**. That is a normal text file in `prompts`, in the folder with the settings, and it isn't encrypted.
   Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you confirm it.
+- For **Git overview** it starts the installed Git to ask about the repositories in the user's folder and close to the top of
+  the drives, while the page is open. Git gets told to stay offline, to write nothing, and to start none of the programs that
+  the settings of a repository name. It doesn't look inside submodules, because those have settings of their own.
 - For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
@@ -77,8 +80,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus.
 - It ends a process only after asking.
-- The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, and for
-  `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. `kitbelt prompts` reads
+- The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for
+  `kitbelt git` what Git says about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the agents. `kitbelt prompts` reads
   the saved prompts, and shows their names and first words. Except for the scripts of the user,
   the command writes only to its output, doesn't touch the settings, and never ends a process.
 
@@ -91,6 +94,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A settings file that does more than change settings. A `tool.json` in `tools` is the only file that may name a command.
 - A text or an option that changes which command a script of the user runs, and a script that runs without being asked, or
   goes on after **Stop**.
+- A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A name or a file of an agent's session that makes Kitbelt do anything but show it.
 - A key, a password, an argument or a full address from the settings of an agent that shows up in **Agent files**.
 

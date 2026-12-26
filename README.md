@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 29 so far. Open one to see all it can do. Sixteen of them also work [in a terminal](#in-a-terminal).
+There are 30 so far. Open one to see all it can do. Seventeen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -248,6 +248,20 @@ you type. What you paste stays on your PC and is never saved.
 - Kitbelt tells you when it ends by itself.
 - Under Options you choose whether the screen stays on too.
 - Closing the lid or choosing Sleep still works, and quitting Kitbelt ends it.
+
+</details>
+
+<details>
+<summary><b>Git overview</b> shows where you still have work to commit or push.</summary>
+
+- Only what needs you is on top: changed files, commits that aren't pushed, conflicts, stashes, other branches that are only
+  on this PC, commits on no branch, and a merge or rebase that isn't finished. An empty top means nothing is forgotten.
+- The menu of a row opens the project in a terminal or on its web page, such as GitHub, and copies the name of the branch.
+- It only reads, and never goes online. What can be pulled is as of your last fetch. A project without a server never waits
+  to be pushed, and says that it is only on this PC.
+- A repository can name programs in its settings that Git starts by itself. Kitbelt has them switched off while it asks, so
+  what changed inside a submodule isn't shown.
+- It needs [Git](https://git-scm.com/downloads/win) 2.35 or later.
 
 </details>
 
@@ -520,7 +534,7 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes**, **Sessions**, **Usage**, **Agent files** and
+The text tools, **Projects**, **Ports and processes**, **Git overview**, **Sessions**, **Usage**, **Agent files** and
 **Prompts** are also a command, and so are [your own tools](#your-own-tools). Install it in the folder of Kitbelt:
 
 ```powershell
@@ -544,6 +558,7 @@ kitbelt jwt token.txt --key public.pem
 kitbelt compare old.txt new.txt
 kitbelt uuid 5 --kind 7
 kitbelt ports 3000
+kitbelt git
 kitbelt sessions
 kitbelt usage --period today
 kitbelt agent-files mcp
