@@ -6,6 +6,7 @@ using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
+using Kitbelt.Tools.Copied;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Git;
@@ -68,6 +69,7 @@ public static class ToolList
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
+        CopiedTool.Tool,
         NotesTool.Tool,
         CalculatorTool.Tool,
     ];

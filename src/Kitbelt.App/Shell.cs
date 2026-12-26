@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Kitbelt.Core;
 using Kitbelt.Native;
 using Kitbelt.Tools;
+using Kitbelt.Tools.Copied;
 using Kitbelt.Tools.Own;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -47,6 +48,7 @@ internal sealed class Shell
             _toolsProblem = wrong.Message;
         }
 
+        CopiedTool.Source = new CopiedThings();
         _own = ReadOwn();
         App.Toolbox = new Toolbox([.. _builtIn, .. _own.Tools]);
         _ownWatcher = new OwnToolsWatcher(options.SettingsFolder);

@@ -20,12 +20,12 @@ public class KitbeltCommandTests
         Assert.Empty(ran.Notes);
         Assert.All(
             ToolList.All,
-            tool => Assert.Equal(tool is TextTool or ListTool, ran.Output.Contains($"\n  {tool.Command} ")));
+            tool => Assert.Equal(tool is TextTool or ListTool { IsOnlyForApp: false }, ran.Output.Contains($"\n  {tool.Command} ")));
     }
 
     [Fact]
     public void Explains_every_tool_with_all_its_options() =>
-        Assert.All(ToolList.All.Where(tool => tool is TextTool or ListTool), tool =>
+        Assert.All(ToolList.All.Where(tool => tool is TextTool or ListTool { IsOnlyForApp: false }), tool =>
         {
             var ran = Ran.With(tool.Command, "--help");
 
@@ -42,6 +42,7 @@ public class KitbeltCommandTests
     [InlineData("diff", "Did you mean compare?")]
     [InlineData("hashes", "Did you mean hash?")]
     [InlineData("color-picker", "Color picker only works in the app.")]
+    [InlineData("clipboard", "Clipboard history only works in the app.")]
     [InlineData("xyzzy", "lists them all")]
     [InlineData("--json", "Did you mean json")]
     public void Helps_when_a_tool_is_not_known(string typed, string help)
