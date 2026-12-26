@@ -16,7 +16,7 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
     public const int WrongUsage = 2;
 
     // Aiming at the screen and staying awake need a program that keeps running.
-    private readonly IReadOnlyList<Tool> _tools = [.. tools.Where(tool => tool is TextTool or ListTool)];
+    private readonly IReadOnlyList<Tool> _tools = [.. tools.Where(tool => tool is TextTool or ListTool { IsOnlyForApp: false })];
 
     /// <summary>What is wrong with tools of the user's own that can't be used, by the name of their folder.</summary>
     public IReadOnlyDictionary<string, string> Problems { get; init; } = new Dictionary<string, string>();
