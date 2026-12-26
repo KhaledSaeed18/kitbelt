@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Kitbelt.Core;
 
 namespace Kitbelt.Tools.Own;
 
@@ -59,7 +60,7 @@ internal static class ScriptRun
 
         var output = new Written(process.StandardOutput.BaseStream, ending.Cancel);
         var errors = new Written(process.StandardError.BaseStream, ending.Cancel);
-        var writing = OnOwnThread(() => Write(process.StandardInput.BaseStream, text));
+        var writing = OwnThread.Run(() => Write(process.StandardInput.BaseStream, text));
 
         using var over = new ProcessEnd(process);
         var isEnded = WaitHandle.WaitAny([over, ending.Token.WaitHandle], limit ?? Timeout.InfiniteTimeSpan) != 0;
@@ -99,13 +100,6 @@ internal static class ScriptRun
         };
     }
 
-    /// <summary>
-    /// Starts at once. The shared threads can all be busy, and then a script would be over before anyone reads
-    /// what it wrote.
-    /// </summary>
-    private static Task OnOwnThread(Action work) =>
-        Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-
     private static void Write(Stream input, string text)
     {
         try
@@ -133,7 +127,7 @@ internal static class ScriptRun
         private readonly MemoryStream _bytes = new();
         private readonly Lock _lock = new();
 
-        public Written(Stream stream, Action tooMuch) => Reading = OnOwnThread(() => Read(stream, tooMuch));
+        public Written(Stream stream, Action tooMuch) => Reading = OwnThread.Run(() => Read(stream, tooMuch));
 
         public Task Reading { get; }
 
