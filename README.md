@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 33 so far. Open one to see all it can do. Twenty of them also work [in a terminal](#in-a-terminal).
+There are 34 so far. Open one to see all it can do. Twenty of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -504,6 +504,19 @@ are in where it is.
 ### Everyday
 
 <details>
+<summary><b>Clipboard history</b> finds what you copied before, and pastes it again.</summary>
+
+- Type a few letters and press <kbd>Enter</kbd>. It is pasted into the app you were in before Kitbelt.
+- The menu of a row pastes it as plain text, without colors, links and sizes, only copies it, or removes it.
+- It is the history of Windows, the same that <kbd>Win</kbd>+<kbd>V</kbd> shows: the last 25 texts and pictures. Kitbelt
+  saves none of it, and what a password manager keeps out of it isn't here either.
+- When the history is off in Windows, the page says so and opens the setting.
+- Windows doesn't let Kitbelt press keys in an app that runs as administrator. There it copies, and you press
+  <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+
+</details>
+
+<details>
 <summary><b>Notes</b> keeps what you want to remember, in general or for one project.</summary>
 
 - **New note** opens a window for the text. Without a name, its first words become the name.
@@ -562,7 +575,7 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | Arrow keys | move between tools on a page |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs a tool of your own |
-| <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one. In Notes, it opens it |
+| <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one. In Notes it opens it, and in Clipboard history it pastes it |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
 | <kbd>Space</kbd> | marks the first corner of a screenshot, <kbd>Enter</kbd> the other one |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | takes back what you drew last on a screenshot |

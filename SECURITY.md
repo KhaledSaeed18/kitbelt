@@ -59,6 +59,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
   and in the folders above them. Settings can hold keys. Of an MCP server or a hook it shows only the name, the program
   it starts or the host it is at, and when a hook runs. It never shows or remembers arguments, environment variables,
   headers or full addresses, starts nothing that is written there, and changes none of these files.
+- For **Clipboard history** it reads the history that Windows keeps, while the page is open. It stays in memory, and Kitbelt
+  has no history of its own. **Paste** puts one entry back on the clipboard, goes to the window that was in front before
+  and presses Ctrl+V there. Kitbelt never types anything else into another app.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
@@ -103,6 +106,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   goes on after **Stop**.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
+- Something from the clipboard that is saved, or pasted into another window than the one from before.
 - A name or a file of an agent's session that makes Kitbelt do anything but show it.
 - A key, a password, an argument or a full address from the settings of an agent that shows up in **Agent files**.
 
