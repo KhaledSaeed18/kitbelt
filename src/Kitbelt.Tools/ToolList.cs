@@ -24,6 +24,7 @@ using Kitbelt.Tools.Prompts;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
+using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.Yaml;
 
@@ -60,6 +61,7 @@ public static class ToolList
         PortsTool.Tool,
         KeepAwakeTool.Tool,
         GitOverviewTool.Tool,
+        StartProjectTool.Tool,
         SessionsTool.Tool,
         UsageTool.Tool,
         AgentFilesTool.Tool,

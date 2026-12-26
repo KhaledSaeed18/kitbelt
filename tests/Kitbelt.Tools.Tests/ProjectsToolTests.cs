@@ -49,7 +49,7 @@ public class ProjectsToolTests
     public void Shortens_a_long_list_of_programs()
     {
         static string? Detail(int count) =>
-            ProjectsTool.List(new([.. Enumerable.Range(1, count).Select(i => Running(i, $"p{i}", Shop, 100 - i))]), [], Now)[0].Rows[0].Detail;
+            ProjectsTool.List(new([.. Enumerable.Range(1, count).Select(i => Running(i, $"p{i}", Shop, 100 - i))]), [], Now, Start)[0].Rows[0].Detail;
 
         Assert.Equal(@"p1, p2, p3, p4, p5 in C:\code\shop", Detail(5));
         Assert.Equal(@"p1, p2, p3, p4 and 2 more in C:\code\shop", Detail(6));
@@ -68,10 +68,10 @@ public class ProjectsToolTests
     {
         Assert.Equal(new OpenAction("Open folder", Shop + @"\"), Row(Shop).Main);
         Assert.Equal(
-            ["Show its processes", "Open localhost:3000", "Open localhost:9229", "Copy its path"],
+            ["Start it", "Show its processes", "Open localhost:3000", "Open localhost:9229", "Copy its path"],
             Row(Shop).More.Select(action => action.Name));
-        Assert.Equal(new ShowAction("Show its processes", "ports", "shop"), Row(Shop).More[0]);
-        Assert.Equal(["Copy its path"], Row(@"C:\code\old").More.Select(action => action.Name));
+        Assert.Equal(new ShowAction("Show its processes", "ports", "shop"), Row(Shop).More[1]);
+        Assert.Equal(["Start it", "Copy its path"], Row(@"C:\code\old").More.Select(action => action.Name));
     }
 
     [Theory]
@@ -89,7 +89,9 @@ public class ProjectsToolTests
             .SelectMany(section => section.Rows)
             .Select(row => row.Id.ToUpperInvariant()));
 
-    private static IReadOnlyList<ListSection> List() => ProjectsTool.List(Sample, Found, Now);
+    private static IReadOnlyList<ListSection> List() => ProjectsTool.List(Sample, Found, Now, Start);
+
+    private static CopyAction Start(Project project) => new("Start it", project.Folder);
 
     private static ListRow Row(string folder) =>
         List().SelectMany(section => section.Rows).Single(row => row.Id == folder);
