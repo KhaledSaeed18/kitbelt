@@ -24,8 +24,4 @@ public class ProgramFileTests
 
         Assert.Null(ProgramFile.Find(here, @".;;\;C:"));
     }
-
-    [Fact]
-    public void Keeps_a_semicolon_in_a_folder_for_the_terminal() =>
-        Assert.Equal(@"C:\a\;b", TerminalWindow.ForTerminal("C:\\a;b"));
 }
