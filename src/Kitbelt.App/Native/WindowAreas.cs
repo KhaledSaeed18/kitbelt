@@ -30,6 +30,27 @@ internal static class WindowAreas
         return found;
     }
 
+    /// <summary>The window that would come to the front if this one went away, or null when there is none.</summary>
+    public static nint? FindBelow(nint window)
+    {
+        const uint next = 2;
+        const int extendedStyle = -20;
+
+        // Small helpers of other apps, which never have the focus.
+        const long isTool = 0x80;
+        const long isNeverActive = 0x08000000;
+
+        while ((window = GetWindow(window, next)) != 0)
+        {
+            if (IsSeen(window) && (GetWindowLongPtrW(window, extendedStyle) & (isTool | isNeverActive)) == 0 && GetWindowTextLengthW(window) > 0)
+            {
+                return window;
+            }
+        }
+
+        return null;
+    }
+
     private static bool IsSeen(nint window)
     {
         const int extendedStyle = -20;
@@ -86,6 +107,12 @@ internal static class WindowAreas
 
     [DllImport("user32.dll")]
     private static extern bool IsIconic(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetWindow(nint window, uint which);
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowTextLengthW(nint window);
 
     [DllImport("user32.dll")]
     private static extern nint GetWindowLongPtrW(nint window, int index);

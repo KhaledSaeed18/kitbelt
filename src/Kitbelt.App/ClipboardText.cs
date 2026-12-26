@@ -20,10 +20,11 @@ internal static class ClipboardText
     }
 
     /// <summary>Copies the text. Returns false when another app doesn't let go of the clipboard.</summary>
-    public static Task<bool> TrySet(string text)
+    /// <param name="isRemembered">Whether it goes into the clipboard history of Windows too.</param>
+    public static Task<bool> TrySet(string text, bool isRemembered = true)
     {
         var copy = new DataPackage();
         copy.SetText(text);
-        return ClipboardTurn.TrySet(copy);
+        return ClipboardTurn.TrySet(copy, isRemembered);
     }
 }

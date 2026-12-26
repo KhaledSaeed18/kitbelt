@@ -37,7 +37,7 @@ internal static class ClipboardTurn
     /// Returns false when another app doesn't let go of it. What is newer wins: once there is something else to
     /// copy, this one has nothing left to do.
     /// </summary>
-    public static async Task<bool> TrySet(DataPackage copy)
+    public static async Task<bool> TrySet(DataPackage copy, bool isRemembered = true)
     {
         var turn = ++_last;
 
@@ -45,7 +45,15 @@ internal static class ClipboardTurn
         {
             try
             {
-                Clipboard.SetContent(copy);
+                if (isRemembered)
+                {
+                    Clipboard.SetContent(copy);
+                }
+                else
+                {
+                    Clipboard.SetContentWithOptions(copy, new() { IsAllowedInHistory = false, IsRoamable = false });
+                }
+
                 // Keeps it on the clipboard after Kitbelt is closed.
                 Clipboard.Flush();
                 return true;
