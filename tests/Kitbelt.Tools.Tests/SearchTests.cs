@@ -9,7 +9,10 @@ public class SearchTests
 
     [Theory]
     [InlineData("hex", "color-picker")]
-    [InlineData("git", "projects")]
+    [InlineData("git", "git-overview")]
+    [InlineData("git repository", "projects")]
+    [InlineData("commit", "git-overview")]
+    [InlineData("did i push", "git-overview")]
     [InlineData("jsn", "json")]
     [InlineData("tme", "dates")]
     [InlineData("hsh", "hashes")]

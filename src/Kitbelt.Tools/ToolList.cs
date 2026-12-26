@@ -7,6 +7,7 @@ using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
+using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
 using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Images;
@@ -58,6 +59,7 @@ public static class ToolList
         ProjectsTool.Tool,
         PortsTool.Tool,
         KeepAwakeTool.Tool,
+        GitOverviewTool.Tool,
         SessionsTool.Tool,
         UsageTool.Tool,
         AgentFilesTool.Tool,

@@ -79,11 +79,15 @@ public static class ProjectsTool
         new(found.Project.Folder, found.Project.Name)
         {
             Detail = found.Project.Folder,
-            // A clock that was wrong once can leave a time in the future.
-            Value = found.LastUsed is { } time ? At(time < now ? time : now).From(At(now)) : null,
+            Value = Ago(found.LastUsed, now),
             Main = Open(found.Project),
             More = [CopyPath(found.Project)],
         };
+
+    /// <summary>Such as "2 hours ago".</summary>
+    internal static string? Ago(DateTime? time, DateTime now) =>
+        // A clock that was wrong once can leave a time in the future.
+        time is { } known ? At(known < now ? known : now).From(At(now)) : null;
 
     private static Moment At(DateTime time) => new(new DateTimeOffset(time).ToUnixTimeSeconds(), 0);
 
