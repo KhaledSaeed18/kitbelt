@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 31 so far. Open one to see all it can do. Eighteen of them also work [in a terminal](#in-a-terminal).
+There are 32 so far. Open one to see all it can do. Nineteen of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -501,6 +501,22 @@ are in where it is.
 
 </details>
 
+### Everyday
+
+<details>
+<summary><b>Calculator</b> works with percentages and units, and adds up a list.</summary>
+
+- Type `(1200 - 15%) / 12`, `15% of 80` or `0xff + 1`. The result is there while you type, and `0.1 + 0.2` is 0.3.
+- `1.5 GB in MB`, `24 px in rem`, `90 min in h` or `20 °C in °F` converts. It knows units of data, time, length, weight and
+  temperature, and what comes out of them: `5 GB / 100 Mbit/s` is 400 s, or 6 min 40 s.
+- Each line is a sum of its own, and `sum` adds up all lines above. A line can have a name, such as `Rent: 800`.
+- `1,000` is a thousand and `1,5` is one and a half. When a number can be read in two ways, Kitbelt says which one it took.
+- A GB is a billion bytes and a GiB is 1,073,741,824. Next to the result is always the other one.
+- For more, there are `^`, `%` for what is left of a division, `pi`, `sqrt`, `round`, `floor`, `ceil`, `abs`, `ln`, `log2` and
+  `log10`.
+
+</details>
+
 ## Get Kitbelt
 
 You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
@@ -570,6 +586,7 @@ git log -1 --format=%ct | kitbelt dates --zone Tokyo
 kitbelt jwt token.txt --key public.pem
 kitbelt compare old.txt new.txt
 kitbelt uuid 5 --kind 7
+kitbelt calc '1.5 GB in MB'
 kitbelt ports 3000
 kitbelt git
 kitbelt start
@@ -695,8 +712,8 @@ as soon as you save it.
 }
 ```
 
-Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects`, `agents`
-and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
+Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects`, `agents`,
+`everyday` and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
 
 What **Start project** starts is in `start.json`, in the same folder:
 

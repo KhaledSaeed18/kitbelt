@@ -48,6 +48,7 @@ body:
         - Usage
         - Agent files
         - Prompts
+        - Calculator
         - A tool of my own, from a script
         - Somewhere else
     validations:
