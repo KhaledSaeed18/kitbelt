@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Texts;
 
 namespace Kitbelt.Tools.Tests;
 
@@ -99,16 +100,16 @@ public sealed class PromptsToolTests : IDisposable
         Write("a.md");
         Write(@"own\a.md");
 
-        var sections = PromptsTool.List(new(_folder));
+        var sections = PromptsTool.List(new(_folder, "prompt"));
 
         Assert.Equal(["Your prompts", "own"], sections.Select(section => section.Name));
         Assert.Equal(2, sections.Select(section => section.Id).Distinct().Count());
     }
 
     private ActionResult Delete(Func<string, bool> recycle) =>
-        PromptsTool.List(new(_folder, recycle))[0].Rows[0].More.OfType<DoAction>().Single().Run();
+        PromptsTool.List(new(_folder, "prompt", recycle))[0].Rows[0].More.OfType<DoAction>().Single().Run();
 
-    private ListRow Row() => PromptsTool.List(new(_folder))[0].Rows[0];
+    private ListRow Row() => PromptsTool.List(new(_folder, "prompt"))[0].Rows[0];
 
     private string Write(string name, string text = "text")
     {

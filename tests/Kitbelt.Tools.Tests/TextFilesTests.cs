@@ -1,12 +1,12 @@
-using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Texts;
 
 namespace Kitbelt.Tools.Tests;
 
-public sealed class PromptFilesTests : IDisposable
+public sealed class TextFilesTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Directory.CreateTempSubdirectory("kitbelt-").FullName, "prompts");
 
-    private PromptFiles Files => new(_folder);
+    private TextFiles Files => new(_folder, "prompt");
 
     public void Dispose() => Directory.Delete(Path.GetDirectoryName(_folder)!, recursive: true);
 
@@ -26,7 +26,7 @@ public sealed class PromptFilesTests : IDisposable
         Write("no ending");
         Write(".md");
 
-        Assert.Equal(["notes", "Review"], Assert.Single(Files.Read()).Prompts.Select(prompt => prompt.Name));
+        Assert.Equal(["notes", "Review"], Assert.Single(Files.Read()).Texts.Select(prompt => prompt.Name));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class PromptFilesTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_folder, "empty"));
 
         Assert.Equal([null, "home", "work"], Files.Read().Select(group => group.Name));
-        Assert.Equal(["b"], Files.Read()[2].Prompts.Select(prompt => prompt.Name));
+        Assert.Equal(["b"], Files.Read()[2].Texts.Select(prompt => prompt.Name));
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class PromptFilesTests : IDisposable
     {
         Write("a.md", "one\r\ntwo\rthree\n");
 
-        Assert.Equal("one\ntwo\nthree\n", Files.Read()[0].Prompts[0].Text);
+        Assert.Equal("one\ntwo\nthree\n", Files.Read()[0].Texts[0].Text);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public sealed class PromptFilesTests : IDisposable
     {
         Write("huge.md", new string('a', 1024 * 1024 + 1));
 
-        var prompt = Files.Read()[0].Prompts[0];
+        var prompt = Files.Read()[0].Texts[0];
 
         Assert.Equal((null, "too large to read"), (prompt.Text, prompt.Problem));
     }
@@ -65,7 +65,7 @@ public sealed class PromptFilesTests : IDisposable
     {
         using var held = new FileStream(Write("a.md"), FileMode.Open, FileAccess.Read, FileShare.None);
 
-        Assert.Equal("can't be read right now", Files.Read()[0].Prompts[0].Problem);
+        Assert.Equal("can't be read right now", Files.Read()[0].Texts[0].Problem);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public sealed class PromptFilesTests : IDisposable
     {
         File.WriteAllBytes(Write("old.txt"), [0x47, 0x72, 0xFC, 0xDF, 0x65]);
 
-        Assert.Equal("not saved as UTF-8 text", Files.Read()[0].Prompts[0].Problem);
+        Assert.Equal("not saved as UTF-8 text", Files.Read()[0].Texts[0].Problem);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class PromptFilesTests : IDisposable
     {
         Assert.Null(Files.Add("", text));
 
-        Assert.Equal(name, Files.Read()[0].Prompts[0].Name);
+        Assert.Equal(name, Files.Read()[0].Texts[0].Name);
     }
 
     [Theory]
@@ -208,7 +208,7 @@ public sealed class PromptFilesTests : IDisposable
         Assert.Null(Files.Change(before, "b", "second"));
     }
 
-    private Prompt Find(string name) => Files.Read().SelectMany(group => group.Prompts).Single(prompt => prompt.Name == name);
+    private SavedText Find(string name) => Files.Read().SelectMany(group => group.Texts).Single(prompt => prompt.Name == name);
 
     private string Write(string name, string text = "text")
     {

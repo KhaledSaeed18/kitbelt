@@ -1,7 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kitbelt.Core;
-using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Texts;
 
 namespace Kitbelt.Tools.Own;
 
@@ -83,7 +83,7 @@ public static class OwnTools
                 return (null, "The name needs letters from a to z, because it is also the command.");
             }
 
-            if (PromptName.IsDevice(command))
+            if (TextName.IsDevice(command))
             {
                 return (null, $"Windows keeps the name {command} for itself. Choose another one.");
             }

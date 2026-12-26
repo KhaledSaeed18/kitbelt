@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Kitbelt.Tools.Prompts;
+namespace Kitbelt.Tools.Texts;
 
 /// <summary>
 /// Moves files to the Recycle Bin, and leaves them alone where there is none, such as on a network drive.

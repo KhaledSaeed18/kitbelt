@@ -1,9 +1,9 @@
 using System.Buffers;
 
-namespace Kitbelt.Tools.Prompts;
+namespace Kitbelt.Tools.Texts;
 
-/// <summary>The name of a prompt is the name of its file, so Windows has a say in it.</summary>
-internal static class PromptName
+/// <summary>The name of a saved text is the name of its file, so Windows has a say in it.</summary>
+internal static class TextName
 {
     public const int MaxLength = 80;
 
@@ -38,7 +38,8 @@ internal static class PromptName
     public static bool IsDevice(string name) => Devices.Contains(name.Split('.')[0].Trim().ToLowerInvariant());
 
     /// <summary>The first words of a text, as far as they can be in a name.</summary>
-    public static string From(string text)
+    /// <param name="fallback">What to take when there are none.</param>
+    public static string From(string text, string fallback)
     {
         var line = text.Split('\n').Select(Clean).FirstOrDefault(line => line.Length > 0) ?? "";
 
@@ -49,7 +50,7 @@ internal static class PromptName
         }
 
         line = line.TrimEnd('.', ' ', ',', ';');
-        return line.Length > 0 && Problem(line) is null ? line : "Prompt";
+        return line.Length > 0 && Problem(line) is null ? line : fallback;
     }
 
     /// <summary>Also without what starts a heading or a list in Markdown.</summary>
