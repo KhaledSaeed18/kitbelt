@@ -91,7 +91,7 @@ public class ProjectsToolTests
 
     private static IReadOnlyList<ListSection> List() => ProjectsTool.List(Sample, Found, Now, Start);
 
-    private static CopyAction Start(Project project) => new("Start it", project.Folder);
+    private static IReadOnlyList<RowAction> Start(Project project) => [new CopyAction("Start it", project.Folder)];
 
     private static ListRow Row(string folder) =>
         List().SelectMany(section => section.Rows).Single(row => row.Id == folder);

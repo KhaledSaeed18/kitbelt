@@ -2,6 +2,7 @@ using System.Globalization;
 using Kitbelt.Core;
 using Kitbelt.Core.Processes;
 using Kitbelt.Tools.Dates;
+using Kitbelt.Tools.Notes;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Start;
 
@@ -19,15 +20,19 @@ public static class ProjectsTool
         Icon = "\uE8B7",
         OtherWords = ["workspace", "git repository", "repository list", "folders", "my projects"],
         SearchHint = "Search by name, folder, program or port",
-        Read = _ => List(Snapshot.Take(), ProjectFolders.Known(), DateTime.UtcNow, StartProjectTool.Actions()),
+        Read = _ =>
+        {
+            var start = StartProjectTool.Actions();
+            return List(Snapshot.Take(), ProjectFolders.Known(), DateTime.UtcNow, project => [start(project), NotesTool.NewFor(project)]);
+        },
         NothingFound = typed => typed.Length == 0
             ? "No projects found. A project is a folder with a Git repository, in your user folder or close to the top of a drive."
             : $"Nothing found for \"{typed}\".",
     };
 
-    /// <param name="start">What starts a project.</param>
+    /// <param name="others">What other tools offer for a project.</param>
     internal static IReadOnlyList<ListSection> List(
-        Snapshot snapshot, IReadOnlyList<FoundProject> found, DateTime now, Func<Project, RowAction> start)
+        Snapshot snapshot, IReadOnlyList<FoundProject> found, DateTime now, Func<Project, IReadOnlyList<RowAction>> others)
     {
         var running = snapshot.Projects.Select(project => project.Project.Folder).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -39,7 +44,7 @@ public static class ProjectsTool
                     .OrderBy(project => PortsOf(project).Count == 0)
                     .ThenBy(project => project.Project.Name, StringComparer.CurrentCultureIgnoreCase)
                     .ThenBy(project => project.Project.Folder, StringComparer.OrdinalIgnoreCase)
-                    .Select(project => Row(project, start)),
+                    .Select(project => Row(project, others)),
             ]),
             new("idle", "Nothing running",
             [
@@ -47,7 +52,7 @@ public static class ProjectsTool
                     .Where(project => !running.Contains(project.Project.Folder))
                     .OrderByDescending(project => project.LastUsed ?? DateTime.MinValue)
                     .ThenBy(project => project.Project.Name, StringComparer.CurrentCultureIgnoreCase)
-                    .Select(project => Row(project, now, start)),
+                    .Select(project => Row(project, now, others)),
             ])
             {
                 Note = "The time is when Git was last used in it",
@@ -57,7 +62,7 @@ public static class ProjectsTool
         return [.. sections.Where(section => section.Rows.Count > 0)];
     }
 
-    private static ListRow Row(RunningProject running, Func<Project, RowAction> start)
+    private static ListRow Row(RunningProject running, Func<Project, IReadOnlyList<RowAction>> others)
     {
         var project = running.Project;
         var ports = PortsOf(running);
@@ -71,7 +76,7 @@ public static class ProjectsTool
             Main = Open(project),
             More =
             [
-                start(project),
+                .. others(project),
                 new ShowAction("Show its processes", PortsTool.Tool.Id, project.Name),
                 .. PortsTool.Addresses(ports),
                 CopyPath(project),
@@ -79,13 +84,13 @@ public static class ProjectsTool
         };
     }
 
-    private static ListRow Row(FoundProject found, DateTime now, Func<Project, RowAction> start) =>
+    private static ListRow Row(FoundProject found, DateTime now, Func<Project, IReadOnlyList<RowAction>> others) =>
         new(found.Project.Folder, found.Project.Name)
         {
             Detail = found.Project.Folder,
             Value = Ago(found.LastUsed, now),
             Main = Open(found.Project),
-            More = [start(found.Project), CopyPath(found.Project)],
+            More = [.. others(found.Project), CopyPath(found.Project)],
         };
 
     /// <summary>Such as "2 hours ago".</summary>
