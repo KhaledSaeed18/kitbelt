@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 32 so far. Open one to see all it can do. Nineteen of them also work [in a terminal](#in-a-terminal).
+There are 33 so far. Open one to see all it can do. Twenty of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -223,8 +223,8 @@ you type. What you paste stays on your PC and is never saved.
   user folder and three on your drives. Somewhere else, a project shows up while something runs in it.
 - Those where something runs come first, with their programs, ports and memory. The others show when Git
   was last used in them.
-- **Open folder** opens it in Explorer. The menu of a row starts the project, shows its processes, where you
-  can end them, opens its address in the browser, and copies its path.
+- **Open folder** opens it in Explorer. The menu of a row starts the project, writes a note for it, shows
+  its processes, where you can end them, opens its address in the browser, and copies its path.
 
 </details>
 
@@ -504,6 +504,18 @@ are in where it is.
 ### Everyday
 
 <details>
+<summary><b>Notes</b> keeps what you want to remember, in general or for one project.</summary>
+
+- **New note** opens a window for the text. Without a name, its first words become the name.
+- The search looks into the whole text, and <kbd>Enter</kbd> opens the first note in the list. The newest comes first.
+- **New note** in the menu of a project, in **Projects**, puts the note under a heading with the name of the project.
+- Each note is a text file in `%APPDATA%\Kitbelt\notes`, so any editor and Git work with it too. A folder in there gets its
+  own heading.
+- Notes are not encrypted, so they are no place for passwords.
+
+</details>
+
+<details>
 <summary><b>Calculator</b> works with percentages and units, and adds up a list.</summary>
 
 - Type `(1200 - 15%) / 12`, `15% of 80` or `0xff + 1`. The result is there while you type, and `0.1 + 0.2` is 0.3.
@@ -550,7 +562,7 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | Arrow keys | move between tools on a page |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs a tool of your own |
-| <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one |
+| <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one. In Notes, it opens it |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
 | <kbd>Space</kbd> | marks the first corner of a screenshot, <kbd>Enter</kbd> the other one |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | takes back what you drew last on a screenshot |
@@ -564,7 +576,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 ## In a terminal
 
 The text tools, **Projects**, **Ports and processes**, **Git overview**, **Start project**, **Sessions**, **Usage**,
-**Agent files** and **Prompts** are also a command, and so are [your own tools](#your-own-tools). Install it in the folder of Kitbelt:
+**Agent files**, **Prompts** and **Notes** are also a command, and so are [your own tools](#your-own-tools). Install it in
+the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -594,6 +607,7 @@ kitbelt sessions
 kitbelt usage --period today
 kitbelt agent-files mcp
 kitbelt prompts review
+kitbelt notes printer
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the

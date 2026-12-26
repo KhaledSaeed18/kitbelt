@@ -39,9 +39,10 @@ This is what it is meant to do. Anything beyond it is worth a report.
 
 - It runs with the rights of the user, and never asks for those of an administrator.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
-- What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and a prompt
-  you save in **Prompts**. That is a normal text file in `prompts`, in the folder with the settings, and it isn't encrypted.
-  Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you confirm it.
+- What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and what
+  you save in **Prompts** and **Notes**. Those are normal text files in `prompts` and `notes`, in the folder with the settings,
+  and they aren't encrypted. Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you
+  confirm it.
 - For **Git overview** it starts the installed Git to ask about the repositories in the user's folder and close to the top of
   the drives, while the page is open. Git gets told to stay offline, to write nothing, and to start none of the programs that
   the settings of a repository name. It doesn't look inside submodules, because those have settings of their own.
@@ -86,8 +87,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for `kitbelt git` what Git says
   about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the
-  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts` reads the saved prompts, and
-  shows their names and first words. Except for the scripts of the user, the command writes only to its output, doesn't
+  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts` and `kitbelt notes` read the
+  saved ones, and show their names and first words. Except for the scripts of the user, the command writes only to its output, doesn't
   touch the settings, and never ends a process.
 
 ## In scope
