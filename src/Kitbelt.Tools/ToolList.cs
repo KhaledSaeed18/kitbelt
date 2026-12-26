@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
+using Kitbelt.Tools.Calculate;
 using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
@@ -66,5 +67,6 @@ public static class ToolList
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
+        CalculatorTool.Tool,
     ];
 }
