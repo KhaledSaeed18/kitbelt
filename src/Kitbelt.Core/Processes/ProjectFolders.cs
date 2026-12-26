@@ -115,24 +115,13 @@ public static class ProjectFolders
     }
 
     /// <summary>Git writes at least one of these files with every commit, change of branch and fetch.</summary>
-    internal static DateTime? LastUsed(string folder)
+    public static DateTime? LastUsed(string folder)
     {
         try
         {
-            var git = Path.Combine(folder, ".git");
-
-            // In a worktree or a submodule, .git is a file that names the real folder.
-            if (File.Exists(git))
+            if (GitFolder.Of(folder) is not { } git)
             {
-                const string start = "gitdir:";
-                var line = File.ReadLines(git).FirstOrDefault() ?? "";
-
-                if (!line.StartsWith(start, StringComparison.Ordinal))
-                {
-                    return null;
-                }
-
-                git = Path.GetFullPath(line[start.Length..].Trim(), folder);
+                return null;
             }
 
             var times = new[] { "HEAD", "index", "FETCH_HEAD", "logs/HEAD" }
