@@ -98,8 +98,8 @@ tools that come with Kitbelt.
 
 ## Make a release
 
-Only the maintainer can do this. A tag does the rest: GitHub tests Kitbelt, makes the installer and the zip, installs and
-removes them once, and publishes them with what the changelog says.
+Only the maintainer can do this. A tag does the rest: GitHub tests Kitbelt, makes the installer and the zip, updates the
+version that is out with them, and publishes them with what the changelog says.
 
 1. Set the version in `Directory.Build.props`. A name such as `0.5.0-beta.1` becomes a pre-release.
 2. Read **Unreleased** in `CHANGELOG.md` as somebody who uses Kitbelt, and make it clear. Then change
