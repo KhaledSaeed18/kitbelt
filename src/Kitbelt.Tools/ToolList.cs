@@ -19,6 +19,7 @@ using Kitbelt.Tools.Disk;
 using Kitbelt.Tools.Escapes;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
+using Kitbelt.Tools.HostCheck;
 using Kitbelt.Tools.Hosts;
 using Kitbelt.Tools.Html;
 using Kitbelt.Tools.Ids;
@@ -119,6 +120,7 @@ public static class ToolList
         AgentFilesTool.Tool,
         PromptsTool.Tool,
         RequestsTool.Tool,
+        HostCheckTool.Tool,
         StatusCodesTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
