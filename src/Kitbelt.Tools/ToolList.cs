@@ -31,6 +31,7 @@ using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
 using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Url;
+using Kitbelt.Tools.Xml;
 using Kitbelt.Tools.Yaml;
 
 namespace Kitbelt.Tools;
@@ -41,6 +42,7 @@ public static class ToolList
     public static IReadOnlyList<Tool> All { get; } =
     [
         JsonTool.Tool,
+        XmlTool.Tool,
         JsonYamlTool.Tool,
         DateTool.Tool,
         JsonCsvTool.Tool,
