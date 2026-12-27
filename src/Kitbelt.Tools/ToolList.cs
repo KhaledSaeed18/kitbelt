@@ -23,6 +23,7 @@ using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Inspect;
+using Kitbelt.Tools.Lorem;
 using Kitbelt.Tools.Loupe;
 using Kitbelt.Tools.Measure;
 using Kitbelt.Tools.Notes;
@@ -62,6 +63,7 @@ public static class ToolList
         IdTool.Tool,
         HashTool.Tool,
         PasswordTool.Tool,
+        LoremTool.Tool,
         RegexTool.Tool,
         CompareTool.Tool,
         ColorPickerTool.Tool,
