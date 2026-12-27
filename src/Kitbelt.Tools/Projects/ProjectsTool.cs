@@ -4,6 +4,7 @@ using Kitbelt.Core.Processes;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Notes;
 using Kitbelt.Tools.Ports;
+using Kitbelt.Tools.Recorder;
 using Kitbelt.Tools.Start;
 
 namespace Kitbelt.Tools.Projects;
@@ -23,7 +24,7 @@ public static class ProjectsTool
         Read = _ =>
         {
             var start = StartProjectTool.Actions();
-            return List(Snapshot.Take(), ProjectFolders.Known(), DateTime.UtcNow, project => [start(project), NotesTool.NewFor(project)]);
+            return List(Snapshot.Take(), ProjectFolders.Known(), DateTime.UtcNow, project => [start(project), RunRecorderTool.NewFor(project), NotesTool.NewFor(project)]);
         },
         NothingFound = typed => typed.Length == 0
             ? "No projects found. A project is a folder with a Git repository, in your user folder or close to the top of a drive."
