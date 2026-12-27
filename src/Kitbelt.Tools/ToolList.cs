@@ -92,6 +92,7 @@ public static class ToolList
         JsonToCodeTool.Tool,
         CurlToCodeTool.Tool,
         ComposeTool.Tool,
+        PermissionsTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
         PasswordTool.Tool,
