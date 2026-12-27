@@ -86,14 +86,24 @@
                         Click="Again_Click"
                         Visibility="Collapsed" />
                     <controls:OptionsButton x:Name="Options" Grid.Column="3" />
-                    <Button
-                        x:Name="CopyButton"
+                    <StackPanel
                         Grid.Column="4"
-                        MinWidth="76"
-                        Click="Copy_Click"
-                        Content="Copy"
-                        IsEnabled="False"
-                        ToolTipService.ToolTip="Copy the result (Ctrl+Shift+C)" />
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="SaveButton"
+                            MinWidth="72"
+                            Click="Save_Click"
+                            Content="Save"
+                            Visibility="Collapsed" />
+                        <Button
+                            x:Name="CopyButton"
+                            MinWidth="76"
+                            Click="Copy_Click"
+                            Content="Copy"
+                            IsEnabled="False"
+                            ToolTipService.ToolTip="Copy the result (Ctrl+Shift+C)" />
+                    </StackPanel>
                 </Grid>
                 <TextBox
                     x:Name="Result"
@@ -103,6 +113,13 @@
                     IsReadOnly="True"
                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
                     Style="{StaticResource LongTextStyle}" />
+                <Image
+                    x:Name="ResultPicture"
+                    Grid.Row="1"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Stretch="Uniform"
+                    Visibility="Collapsed" />
                 <StackPanel
                     x:Name="Problem"
                     Grid.Row="1"

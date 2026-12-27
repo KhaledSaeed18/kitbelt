@@ -82,6 +82,9 @@ public sealed record TextResult(string Text)
     /// <summary>Three or four words about the result, such as how much was found. There isn't room for more.</summary>
     public string? Note { get; init; }
 
+    /// <summary>The result as a picture, shown in place of the text. A terminal gets the text.</summary>
+    public Picture? Picture { get; init; }
+
     /// <summary>
     /// Whether the answer to what was asked is no, such as when nothing was found or a signature is wrong.
     /// Scripts need to know.

@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.WindowsRuntime;
 using Kitbelt.Controls;
 using Kitbelt.Core;
 using Microsoft.UI.Input;
@@ -5,7 +7,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Windows.Storage.Pickers;
 using Windows.System;
 using Windows.UI.Core;
 
@@ -281,6 +285,7 @@ public sealed partial class TextPage : Page
             Note,
             start.IsCut ? "The result is too long to show here. Copy takes all of it." : null);
         CopyButton.IsEnabled = result.Text.Length > 0;
+        ShowPicture(result);
         Problem.Visibility = result.Problem is null ? Visibility.Collapsed : Visibility.Visible;
 
         if (result.Problem is { } problem)
@@ -289,6 +294,58 @@ public sealed partial class TextPage : Page
             ProblemMessage.Text = problem.Message;
             ProblemPlace.Visibility = ShowProblem.Visibility =
                 problem.IsAboutAll ? Visibility.Collapsed : Visibility.Visible;
+        }
+    }
+
+    /// <summary>In place of the text, and never larger than it is.</summary>
+    private void ShowPicture(TextResult result)
+    {
+        var picture = result.Picture;
+        ResultPicture.Visibility = SaveButton.Visibility = picture is null ? Visibility.Collapsed : Visibility.Visible;
+        Result.Visibility = picture is null ? Visibility.Visible : Visibility.Collapsed;
+
+        if (picture is null)
+        {
+            ResultPicture.Source = null;
+            return;
+        }
+
+        var scale = XamlRoot?.RasterizationScale ?? 1;
+        var pixels = new WriteableBitmap(picture.Width, picture.Height);
+        picture.Pixels.CopyTo(pixels.PixelBuffer);
+        ResultPicture.Source = pixels;
+        ResultPicture.MaxWidth = picture.Width / scale;
+        AutomationProperties.SetName(ResultPicture, $"{picture.Name}, {result.Note}");
+    }
+
+    private async void Save_Click(object sender, RoutedEventArgs e)
+    {
+        if (_result.Picture is not { } picture)
+        {
+            return;
+        }
+
+        var picker = new FileSavePicker(XamlRoot.ContentIslandEnvironment.AppWindowId)
+        {
+            SuggestedStartLocation = PickerLocationId.PicturesLibrary,
+            SuggestedFileName = picture.Name,
+            DefaultFileExtension = ".png",
+        };
+        picker.FileTypeChoices.Add("PNG image", [".png"]);
+
+        try
+        {
+            if (await picker.PickSaveFileAsync() is { } place)
+            {
+                using var file = await PictureFile.Write(new PicturePlan(picture, PictureFormat.Png, 1, picture.Name));
+                await PictureFile.Save(file, place.Path);
+                await Say(SaveButton, "Save", "Saved");
+            }
+        }
+        catch (Exception problem) when (problem is IOException or UnauthorizedAccessException or COMException)
+        {
+            Note.Text = "The image isn't saved";
+            ToolTipService.SetToolTip(Note, problem.Message);
         }
     }
 
@@ -370,11 +427,26 @@ public sealed partial class TextPage : Page
             return;
         }
 
-        var text = _result.Text.Replace("\r\n", "\n").Replace("\n", "\r\n");
-        CopyButton.Content = await ClipboardText.TrySet(text, isRemembered: !_tool.IsSecret) ? "Copied" : "Try again";
+        await Say(CopyButton, "Copy", await TryCopy(_result) ? "Copied" : "Try again");
+    }
 
+    private async Task<bool> TryCopy(TextResult result)
+    {
+        if (result.Picture is { } picture)
+        {
+            using var file = await PictureFile.Write(new PicturePlan(picture, PictureFormat.Png, 1, picture.Name));
+            return await PictureFile.TryCopy(file);
+        }
+
+        var text = result.Text.Replace("\r\n", "\n").Replace("\n", "\r\n");
+        return await ClipboardText.TrySet(text, isRemembered: !_tool.IsSecret);
+    }
+
+    private static async Task Say(Button button, string usual, string now)
+    {
+        button.Content = now;
         await Task.Delay(1500);
-        CopyButton.Content = "Copy";
+        button.Content = usual;
     }
 
     private void Boxes_SizeChanged(object sender, SizeChangedEventArgs e) => Arrange(e.NewSize.Width);
