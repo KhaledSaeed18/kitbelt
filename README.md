@@ -36,7 +36,7 @@ It is made to hold a lot of tools and still feel like a small app.
 <table>
   <tr>
     <td width="50%" valign="top">
-      <img src="design/readme/search.png" alt="A JSON text pasted into search, which suggests JSON, and JSON and YAML">
+      <img src="design/readme/search.png" alt="A JSON text pasted into search, which suggests JSON, and JSON, YAML and TOML">
       <h3>Paste, then choose</h3>
       Paste a text, a token, a date or the path of a file into search. Kitbelt suggests the tools that fit, and
       opens the one you choose with the text already in it.
