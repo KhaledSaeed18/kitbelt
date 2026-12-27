@@ -25,7 +25,7 @@ public static class ColorPickerTool
         Icon = "\uEF3C",
         OtherWords =
         [
-            "eyedropper", "pick color", "pixel color", "sample color", "hex code", "pipette", "rgb",
+            "eyedropper", "pick color", "pixel color", "sample color", "hex", "hex code", "pipette", "rgb",
         ],
         Options = [new(Format, "Copy as", [.. Formats.Select(format => format.Name)])],
         Start = "Pick a color",
