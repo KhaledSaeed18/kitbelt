@@ -15,6 +15,7 @@ using Kitbelt.Tools.Cron;
 using Kitbelt.Tools.Csv;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
+using Kitbelt.Tools.Disk;
 using Kitbelt.Tools.Escapes;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
@@ -117,6 +118,7 @@ public static class ToolList
         BreaksTool.Tool,
         WindowLayoutsTool.Tool,
         BulkRenameTool.Tool,
+        DiskSpaceTool.Tool,
         ToolVersionsTool.Tool,
         FileLocksTool.Tool,
     ];
