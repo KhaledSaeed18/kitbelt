@@ -203,7 +203,7 @@ public sealed partial class TextPage : Page
             _live = new();
             var tool = _tool;
             var input = InputNow(_live.Token);
-            var result = await Task.Run(() => RunSafely(tool, input));
+            var result = await WithPicture(await Task.Run(() => RunSafely(tool, input)));
 
             if (!visit.IsOutdated && visit == _visit)
             {
@@ -274,6 +274,25 @@ public sealed partial class TextPage : Page
         }
     }
 
+    /// <summary>Reads the image that a tool has found.</summary>
+    private static async Task<TextResult> WithPicture(TextResult result)
+    {
+        if (result.PictureFile is not { } file)
+        {
+            return result;
+        }
+
+        try
+        {
+            var picture = await Task.Run(() => PictureReader.Read(file.Bytes, "Image"));
+            return result with { Picture = picture, Note = $"{picture.Width} × {picture.Height}" };
+        }
+        catch (PictureException problem)
+        {
+            return new("") { Problem = new(problem.Message, 0) { IsAboutAll = true } };
+        }
+    }
+
     private void Show(TextResult result)
     {
         var start = TextStart.Of(result.Text);
@@ -321,24 +340,28 @@ public sealed partial class TextPage : Page
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (_result.Picture is not { } picture)
+        if (_result is not { Picture: { } picture } result)
         {
             return;
         }
 
+        // An image that was found is saved as it was, byte for byte.
+        var ending = result.PictureFile?.Ending ?? ".png";
         var picker = new FileSavePicker(XamlRoot.ContentIslandEnvironment.AppWindowId)
         {
             SuggestedStartLocation = PickerLocationId.PicturesLibrary,
             SuggestedFileName = picture.Name,
-            DefaultFileExtension = ".png",
+            DefaultFileExtension = ending,
         };
-        picker.FileTypeChoices.Add("PNG image", [".png"]);
+        picker.FileTypeChoices.Add($"{ending[1..].ToUpperInvariant()} image", [ending]);
 
         try
         {
             if (await picker.PickSaveFileAsync() is { } place)
             {
-                using var file = await PictureFile.Write(new PicturePlan(picture, PictureFormat.Png, 1, picture.Name));
+                using var file = result.PictureFile is { } found
+                    ? new MemoryStream(found.Bytes).AsRandomAccessStream()
+                    : await PictureFile.Write(new PicturePlan(picture, PictureFormat.Png, 1, picture.Name));
                 await PictureFile.Save(file, place.Path);
                 await Say(SaveButton, "Save", "Saved");
             }

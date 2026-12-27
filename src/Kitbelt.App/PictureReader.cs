@@ -69,6 +69,13 @@ internal static class PictureReader
         }
     }
 
+    public static async Task<Picture> Read(byte[] file, string name)
+    {
+        using var data = new MemoryStream(file);
+        using var stream = data.AsRandomAccessStream();
+        return await Read(stream, name);
+    }
+
     private static async Task<Picture> Read(IRandomAccessStream stream, string name)
     {
         try

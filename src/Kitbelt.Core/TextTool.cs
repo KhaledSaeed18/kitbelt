@@ -90,6 +90,9 @@ public sealed record TextResult(string Text)
     /// <summary>The result as a picture, shown in place of the text. A terminal gets the text.</summary>
     public Picture? Picture { get; init; }
 
+    /// <summary>The same as the bytes of an image file, for tools that only find one. The page reads it.</summary>
+    public PictureBytes? PictureFile { get; init; }
+
     /// <summary>
     /// Whether the answer to what was asked is no, such as when nothing was found or a signature is wrong.
     /// Scripts need to know.
@@ -99,6 +102,9 @@ public sealed record TextResult(string Text)
     /// <summary>Why there is no result.</summary>
     public TextProblem? Problem { get; init; }
 }
+
+/// <param name="Ending">Of the file when it is saved, such as ".png".</param>
+public sealed record PictureBytes(byte[] Bytes, string Ending);
 
 /// <param name="Position">Where the mistake is, counted in characters from the start.</param>
 /// <param name="InField">Whether it is in the field instead of the input.</param>
