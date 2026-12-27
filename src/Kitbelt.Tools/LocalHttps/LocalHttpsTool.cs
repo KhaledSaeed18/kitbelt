@@ -119,6 +119,12 @@ public static class LocalHttpsTool
 
         // It is saved now, so what is still in the way shows above the list.
         Arrange();
+
+        if (before is not null && before.Name != site.Name)
+        {
+            Forget(before.Name);
+        }
+
         return null;
     }
 
@@ -160,9 +166,18 @@ public static class LocalHttpsTool
             return new(problem, Worked: false);
         }
 
+        return Forget(site.Name) is { } left
+            ? new($"{site.Name} is deleted, but not its entry in the hosts file. {left}", Worked: false)
+            : new($"{site.Name} is deleted.", Worked: true);
+    }
+
+    /// <summary>Takes back what <see cref="Prepare"/> did for a name.</summary>
+    /// <returns>Why its entry in the hosts file is still there, or null.</returns>
+    private static string? Forget(string name)
+    {
         try
         {
-            SiteCertificates.Remove(site.Name);
+            SiteCertificates.Remove(name);
         }
         catch (CryptographicException)
         {
@@ -170,8 +185,7 @@ public static class LocalHttpsTool
         }
 
         // Only the line that was made here. One that the user wrote stays.
-        var left = HostsFile.OfPc.Read().FirstOrDefault(entry => entry.Line == HostsLine(site.Name)) is { } entry ? HostsFile.Replace(entry, null) : null;
-        return left is null ? new($"{site.Name} is deleted.", Worked: true) : new($"{site.Name} is deleted, but not its entry in the hosts file. {left}", Worked: false);
+        return HostsFile.OfPc.Read().FirstOrDefault(entry => entry.Line == HostsLine(name)) is { } entry ? HostsFile.Replace(entry, null) : null;
     }
 
     /// <summary>Opens the door for the names that are on, or closes it when there is none.</summary>
