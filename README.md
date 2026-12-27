@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 49 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
+There are 50 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -673,6 +673,19 @@ are in where it is.
 - Five minutes away from the PC count as a break, so it doesn't remind you right after lunch.
 - It waits while a presentation, a game or a video fills the screen.
 - It is on again when Kitbelt starts the next time, until you turn it off.
+
+</details>
+
+<details>
+<summary><b>Bulk rename</b> gives many files a new name at once.</summary>
+
+- Choose files or a folder, or drop or paste them. Next to each name you see the new one before anything happens.
+- Replace a part of the names, or leave **Find** empty and write whole new ones: `Trip {n:001}` makes `Trip 001.jpg`,
+  `Trip 002.jpg` and so on, in the order of Explorer. `{date}` is the day the file was changed, and `{name}` its name now.
+- Under Options, find with a pattern, as in **Regex**, and use what it found as `$1`. You can also change the case of the
+  letters, and endings such as `.jpg`.
+- It never replaces another file. When one file can't be renamed, all of them keep their names.
+- **Undo** gives the files their old names back, until you quit Kitbelt.
 
 </details>
 

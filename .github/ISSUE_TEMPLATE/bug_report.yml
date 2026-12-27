@@ -66,6 +66,7 @@ body:
         - Notes
         - Calculator
         - Break reminders
+        - Bulk rename
         - A tool of my own, from a script
         - Somewhere else
     validations:

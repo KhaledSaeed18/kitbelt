@@ -64,6 +64,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   and presses Ctrl+V there. Kitbelt never types anything else into another app.
 - **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
   screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
+- **Bulk rename** gives files new names, only after a click on **Rename**, and only inside the folder they are in. It never
+  replaces another file and never opens one.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
@@ -106,6 +108,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   name a command.
 - A text or an option that changes which command a script of the user runs, and a script that runs without being asked, or
   goes on after **Stop**.
+- A file that **Bulk rename** loses, replaces or moves to another folder.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
 - Something from the clipboard that is saved, or pasted into another window than the one from before.
