@@ -28,6 +28,7 @@ using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Lorem;
 using Kitbelt.Tools.Loupe;
+using Kitbelt.Tools.Markdown;
 using Kitbelt.Tools.Measure;
 using Kitbelt.Tools.Notes;
 using Kitbelt.Tools.Passwords;
@@ -79,6 +80,7 @@ public static class ToolList
         RegexTool.Tool,
         CompareTool.Tool,
         CronTool.Tool,
+        MarkdownTool.Tool,
         StatisticsTool.Tool,
         UrlPartsTool.Tool,
         ColorPickerTool.Tool,
