@@ -128,6 +128,14 @@ public sealed record TextDraft(string Title, string Name, string NameHint, strin
     /// <summary>What to say while there is no text.</summary>
     public string TextHint { get; init; } = "";
 
+    /// <summary>What the first box is, when it is something else than a name.</summary>
+    public string NameTitle { get; init; } = "Name";
+
+    /// <summary>What the button says, and what is said when it worked.</summary>
+    public string SaveName { get; init; } = "Save";
+
+    public string Done { get; init; } = "Saved.";
+
     /// <summary>Whether the user gives it a name. Without one, saving gets the name from the start.</summary>
     public bool CanBeNamed { get; init; } = true;
 }

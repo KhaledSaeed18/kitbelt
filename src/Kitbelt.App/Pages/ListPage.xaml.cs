@@ -554,10 +554,11 @@ public sealed partial class ListPage : Page
             return null;
         }
 
-        var dialog = new TextDialog(edit.Start(), XamlRoot);
+        var draft = edit.Start();
+        var dialog = new TextDialog(draft, XamlRoot);
         await dialog.ShowAsync();
         Search.Focus(FocusState.Programmatic);
-        return dialog.IsSaved ? new ActionResult("Saved.", Worked: true) : null;
+        return dialog.IsSaved ? new ActionResult(draft.Done, Worked: true) : null;
     }
 
     private bool IsWindowOpen() =>

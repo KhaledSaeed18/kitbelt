@@ -27,6 +27,8 @@ public sealed partial class TextDialog : ContentDialog
 
         _draft = draft;
         Title = draft.Title;
+        PrimaryButtonText = draft.SaveName;
+        TextName.Header = draft.NameTitle;
         TextName.Text = draft.Name;
         TextName.PlaceholderText = draft.NameHint;
         Written.PlaceholderText = draft.TextHint;
