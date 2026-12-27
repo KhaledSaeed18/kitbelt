@@ -59,6 +59,7 @@ using Kitbelt.Tools.Url;
 using Kitbelt.Tools.UrlParts;
 using Kitbelt.Tools.Variables;
 using Kitbelt.Tools.Versions;
+using Kitbelt.Tools.Webhooks;
 using Kitbelt.Tools.Xml;
 using Kitbelt.Tools.Yaml;
 
@@ -120,6 +121,7 @@ public static class ToolList
         AgentFilesTool.Tool,
         PromptsTool.Tool,
         RequestsTool.Tool,
+        WebhooksTool.Tool,
         HostCheckTool.Tool,
         StatusCodesTool.Tool,
         CopiedTool.Tool,
