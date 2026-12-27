@@ -1,6 +1,6 @@
 # Contributing to Kitbelt
 
-Thanks for helping. Kitbelt is in early development and changes every few days, so small and careful
+Thanks for helping. Kitbelt is made to stay simple while it holds many tools, so small and careful
 changes are the most useful.
 
 By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

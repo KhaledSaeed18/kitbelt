@@ -322,7 +322,7 @@ copying it in Explorer.
 </details>
 
 <details>
-<summary><b>Docker run to Compose</b> makes a `compose.yaml` out of a `docker run` command.</summary>
+<summary><b>Docker run to Compose</b> makes a <code>compose.yaml</code> out of a <code>docker run</code> command.</summary>
 
 - Ports, volumes, variables, networks, limits and health checks become what Compose calls them. Volumes with a name get
   their entry at the end.
@@ -332,7 +332,7 @@ copying it in Explorer.
 </details>
 
 <details>
-<summary><b>File permissions</b> says what `chmod 755` and `rwxr-xr-x` mean.</summary>
+<summary><b>File permissions</b> says what <code>chmod 755</code> and <code>rwxr-xr-x</code> mean.</summary>
 
 - Type the number, the letters, `u=rwx,go=rx`, or paste a line of `ls -l`. It shows all the others, and who may do what.
 - It knows setuid, setgid and the sticky bit, and says when everybody can change a file.
@@ -1080,7 +1080,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 ## In a terminal
 
 The text tools and most lists, such as **Ports and processes**, **Git overview** and **Tool versions**, are also a
-command, and so are [your own tools](#your-own-tools). It doesn't come with the download yet. [Get the source and the .NET SDK](#build-it-yourself), and install it in the folder of Kitbelt:
+command, and so are [your own tools](#your-own-tools). It doesn't come with the download yet.
+[Get the source and the .NET SDK](#build-it-yourself), and install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -1136,9 +1137,10 @@ script does. Only your own tools come from the folder with the settings.
 - **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
   it, and not the secret itself.
 - **Limits.** A text can have up to 100 MB, and `hash` takes files of any size.
-- **Only reading.** Except for your own tools, it changes nothing on your PC. `kitbelt requests` sends the request you give it. It shows what runs with its process number, but
-  doesn't end anything, and `kitbelt start` shows what starts with a project, but doesn't start it. `:3000` looks for
-  the port alone, and `3000` also for a process with that number.
+- **Only reading.** Except for your own tools, it changes nothing on your PC. It shows what runs with its process number, but
+  doesn't end anything, and `kitbelt start` shows what starts with a project, but doesn't start it. `kitbelt requests`
+  does send the request you give it.
+- **Ports.** `:3000` looks for the port alone, and `3000` also for a process with that number.
 
 | Exit code | What it means |
 |---|---|
@@ -1240,7 +1242,7 @@ as soon as you save it.
 ```
 
 Leave `shortcut` empty to turn it off. The groups are `text`, `screen`, `projects`, `agents`,
-`everyday` and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
+`web`, `everyday`, `system` and `mine`, for **My tools**. Whatever is empty under `look` is automatic.
 
 What **Start project** starts is in `start.json`, in the same folder:
 
