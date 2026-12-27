@@ -87,6 +87,9 @@ public sealed record TextResult(string Text)
     /// <summary>Three or four words about the result, such as how much was found. There isn't room for more.</summary>
     public string? Note { get; init; }
 
+    /// <summary>What the page shows in place of the text, for a text with headings and lists. Copy takes the text.</summary>
+    public IReadOnlyList<RichBlock>? Page { get; init; }
+
     /// <summary>The result as a picture, shown in place of the text. A terminal gets the text.</summary>
     public Picture? Picture { get; init; }
 

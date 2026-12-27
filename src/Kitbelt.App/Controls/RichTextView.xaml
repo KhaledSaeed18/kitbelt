@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Kitbelt.Controls.RichTextView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="WordsStyle" BasedOn="{StaticResource BodyTextBlockStyle}" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+            <Setter Property="IsTextSelectionEnabled" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="QuietStyle" BasedOn="{StaticResource WordsStyle}" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+        <Style x:Key="HeadingStyle" BasedOn="{StaticResource WordsStyle}" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LineHeight" Value="0" />
+        </Style>
+        <Style x:Key="CodeStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{ThemeResource CodeFontFamily}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="IsTextSelectionEnabled" Value="True" />
+        </Style>
+        <Style x:Key="CodeBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style x:Key="QuoteStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrongStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
+            <Setter Property="Padding" Value="12,0,0,0" />
+        </Style>
+        <Style x:Key="CellStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="Padding" Value="0,6,16,6" />
+        </Style>
+        <Style x:Key="LineStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="0,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <Border
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="{ThemeResource ControlCornerRadius}">
+        <!-- With the keyboard, it can be reached and scrolled. -->
+        <ScrollViewer
+            x:Name="Scroller"
+            AutomationProperties.Name="Result"
+            IsTabStop="True"
+            UseSystemFocusVisuals="True">
+            <StackPanel x:Name="Blocks" Padding="16,12" Spacing="12" />
+        </ScrollViewer>
+    </Border>
+</UserControl>

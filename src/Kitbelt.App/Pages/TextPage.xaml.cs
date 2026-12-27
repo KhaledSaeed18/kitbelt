@@ -306,6 +306,7 @@ public sealed partial class TextPage : Page
             start.IsCut ? "The result is too long to show here. Copy takes all of it." : null);
         CopyButton.IsEnabled = result.Text.Length > 0;
         ShowPicture(result);
+        ShowPage(result);
         Problem.Visibility = result.Problem is null ? Visibility.Collapsed : Visibility.Visible;
 
         if (result.Problem is { } problem)
@@ -315,6 +316,24 @@ public sealed partial class TextPage : Page
             ProblemPlace.Visibility = ShowProblem.Visibility =
                 problem.IsAboutAll ? Visibility.Collapsed : Visibility.Visible;
         }
+    }
+
+    /// <summary>In place of the text, with its headings and lists.</summary>
+    private void ShowPage(TextResult result)
+    {
+        if (result.Page is not { } page)
+        {
+            ResultPage.Visibility = Visibility.Collapsed;
+            ResultPage.Clear();
+            return;
+        }
+
+        Result.Text = "";
+        Result.Visibility = Visibility.Collapsed;
+        ResultPage.Visibility = Visibility.Visible;
+        var isWhole = ResultPage.Show(page);
+        Note.Text = isWhole ? result.Note ?? "" : "Shows only the start";
+        ToolTipService.SetToolTip(Note, isWhole ? null : "The result is too long to show here. Copy takes all of it.");
     }
 
     /// <summary>In place of the text, and never larger than it is.</summary>

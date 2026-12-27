@@ -120,6 +120,10 @@
                     VerticalAlignment="Top"
                     Stretch="Uniform"
                     Visibility="Collapsed" />
+                <controls:RichTextView
+                    x:Name="ResultPage"
+                    Grid.Row="1"
+                    Visibility="Collapsed" />
                 <StackPanel
                     x:Name="Problem"
                     Grid.Row="1"
