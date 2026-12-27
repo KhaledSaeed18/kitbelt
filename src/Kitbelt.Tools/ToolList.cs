@@ -42,6 +42,7 @@ using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
 using Kitbelt.Tools.Prompts;
 using Kitbelt.Tools.Qr;
+using Kitbelt.Tools.Recorder;
 using Kitbelt.Tools.Rename;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
@@ -109,6 +110,7 @@ public static class ToolList
         KeepAwakeTool.Tool,
         GitOverviewTool.Tool,
         StartProjectTool.Tool,
+        RunRecorderTool.Tool,
         SessionsTool.Tool,
         UsageTool.Tool,
         AgentFilesTool.Tool,
