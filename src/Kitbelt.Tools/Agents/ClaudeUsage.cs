@@ -10,7 +10,7 @@ internal sealed class ClaudeUsage
 {
     private const string Agents = @"\subagents\";
 
-    private readonly UsageLogs<Log> _logs = new(path => new Log(path));
+    private readonly AgentLogs<Log> _logs = new(path => new Log(path));
 
     public IEnumerable<AgentAnswer> Read(string folder, DateTime since)
     {
@@ -29,11 +29,11 @@ internal sealed class ClaudeUsage
         }
     }
 
-    private sealed class Log(string path) : UsageLog(path)
+    private sealed class Log(string path) : AgentLog(path)
     {
         private readonly Dictionary<string, AgentAnswer> _answers = [];
 
-        public override IEnumerable<AgentAnswer> Answers => _answers.Values;
+        public IEnumerable<AgentAnswer> Answers => _answers.Values;
 
         protected override void Take(ReadOnlySpan<byte> line)
         {

@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace Kitbelt.Tools.Agents;
 
 /// <summary>A log with one JSON object in each line, to which an agent only adds. Each part is read once.</summary>
-internal abstract class UsageLog(string path)
+internal abstract class AgentLog(string path)
 {
     // The end of what was read. It is still there when the agent only added to the file.
     private readonly byte[] _end = new byte[64];
@@ -16,8 +16,6 @@ internal abstract class UsageLog(string path)
 
     /// <summary>Where the session was started.</summary>
     public string? Folder { get; protected set; }
-
-    public abstract IEnumerable<AgentAnswer> Answers { get; }
 
     /// <returns>False when what was read isn't in the file any more, so it has to be read from its start.</returns>
     public bool Update()
@@ -114,8 +112,8 @@ internal abstract class UsageLog(string path)
 }
 
 /// <summary>All logs of an agent. What was read stays in memory, so the next time costs little.</summary>
-internal sealed class UsageLogs<T>(Func<string, T> create)
-    where T : UsageLog
+internal sealed class AgentLogs<T>(Func<string, T> create)
+    where T : AgentLog
 {
     private readonly Dictionary<string, T> _logs = new(StringComparer.OrdinalIgnoreCase);
 

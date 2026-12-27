@@ -5,15 +5,15 @@ namespace Kitbelt.Tools.Agents;
 /// <summary>Codex writes how many tokens a session has used so far, after each answer and now and then again.</summary>
 internal sealed class CodexUsage
 {
-    private readonly UsageLogs<Log> _logs = new(path => new Log(path));
-    private readonly UsageLogs<Log> _archived = new(path => new Log(path));
+    private readonly AgentLogs<Log> _logs = new(path => new Log(path));
+    private readonly AgentLogs<Log> _archived = new(path => new Log(path));
 
     public IEnumerable<AgentAnswer> Read(string folder, DateTime since) =>
         _logs.Read(Path.Combine(folder, "sessions"), "rollout-*.jsonl", since)
             .Concat(_archived.Read(Path.Combine(folder, "archived_sessions"), "rollout-*.jsonl", since))
             .SelectMany(log => log.Value.Answers);
 
-    private sealed class Log(string path) : UsageLog(path)
+    private sealed class Log(string path) : AgentLog(path)
     {
         // A session that goes on from another one begins with a copy of it, all written at once and with new
         // times. No answer of its own comes that early.
@@ -27,7 +27,7 @@ internal sealed class CodexUsage
         private DateTime _started;
         private TokenUse _before;
 
-        public override IEnumerable<AgentAnswer> Answers => _answers;
+        public IEnumerable<AgentAnswer> Answers => _answers;
 
         protected override void Take(ReadOnlySpan<byte> line)
         {
