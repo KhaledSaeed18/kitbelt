@@ -28,6 +28,7 @@ using Kitbelt.Tools.Layouts;
 using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Links;
 using Kitbelt.Tools.Inspect;
+using Kitbelt.Tools.Locks;
 using Kitbelt.Tools.Lorem;
 using Kitbelt.Tools.Loupe;
 using Kitbelt.Tools.Markdown;
@@ -115,5 +116,6 @@ public static class ToolList
         BreaksTool.Tool,
         WindowLayoutsTool.Tool,
         BulkRenameTool.Tool,
+        FileLocksTool.Tool,
     ];
 }

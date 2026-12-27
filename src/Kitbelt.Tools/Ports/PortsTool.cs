@@ -169,7 +169,7 @@ public static class PortsTool
             .Select(port => new OpenAction($"Open localhost:{port.Number}", $"http://localhost:{port.Number}"));
     }
 
-    private static DoAction End(RunningProcess process) =>
+    internal static DoAction End(RunningProcess process) =>
         new("End", () => Describe(process, ProcessEnder.Close(process)))
         {
             Question = new($"End {process.Name}?", "What it hasn't saved may be lost."),
