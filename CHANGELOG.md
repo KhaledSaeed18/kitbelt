@@ -7,6 +7,11 @@ What changes for the people who use Kitbelt, newest first. It follows
 
 - **Environment variables**, **Hosts file**, **Disk space**, **Tool versions**, **File locks** and **Startup programs**, in the new
   group System.
+- **Requests**, **Webhook catcher**, **Local HTTPS**, **Host check**, **HTTP status codes**, **Android devices**,
+  **Device logs** and **Deep links**, in the new group Web and mobile.
+- **Run recorder** shows what a command started, and **After a session** what an agent ran and left running.
+- Requests and Host check are the first tools that go online. They do it only when you press **Run**.
+- In a list, a long name no longer pushes away the word next to it, such as "still running".
 - For a change to the whole PC, such as an entry in the hosts file, Windows now asks for an administrator. Kitbelt itself still
   runs without.
 

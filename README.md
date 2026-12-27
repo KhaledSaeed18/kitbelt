@@ -64,14 +64,15 @@ It is made to hold a lot of tools and still feel like a small app.
 </table>
 
 - **Native and light on its feet.** No browser inside, and one shortcut opens it from any app.
-- **Private.** No account and no telemetry. Kitbelt never goes online, and what you paste is never saved.
+- **Private.** No account and no telemetry. What you paste is never saved, and Kitbelt goes online only
+  for the web tools, when you tell it to.
 - **Open for your own tools.** A script in any language becomes a tool [with a small file](#your-own-tools).
 - **In your terminal too.** `kitbelt json data.json` gives the same result as the app, and works in scripts.
 - **All in a file.** Every setting is in one JSON file that you can edit, copy and keep in Git.
 
 ## Tools
 
-There are 62 so far. Open one to see all it can do. Forty-four of them also work [in a terminal](#in-a-terminal).
+There are 72 so far. Open one to see all it can do. Forty-eight of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -436,6 +437,17 @@ copying it in Explorer.
 
 </details>
 
+<details>
+<summary><b>Run recorder</b> runs a command and shows what it started, what took the time and what it left running.</summary>
+
+- The command runs in a window of its own, in the folder you choose. **Projects** can start it too, with the folder
+  filled in.
+- Every program is counted, also those that are over in a moment, and the ones that worked the most come first.
+- What still runs after the command is done is at the top, and **End** ends it after asking.
+- The last 20 recordings stay until Kitbelt quits. Nothing is written to disk.
+
+</details>
+
 Keep awake, Loupe, Rulers and guides, Design overlay and Break reminders go on while the window is closed. The icon next to
 the clock tells what is on, and its menu turns it off.
 
@@ -453,6 +465,18 @@ the clock tells what is on, and its menu turns it off.
 - Under Options you choose to hear also when work of more than 30 seconds is done, or nothing at all.
 - Codex and OpenCode don't note down that they wait for a permission, so such a session shows as working. Theirs stay
   in the list for half an hour after they were last used, or for a day while the agent is open in that folder.
+
+</details>
+
+<details>
+<summary><b>After a session</b> shows what an agent ran, and what it left running.</summary>
+
+- For each session of Claude Code and Codex it lists the commands, with the ones that failed marked. OpenCode isn't in
+  it yet.
+- A server or another program that a command left running is at the top, with its port and the command it came from.
+  **End** ends it after asking.
+- Windows doesn't keep who started what. So a program counts when it began while a command of the session ran, works in
+  the folder of the session, and doesn't belong to one of your terminals.
 
 </details>
 
@@ -491,6 +515,88 @@ the clock tells what is on, and its menu turns it off.
   a network drive, Kitbelt asks before it deletes one for good.
 - Each prompt is a text file in `%APPDATA%\Kitbelt\prompts`, so any editor and Git work with it too. Kitbelt also shows
   `.md` and `.txt` files that you put there, and a folder in there gets its own heading.
+
+</details>
+
+### Web and mobile
+
+<details>
+<summary><b>Requests</b> sends an HTTP request and shows the answer.</summary>
+
+- Type an address, or a whole request with its method, headers and body. A cURL command works too, for example one that
+  the browser copied.
+- It reads `.http` files, with variables and several requests in one file. Then you say which one to send.
+- The answer comes with its status, its headers and the time it took, and JSON gets lines.
+- Nothing is sent before you press **Run**. Under Options you choose whether to follow redirects, and whether to trust
+  any certificate, for test servers.
+
+</details>
+
+<details>
+<summary><b>Webhook catcher</b> shows what a service sends to your PC.</summary>
+
+- **Start** opens an address such as `http://localhost:4567`, which keeps the method, headers and body of everything
+  that is sent there. Only your PC reaches it, so a service on the internet needs a tunnel such as cloudflared or ngrok.
+- **Send it on** gives a caught request to your own server, byte for byte, as often as you like. A signature stays
+  valid.
+- Under Options you choose what it answers, for example an error, to see whether the service tries again.
+- It keeps the last 100 in memory, until the next start or until Kitbelt quits.
+
+</details>
+
+<details>
+<summary><b>Local HTTPS</b> gives your servers names such as <code>https://shop.test</code>.</summary>
+
+- **New name** asks for a name and the port of your server, and makes a certificate that browsers on this PC trust.
+  Windows asks you before it trusts one. Firefox may need the setting that uses the certificates of Windows.
+- Names end with `.test` or `.localhost`, because those two never belong to a real site. A `.test` name also needs an
+  entry in the hosts file, for which Windows asks for an administrator.
+- Each certificate is good for its one name only. No authority is made that could sign others.
+- The names work while Kitbelt runs. **Delete** also removes the certificate and the entry.
+
+</details>
+
+<details>
+<summary><b>Host check</b> shows the DNS records, the certificate and the answer time of a host.</summary>
+
+- It says whether the certificate is trusted, how long it is still valid and who signed it, and what is wrong with it.
+- The time is split into finding the name, connecting, TLS and the answer.
+- Type a name such as `example.com`, with a port or as a whole address if you like. It asks only after you press
+  **Run**.
+
+</details>
+
+<details>
+<summary><b>HTTP status codes</b> says what each code means.</summary>
+
+- Search by number or by word, such as `404` or `gateway`. The explanations are in plain words.
+
+</details>
+
+<details>
+<summary><b>Android devices</b> installs apps, takes screenshots and mirrors the screen.</summary>
+
+- Drop an `.apk` file on the page to install it. The data of an older version stays.
+- Screenshots and recordings of the screen go to your Pictures and Videos.
+- **Let it reach a port of this PC** makes `localhost:3000` on the phone lead to your server.
+- **Connect over Wi-Fi** pairs a phone without a cable. **Mirror the screen** is there when scrcpy is installed.
+- It needs adb, which comes with Android Studio and with scrcpy.
+
+</details>
+
+<details>
+<summary><b>Device logs</b> shows what the app on your phone writes, as it happens.</summary>
+
+- It follows the app that is in front, also after it was started again. Under Options you see all apps, or only errors.
+- A crash is one row, and **Copy** takes all of its lines.
+
+</details>
+
+<details>
+<summary><b>Deep links</b> opens a link on a device and says which app takes it.</summary>
+
+- Type a link such as `shop://items/5`. It says when no app takes it, before you open it.
+- The last 10 links stay in the list until Kitbelt quits.
 
 </details>
 
@@ -845,7 +951,7 @@ right-click Kitbelt's icon next to the clock and choose **Start with Windows**. 
 its window.
 
 **To update**, open the installer of the new version. It closes Kitbelt after asking, and your settings stay. With the zip,
-quit Kitbelt with a right-click on that icon and unpack the new one. Kitbelt never goes online, so it doesn't look for
+quit Kitbelt with a right-click on that icon and unpack the new one. Kitbelt never goes online by itself, so it doesn't look for
 updates by itself. On GitHub, **Watch**, **Custom** and **Releases** tells you about new ones.
 
 **To remove it**, use **Installed apps** in the settings of Windows. Your settings and everything you saved,
@@ -898,7 +1004,7 @@ again. If you use [the command](#in-a-terminal), install it again too.
 | <kbd>Alt</kbd>+<kbd>Left</kbd> | goes back |
 | Arrow keys | move between tools on a page |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> | copies the result of a text tool |
-| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs a tool of your own |
+| <kbd>Ctrl</kbd>+<kbd>Enter</kbd> | runs Requests, Host check and the tools of your own |
 | <kbd>Enter</kbd> | in Prompts, copies the first one in the list, or the selected one. In Notes it opens it, and in Clipboard history it pastes it |
 | <kbd>Delete</kbd> | ends the selected process, after asking |
 | <kbd>Space</kbd> | marks the first corner of a screenshot, <kbd>Enter</kbd> the other one |
@@ -954,10 +1060,14 @@ kitbelt ports 3000
 kitbelt git
 kitbelt start
 kitbelt sessions
+kitbelt after-session
 kitbelt usage --period today
 kitbelt agent-files mcp
 kitbelt prompts review
 kitbelt notes printer
+kitbelt requests https://api.github.com/zen
+kitbelt host-check example.com
+kitbelt status-codes 404
 kitbelt tool-versions node
 kitbelt file-locks build
 ```
@@ -975,7 +1085,7 @@ script does. Only your own tools come from the folder with the settings.
 - **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
   it, and not the secret itself.
 - **Limits.** A text can have up to 100 MB, and `hash` takes files of any size.
-- **Only reading.** Except for your own tools, it changes nothing. It shows what runs with its process number, but
+- **Only reading.** Except for your own tools, it changes nothing on your PC. `kitbelt requests` sends the request you give it. It shows what runs with its process number, but
   doesn't end anything, and `kitbelt start` shows what starts with a project, but doesn't start it. `:3000` looks for
   the port alone, and `3000` also for a process with that number.
 
@@ -1146,7 +1256,7 @@ A running Kitbelt locks its own files, so quit it before you build again.
 
 ## Where it is heading
 
-- **More tools**, such as installing a build on an Android device.
+- **More in the tools that are here**, and more ways to get from one to the next.
 
 ## Take part
 

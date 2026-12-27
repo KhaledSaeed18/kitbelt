@@ -49,6 +49,7 @@ body:
         - Ports and processes
         - Git overview
         - Start project
+        - Run recorder
         - Color picker
         - Measure
         - Rulers and guides
@@ -63,9 +64,18 @@ body:
         - App icons
         - Keep awake
         - Sessions
+        - After a session
         - Usage
         - Agent files
         - Prompts
+        - Requests
+        - Webhook catcher
+        - Local HTTPS
+        - Host check
+        - HTTP status codes
+        - Android devices
+        - Device logs
+        - Deep links
         - Clipboard history
         - Notes
         - Links
