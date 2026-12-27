@@ -52,6 +52,9 @@ public sealed record Memory
 
     /// <summary>What background tools keep, by tool id.</summary>
     public Dictionary<string, string> Kept { get; set; } = [];
+
+    /// <summary>The ids of the background tools that are on again after a start.</summary>
+    public IReadOnlyList<string> On { get; set; } = [];
 }
 
 [JsonSourceGenerationOptions(

@@ -8,7 +8,7 @@ public sealed record BackgroundTool : Tool
 {
     /// <summary>
     /// Turns it on, until the result is disposed. It gets the choice for every option of the tool, by
-    /// option id, and is called on the thread of the window.
+    /// option id, and is called on the thread of the window. An <see cref="IReminder"/> can also tell things.
     /// </summary>
     public required Func<IReadOnlyDictionary<string, string>, IDisposable> Start { get; init; }
 
@@ -28,6 +28,9 @@ public sealed record BackgroundTool : Tool
     /// Whether opening the tool turns it on in the first way. Opened again from another app, it goes off.
     /// </summary>
     public bool StartsWhenOpened { get; init; }
+
+    /// <summary>Whether it is on again in the first way when Kitbelt starts, if it was on before.</summary>
+    public bool ReturnsAfterStart { get; init; }
 
     /// <summary>More ways, for tools with too many to show.</summary>
     public BackgroundSearch? Search { get; init; }

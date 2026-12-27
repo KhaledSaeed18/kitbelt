@@ -99,7 +99,10 @@ internal sealed class Shell
         App.Toolbox.Background.Changed += ShowTip;
         App.Toolbox.Background.Ended += (tool, reason) => _tray.Tell($"{NameOf(tool)} is off", reason);
 
+        App.Toolbox.Background.Told += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
+
         KeepTexts();
+        KeepOn();
 
         var alerts = new AlertWatcher(App.Toolbox);
         alerts.Alerted += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
@@ -210,6 +213,28 @@ internal sealed class Shell
                 _storage.Memory.Save(memory with { Kept = new(memory.Kept) { [tool.Id] = text.Value } });
             });
         }
+    }
+
+    /// <summary>Turns on again what was on before, and remembers it for the next time.</summary>
+    private void KeepOn()
+    {
+        var background = App.Toolbox.Background;
+        var saved = _storage.Memory.Value.On;
+
+        foreach (var tool in _builtIn.OfType<BackgroundTool>().Where(tool => tool.ReturnsAfterStart && saved.Contains(tool.Id)))
+        {
+            background.Start(tool, tool.Ends[0]);
+        }
+
+        background.Changed += () =>
+        {
+            string[] on = [.. background.On.Where(tool => tool.ReturnsAfterStart).Select(tool => tool.Id).Order()];
+
+            if (!on.SequenceEqual(_storage.Memory.Value.On))
+            {
+                _storage.Memory.Save(_storage.Memory.Value with { On = on });
+            }
+        };
     }
 
     private void Open(Shortcut shortcut)

@@ -31,14 +31,17 @@ public sealed class BackgroundRunner
     /// <summary>Raised when a tool stopped by itself, with the reason.</summary>
     public event Action<BackgroundTool, string>? Ended;
 
+    /// <summary>Raised when a tool that is on has something to tell.</summary>
+    public event Action<BackgroundTool, Alert>? Told;
+
     /// <summary>Why the last one couldn't be turned on.</summary>
     public string? Problem { get; private set; }
 
     public IReadOnlyCollection<BackgroundTool> On => _on.Keys;
 
-    /// <summary>When the tool stops, in a few words, or null while it is off.</summary>
+    /// <summary>When the tool stops or tells something, in a few words, or null while it is off.</summary>
     public string? Describe(BackgroundTool tool) =>
-        _on.TryGetValue(tool, out var on) ? on.Run.Describe(DateTime.UtcNow) : null;
+        _on.TryGetValue(tool, out var on) ? (on.Work as IReminder)?.Describe() ?? on.Run.Describe(DateTime.UtcNow) : null;
 
     public void Start(BackgroundTool tool, BackgroundEnd end)
     {
@@ -100,15 +103,19 @@ public sealed class BackgroundRunner
 
         _checking = true;
 
-        foreach (var (tool, (run, _, _)) in _on.ToArray())
+        foreach (var (tool, (run, work, _)) in _on.ToArray())
         {
-            var isThere = await Task.Run(() => IsThere(run.End.While));
+            var (isThere, alert) = await Task.Run(() => (IsThere(run.End.While), (work as IReminder)?.Ask()));
 
             // It may have been turned off or on again in the meantime.
             if (_on.TryGetValue(tool, out var now) && now.Run == run && run.IsOver(DateTime.UtcNow, isThere))
             {
                 Stop(tool);
                 Ended?.Invoke(tool, run.DescribeEnd());
+            }
+            else if (alert is not null && now.Work == work)
+            {
+                Told?.Invoke(tool, alert);
             }
         }
 
