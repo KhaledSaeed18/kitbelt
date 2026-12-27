@@ -2,6 +2,7 @@ using Kitbelt.Core;
 using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.Bases;
+using Kitbelt.Tools.Breaks;
 using Kitbelt.Tools.Calculate;
 using Kitbelt.Tools.Certificates;
 using Kitbelt.Tools.ColorBlind;
@@ -100,5 +101,6 @@ public static class ToolList
         CopiedTool.Tool,
         NotesTool.Tool,
         CalculatorTool.Tool,
+        BreaksTool.Tool,
     ];
 }
