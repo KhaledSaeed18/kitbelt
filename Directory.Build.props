@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- The version of the app, the installer and the command. A release gets the tag v and this number. -->
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <Company>Khaled Saeed</Company>
     <Product>Kitbelt</Product>
     <Copyright>Copyright (c) 2026 Khaled Saeed</Copyright>

@@ -132,7 +132,7 @@ body:
     attributes:
       label: Version
       description: What **Installed apps** in the settings of Windows says, or the name of the zip. If you built it yourself, what `git log -1 --format=%h` shows.
-      placeholder: 0.4.0
+      placeholder: 0.5.0
     validations:
       required: true
 
