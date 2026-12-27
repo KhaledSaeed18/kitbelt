@@ -83,26 +83,26 @@ internal sealed class KitbeltCommand(IReadOnlyList<Tool> tools, Terminal termina
         int Show(ListTool list, Arguments arguments)
         {
             var search = string.Join(' ', arguments.Texts);
-            IReadOnlyList<ListSection> all;
+            ListAnswer answer;
 
             try
             {
-                all = list.Read(arguments.Options);
+                answer = list.Answer is { } ask
+                    ? ask(search, arguments.Options, CancellationToken.None)
+                    : new(ListSearch.FindWhole(list.Read(arguments.Options), search), list.NothingFound(search));
             }
             catch (Exception mistake) when (mistake is not OutOfMemoryException)
             {
                 throw new InputMistake($"{list.Name} can't be read. {mistake.Message}");
             }
 
-            var found = ListSearch.FindWhole(all, search);
-
-            if (found.Count == 0)
+            if (answer.Sections.Count == 0)
             {
-                Note(list.NothingFound(search));
+                Note(answer.Nothing);
                 return No;
             }
 
-            terminal.Output.Write(Rows.Write(found, terminal.Width));
+            terminal.Output.Write(Rows.Write(answer.Sections, terminal.Width));
             return Yes;
         }
     }

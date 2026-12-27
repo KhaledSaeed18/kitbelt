@@ -10,13 +10,22 @@ public sealed record ListTool : Tool
     /// Called again and again while the page is open, and never on the thread of the window. It gets
     /// the choice for every option of the tool, by option id.
     /// </summary>
-    public required Func<IReadOnlyDictionary<string, string>, IReadOnlyList<ListSection>> Read { get; init; }
+    public Func<IReadOnlyDictionary<string, string>, IReadOnlyList<ListSection>> Read { get; init; } = _ => [];
+
+    /// <summary>
+    /// For a list about what was typed, such as a path. It is called instead of <see cref="Read"/>, with the text and
+    /// the options, and the rows aren't searched again. It is told to stop when the user types on.
+    /// </summary>
+    public Func<string, IReadOnlyDictionary<string, string>, CancellationToken, ListAnswer>? Answer { get; init; }
+
+    /// <summary>Whether a file or folder can be dropped on the page, so that its path doesn't have to be typed.</summary>
+    public bool TakesFiles { get; init; }
 
     /// <summary>What to search for, shown while nothing is typed.</summary>
     public required string SearchHint { get; init; }
 
     /// <summary>What to say when nothing fits what was typed.</summary>
-    public required Func<string, string> NothingFound { get; init; }
+    public Func<string, string> NothingFound { get; init; } = _ => "";
 
     /// <summary>For a list the user adds to. It gets a button next to the search.</summary>
     public EditAction? New { get; init; }
@@ -31,6 +40,9 @@ public sealed record ListTool : Tool
     /// </summary>
     public Func<IReadOnlyDictionary<string, string>, Func<Alert?>?>? Watch { get; init; }
 }
+
+/// <param name="Nothing">What to say when there are no rows.</param>
+public sealed record ListAnswer(IReadOnlyList<ListSection> Sections, string Nothing);
 
 /// <summary>Something that Windows shows in a corner of the screen.</summary>
 public sealed record Alert(string Title, string Text);

@@ -103,7 +103,14 @@
             Section="{StaticResource SectionTemplate}" />
     </Page.Resources>
 
-    <Grid Padding="{ThemeResource PagePadding}" RowSpacing="16">
+    <!-- Without a background, nothing can be dropped between the parts. -->
+    <Grid
+        x:Name="Layout"
+        Padding="{ThemeResource PagePadding}"
+        Background="Transparent"
+        DragOver="Layout_DragOver"
+        Drop="Layout_Drop"
+        RowSpacing="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />

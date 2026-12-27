@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 
 namespace Kitbelt.Pages;
@@ -22,14 +23,25 @@ public sealed partial class ListPage : Page
     // Nobody notices a shorter wait, and a text that is gone at once would only flicker.
     private static readonly TimeSpan QuietFor = TimeSpan.FromMilliseconds(400);
 
+    // For a list about what is typed, which would otherwise begin anew with every letter.
+    private static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(300);
+
+    // A list that takes long to read is read less often, so that the PC doesn't work on it all the time.
+    private const int RestFor = 10;
+
     // What another list wants to be searched for here, until the page is shown.
     private static string _handed = "";
 
     private readonly ListLines _lines = [];
     private readonly DispatcherTimer _readAgain = new() { Interval = ReadEvery };
     private readonly DispatcherTimer _hideOutcome = new() { Interval = ShowSuccessFor };
+    private readonly DispatcherTimer _typed = new() { Interval = TypingPause };
     private ListTool _tool = null!;
     private IReadOnlyList<ListSection>? _sections;
+    private string _nothing = "";
+    private CancellationTokenSource _asking = new();
+    private TimeSpan _rest;
+    private long _lastRead;
     private DoAction? _next;
     private string _searched = "";
     private XamlRoot? _root;
@@ -40,7 +52,18 @@ public sealed partial class ListPage : Page
         InitializeComponent();
         List.ItemsSource = _lines;
 
-        _readAgain.Tick += (_, _) => Read();
+        _readAgain.Tick += (_, _) =>
+        {
+            if (Stopwatch.GetElapsedTime(_lastRead) > _rest)
+            {
+                Read();
+            }
+        };
+        _typed.Tick += (_, _) =>
+        {
+            _typed.Stop();
+            Read();
+        };
         _hideOutcome.Tick += (_, _) =>
         {
             _hideOutcome.Stop();
@@ -61,6 +84,8 @@ public sealed partial class ListPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _visit = new();
+        _asking.Cancel();
+        _typed.Stop();
         _next = null;
         _hideOutcome.Stop();
         Outcome.IsOpen = false;
@@ -78,6 +103,7 @@ public sealed partial class ListPage : Page
         Options.Show(_tool);
         New.Content = _tool.New?.Name;
         New.Visibility = ShownIfAny(_tool.New);
+        Layout.AllowDrop = _tool.TakesFiles;
         Search.PlaceholderText = _tool.SearchHint;
         Search.Text = _handed;
         Search.Select(_handed.Length, 0);
@@ -122,6 +148,8 @@ public sealed partial class ListPage : Page
         _root!.Changed -= Root_Changed;
         _readAgain.Stop();
         _hideOutcome.Stop();
+        _typed.Stop();
+        _asking.Cancel();
     }
 
     /// <summary>Rests while the window is hidden, because nobody looks at the list then.</summary>
@@ -162,23 +190,33 @@ public sealed partial class ListPage : Page
 
             var tool = _tool;
             var options = App.Toolbox.Options.Of(_tool);
+            var typed = Search.Text;
+            _asking = new();
+            var stop = _asking.Token;
+            var began = Stopwatch.GetTimestamp();
 
             try
             {
-                var reading = Task.Run(() => tool.Read(options));
+                var reading = Task.Run(() => tool.Answer?.Invoke(typed, options, stop) ?? new(tool.Read(options), ""));
 
                 if (_sections is null && await Task.WhenAny(reading, Task.Delay(QuietFor)) != reading && visit == _visit)
                 {
-                    Nothing.Text = "Reading. The first time takes a moment.";
+                    Nothing.Text = tool.Answer is null ? "Reading. The first time takes a moment." : "Looking. This can take a moment.";
                 }
 
-                var sections = await reading;
+                var answer = await reading;
 
                 if (visit == _visit)
                 {
-                    _sections = sections;
+                    (_sections, _nothing) = answer;
+                    _lastRead = Stopwatch.GetTimestamp();
+                    _rest = Stopwatch.GetElapsedTime(began) * RestFor;
                     Show();
                 }
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested)
+            {
+                // The user typed on, and the next turn is about that.
             }
             catch (Exception problem)
             {
@@ -203,7 +241,7 @@ public sealed partial class ListPage : Page
         // The list would hold on to the row that was first, and hide new ones above it.
         var isFromTop = Search.Text != _searched || List.ItemsPanelRoot is not ItemsStackPanel { FirstVisibleIndex: > 0 };
         _searched = Search.Text;
-        var found = ListSearch.Find(_sections, _searched);
+        var found = _tool.Answer is null ? ListSearch.Find(_sections, _searched) : _sections;
         _lines.Show(found);
 
         if (isFromTop)
@@ -211,15 +249,50 @@ public sealed partial class ListPage : Page
             ScrollToTop();
         }
 
-        Nothing.Text = found.Count == 0 ? _tool.NothingFound(Search.Text.Trim()) : "";
+        Nothing.Text = found.Count > 0 ? "" : _tool.Answer is null ? _tool.NothingFound(Search.Text.Trim()) : _nothing;
     }
 
-    private void Search_TextChanged(object sender, TextChangedEventArgs e) => CatchUp();
+    private void Search_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_tool.Answer is null)
+        {
+            CatchUp();
+        }
+        else if (Search.Text != _searched)
+        {
+            // The rows are about something else now.
+            _asking.Cancel();
+            _sections = null;
+            _lines.Clear();
+            Nothing.Text = "";
+            _typed.Stop();
+            _typed.Start();
+        }
+    }
+
+    private void Layout_DragOver(object sender, DragEventArgs e)
+    {
+        if (e.DataView.Contains(StandardDataFormats.StorageItems))
+        {
+            e.AcceptedOperation = DataPackageOperation.Link;
+            e.DragUIOverride.Caption = "Look at this";
+        }
+    }
+
+    private async void Layout_Drop(object sender, DragEventArgs e)
+    {
+        if (e.DataView.Contains(StandardDataFormats.StorageItems)
+            && (await e.DataView.GetStorageItemsAsync()).FirstOrDefault() is { Path.Length: > 0 } dropped)
+        {
+            Search.Text = dropped.Path;
+            Search.Select(Search.Text.Length, 0);
+        }
+    }
 
     /// <summary>Searches again if the text is newer than the rows. A key can come before the box tells about the last letters.</summary>
     private void CatchUp()
     {
-        if (Search.Text != _searched)
+        if (_tool.Answer is null && Search.Text != _searched)
         {
             Show();
         }
