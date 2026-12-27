@@ -16,6 +16,7 @@ using Kitbelt.Tools.Images;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
+using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Loupe;
 using Kitbelt.Tools.Measure;
@@ -41,6 +42,7 @@ public static class ToolList
         JsonTool.Tool,
         JsonYamlTool.Tool,
         DateTool.Tool,
+        LinesTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
         UrlTool.Tool,
