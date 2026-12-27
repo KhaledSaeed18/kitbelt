@@ -8,7 +8,7 @@ public class CombinedSearchTests
         SearchResult.Of(new InstalledApp("Kettle Studio Code", "studio")),
         SearchResult.OfProject("kettle-shop", @"C:\code\kettle-shop\"),
         SearchResult.OfLink("Board", "https://tea.example/board"),
-    ]);
+    ], FileNames.None);
 
     [Theory]
     [InlineData("dice", "Dice", "Dice", "Dice tower")]

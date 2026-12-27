@@ -10,6 +10,9 @@ public sealed record SearchResult(string Name, string Detail, string Kind, strin
     /// <summary>What to open when it isn't a tool: a file, a folder, a web address or an app.</summary>
     public string Target { get; init; } = "";
 
+    /// <summary>Whether it is shown in its folder, and not opened.</summary>
+    public bool IsOnlyShown { get; init; }
+
     /// <summary>What finds it besides its name.</summary>
     internal IReadOnlyList<string> OtherWords { get; init; } = [];
 
@@ -41,6 +44,10 @@ public sealed record SearchResult(string Name, string Detail, string Kind, strin
         More = target,
     };
 
+    public static SearchResult Of(NamedFile file) =>
+        file.IsFolder ? new(file.Name, file.Path, "Folder", "\uE8B7") { Target = file.Path + Path.DirectorySeparatorChar }
+        : new(file.Name, file.Folder, "File", "\uE8A5") { Target = file.Path, IsOnlyShown = file.IsProgram };
+
     /// <summary>What a screen reader says for it in a list.</summary>
     public override string ToString() => Name;
 
@@ -60,15 +67,33 @@ public sealed class CombinedSearch
 
     private readonly SearchEntry<SearchResult>[] _entries;
 
-    public CombinedSearch(IEnumerable<Tool> tools, IEnumerable<SearchResult> others) =>
+    private readonly FileNames _files;
+
+    public CombinedSearch(IEnumerable<Tool> tools, IEnumerable<SearchResult> others, FileNames files)
+    {
+        _files = files;
         _entries =
         [
             .. tools.Select(SearchResult.Of).Concat(others)
                 .Select(result => new SearchEntry<SearchResult>(result, result.Name, result.OtherWords, result.More)),
         ];
+    }
 
-    public IReadOnlyList<SearchResult> Find(string text) =>
-        SearchWords.From(text) is { } words
-            ? [.. SearchEntry<SearchResult>.Best(_entries, words).Take(ToolSearch.MaxResults).Select(found => found.Thing)]
-            : [];
+    public IReadOnlyList<SearchResult> Find(string text)
+    {
+        if (SearchWords.From(text) is not { } words)
+        {
+            return [];
+        }
+
+        var found = SearchEntry<SearchResult>.Best(_entries, words).Take(ToolSearch.MaxResults).Select(best => best.Thing).ToArray();
+        var known = found.Select(result => result.Target).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // A project is a folder too, and is in the list already.
+        var files = _files.Find(text, MaxWithFiles)
+            .Select(SearchResult.Of)
+            .Where(file => !known.Contains(file.Target));
+
+        return [.. found.Concat(files).Take(MaxWithFiles)];
+    }
 }
