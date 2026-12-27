@@ -59,7 +59,9 @@ public sealed class ScreenPicker(ToolOptions options)
 
         if (tool.ReadText is { } read && picked.Area is { } marked)
         {
-            result = await ReadText(read, chosen, picked.Picture.Copy(marked), marked);
+            var pixels = picked.Picture.Copy(marked);
+            result = (tool.ReadPicture is { } look ? await Task.Run(() => look(pixels, marked.Width, marked.Height)) : null)
+                ?? await ReadText(read, chosen, pixels, marked);
         }
 
         if (tool.TakesPicture && picked.Area is { } part)

@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Qr;
+using Kitbelt.Tools.ScreenText;
 
 namespace Kitbelt.Tools.Tests;
 
@@ -159,6 +160,16 @@ public class QrFinderTests
             Assert.True(QrRepair.Mend(wrong, each));
             Assert.Equal(right, wrong);
         }
+    }
+
+    [Fact]
+    public void Text_from_screen_prefers_a_code()
+    {
+        var picture = Draw(QrCode.Of(Link, QrLevel.Medium)!, 5);
+        var result = ScreenTextTool.Tool.ReadPicture!(picture.Pixels, picture.Width, picture.Height)!;
+
+        Assert.Equal((Link, "From a QR code"), (result.Text, result.Remark));
+        Assert.Null(ScreenTextTool.Tool.ReadPicture!(new byte[400], 10, 10));
     }
 
     private static IReadOnlyList<string> Read(Picture picture) => QrFinder.Read(picture.Pixels, picture.Width, picture.Height);

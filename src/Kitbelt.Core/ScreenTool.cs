@@ -18,6 +18,12 @@ public sealed record ScreenTool : Tool
     /// </summary>
     public Func<IReadOnlyList<ScreenLine>, IReadOnlyDictionary<string, string>, ScreenResult>? ReadText { get; init; }
 
+    /// <summary>
+    /// Called before <see cref="ReadText"/>, away from the thread of the window, with the pixels of the area and how wide
+    /// and high it is. Null when there is only text.
+    /// </summary>
+    public Func<byte[], int, int, ScreenResult?>? ReadPicture { get; init; }
+
     /// <summary>Whether it keeps the picture of the area. Then a click copies that, and not the text.</summary>
     public bool TakesPicture { get; init; }
 

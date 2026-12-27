@@ -24,7 +24,7 @@ public static class QrTool
         Section = "Generate",
         Icon = "\uED14",
         OtherWords = ["barcode", "scan code", "wifi code"],
-        InputHint = "Type a link or a text",
+        InputHint = "Type a link or a text. To read a code on your screen, use Text from screen",
         Options =
         [
             new(For, "What it is", "A link or a text", Wifi),

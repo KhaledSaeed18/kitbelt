@@ -1,4 +1,5 @@
 using Kitbelt.Core;
+using Kitbelt.Tools.Qr;
 
 namespace Kitbelt.Tools.ScreenText;
 
@@ -19,15 +20,20 @@ public static class ScreenTextTool
         OtherWords =
         [
             "ocr", "extract text", "copy text from image", "recognize text", "read text from image",
-            "text from picture", "scan text",
+            "text from picture", "scan text", "read qr code", "qr reader",
         ],
         Options = [new(Breaks, "Line breaks", ["As on the screen", Paragraph])],
         Start = "Copy text",
-        Hint = "Drag over the text, or click two corners around it. The text is copied.",
+        Hint = "Drag over the text, or click two corners around it. The text is copied. A QR code is read too.",
         Aim = ScreenAim.Area,
         Read = (spot, _) => new(spot.Area is null ? "Drag over the text" : "The text in the frame"),
         ReadText = Read,
+        ReadPicture = ReadCodes,
     };
+
+    /// <summary>A QR code in the frame is what the user wants, and not the words around it.</summary>
+    private static ScreenResult? ReadCodes(byte[] pixels, int width, int height) =>
+        QrFinder.Read(pixels, width, height) is { Count: > 0 } codes ? new(string.Join('\n', codes)) { IsLong = true, Remark = "From a QR code" } : null;
 
     private static ScreenResult Read(IReadOnlyList<ScreenLine> lines, IReadOnlyDictionary<string, string> options)
     {
