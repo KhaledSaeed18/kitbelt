@@ -35,6 +35,7 @@ using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
 using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Rename;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
@@ -102,5 +103,6 @@ public static class ToolList
         NotesTool.Tool,
         CalculatorTool.Tool,
         BreaksTool.Tool,
+        BulkRenameTool.Tool,
     ];
 }
