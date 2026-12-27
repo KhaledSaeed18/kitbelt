@@ -6,6 +6,7 @@ using Kitbelt.Tools.Bases;
 using Kitbelt.Tools.Breaks;
 using Kitbelt.Tools.Calculate;
 using Kitbelt.Tools.Certificates;
+using Kitbelt.Tools.Code;
 using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Colors;
@@ -88,6 +89,7 @@ public static class ToolList
         HtmlTool.Tool,
         EscapeTool.Tool,
         CertificateTool.Tool,
+        JsonToCodeTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
         PasswordTool.Tool,
