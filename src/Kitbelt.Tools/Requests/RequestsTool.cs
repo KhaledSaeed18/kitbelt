@@ -36,7 +36,7 @@ public static partial class RequestsTool
         OpensFiles = true,
         RunsWhenAsked = true,
         KeepLines = true,
-        Fits = CurlCommand.IsOne,
+        Fits = CurlCommand.IsPasted,
         Run = Run,
     };
 

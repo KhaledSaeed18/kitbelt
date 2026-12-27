@@ -26,6 +26,9 @@ internal static class CurlCommand
 
     public static bool IsOne(string text) => text.AsSpan().TrimStart().StartsWith("curl ") || text.AsSpan().TrimStart().StartsWith("curl.exe ");
 
+    /// <summary>The same, but not for a search such as "curl to python". An address has at least one of these signs.</summary>
+    public static bool IsPasted(string text) => IsOne(text) && text.AsSpan().ContainsAny('.', '/', ':');
+
     /// <exception cref="RequestMistake">It isn't complete, or does something else than a request with a text.</exception>
     public static WrittenRequest Parse(string command)
     {

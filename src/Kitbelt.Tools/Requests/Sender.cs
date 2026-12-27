@@ -65,9 +65,7 @@ internal static class Sender
     /// <exception cref="RequestMistake">It can't be sent like this.</exception>
     internal static HttpRequestMessage Compose(WrittenRequest written)
     {
-        // Without http:// it is meant too, as in a browser. A server on this PC rarely has a certificate.
-        var address = written.Address.Contains("://", StringComparison.Ordinal) ? written.Address
-            : IsHere(written.Address) ? $"http://{written.Address}" : $"https://{written.Address}";
+        var address = FullAddress(written.Address);
 
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
         {
@@ -122,6 +120,10 @@ internal static class Sender
 
         return request;
     }
+
+    /// <summary>Without http:// it is meant too, as in a browser. A server on this PC rarely has a certificate.</summary>
+    internal static string FullAddress(string address) =>
+        address.Contains("://", StringComparison.Ordinal) ? address : IsHere(address) ? $"http://{address}" : $"https://{address}";
 
     private static bool IsHere(string address)
     {
