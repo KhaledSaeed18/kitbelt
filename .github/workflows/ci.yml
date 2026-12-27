@@ -33,4 +33,6 @@ jobs:
       - name: Make the installer and the zip
         run: ./installer/build.ps1
       - name: Install, update and remove it
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./installer/test.ps1
