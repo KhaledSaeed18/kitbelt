@@ -28,8 +28,8 @@ It is made to hold a lot of tools and still feel like a small app.
 
 > [!NOTE]
 > Kitbelt is in early development. Everything on this page works today, except for what is under
-> [Where it is heading](#where-it-is-heading). There is no installer yet, so for now you
-> [build it yourself](#get-kitbelt), with two commands.
+> [Where it is heading](#where-it-is-heading). [Download it](#get-kitbelt), and see
+> [what changed](CHANGELOG.md) in each version.
 
 ## Highlights
 
@@ -764,6 +764,46 @@ are in where it is.
 
 ## Get Kitbelt
 
+**[Download the latest version](https://github.com/KhaledSaeed18/kitbelt/releases/latest)**, for Windows 10 (version 2004)
+or later on a 64-bit PC. Nothing else has to be installed.
+
+- **Kitbelt-…-setup.exe** installs it for you alone, without an administrator, and puts it in the start menu.
+- **Kitbelt-….zip** needs no installing. Unpack it and open `Kitbelt.exe` in it.
+
+Then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> in any app. To have the shortcut ready as soon as you sign in,
+right-click Kitbelt's icon next to the clock and choose **Start with Windows**. Kitbelt then waits there, without opening
+its window.
+
+**To update**, open the installer of the new version. It closes Kitbelt after asking, and your settings stay. With the zip,
+quit Kitbelt with a right-click on that icon and unpack the new one. Kitbelt never goes online, so it doesn't look for
+updates by itself. On GitHub, **Watch**, **Custom** and **Releases** tells you about new ones.
+
+**To remove it**, use **Installed apps** in the settings of Windows. Your settings and everything you saved,
+such as notes, stay in `%APPDATA%\Kitbelt` until you delete that folder.
+
+### The warning of Windows
+
+When you open the installer, Windows shows **Windows protected your PC**. Choose **More info**, then **Run anyway**.
+
+It appears because Kitbelt has no paid signature yet, so Windows doesn't know who made it. It doesn't mean that something
+was found. On a PC with **Smart App Control**, Windows may block Kitbelt completely, also one you built yourself. There is
+no way around that yet.
+
+You don't have to take my word for it. GitHub builds every download from the code on this page, and keeps a proof of that.
+With the [GitHub CLI](https://cli.github.com) you can check yours:
+
+```powershell
+gh attestation verify (Get-Item Kitbelt-*-setup.exe) --repo KhaledSaeed18/kitbelt
+```
+
+Or compare its hash with the one in `SHA256SUMS.txt`, next to the download:
+
+```powershell
+Get-FileHash Kitbelt-*-setup.exe
+```
+
+### Build it yourself
+
 You need Windows 10 (version 2004) or later, [Git](https://git-scm.com/downloads/win) and the
 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Visual Studio and Developer Mode
 aren't needed.
@@ -776,14 +816,8 @@ git clone https://github.com/KhaledSaeed18/kitbelt
 dotnet run -c Release --project kitbelt/src/Kitbelt.App
 ```
 
-The first start takes longer than the next ones. Then press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> in
-any app.
-
-To have the shortcut ready as soon as you sign in, right-click Kitbelt's icon next to the clock and choose
-**Start with Windows**. Kitbelt then waits there, without opening its window.
-
-**To update**, quit Kitbelt with a right-click on that icon, run `git pull` in the folder, and start it
-again. Your settings stay. If you use [the command](#in-a-terminal), install it again too.
+The first start takes longer than the next ones. To update, quit Kitbelt, run `git pull` in the folder, and start it
+again. If you use [the command](#in-a-terminal), install it again too.
 
 ## Getting around
 
@@ -819,8 +853,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 ## In a terminal
 
 The text tools, **Projects**, **Ports and processes**, **Git overview**, **Start project**, **Sessions**, **Usage**,
-**Agent files**, **Prompts** and **Notes** are also a command, and so are [your own tools](#your-own-tools). Install it in
-the folder of Kitbelt:
+**Agent files**, **Prompts** and **Notes** are also a command, and so are [your own tools](#your-own-tools). It doesn't come
+with the download yet. [Get the source and the .NET SDK](#build-it-yourself), and install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
