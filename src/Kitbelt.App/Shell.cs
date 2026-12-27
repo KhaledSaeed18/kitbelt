@@ -4,6 +4,7 @@ using Kitbelt.Core;
 using Kitbelt.Native;
 using Kitbelt.Tools;
 using Kitbelt.Tools.Copied;
+using Kitbelt.Tools.LocalHttps;
 using Kitbelt.Tools.Own;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -115,6 +116,9 @@ internal sealed class Shell
 
         var snippets = new SnippetRunner(App.Toolbox);
         snippets.Refused += reason => _tray.Tell("Snippets don't work", $"Windows doesn't allow it. {reason}");
+
+        // It asks Windows for certificates, which takes a moment.
+        _ = Task.Run(LocalHttpsTool.Resume);
 
         // What was typed, and what runs in the background, is worth more than a clean end.
         Application.Current.UnhandledException += (_, mistake) =>

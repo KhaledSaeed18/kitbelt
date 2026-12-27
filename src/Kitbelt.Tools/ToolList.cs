@@ -31,6 +31,7 @@ using Kitbelt.Tools.Layouts;
 using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Links;
 using Kitbelt.Tools.Inspect;
+using Kitbelt.Tools.LocalHttps;
 using Kitbelt.Tools.Locks;
 using Kitbelt.Tools.Lorem;
 using Kitbelt.Tools.Loupe;
@@ -122,6 +123,7 @@ public static class ToolList
         PromptsTool.Tool,
         RequestsTool.Tool,
         WebhooksTool.Tool,
+        LocalHttpsTool.Tool,
         HostCheckTool.Tool,
         StatusCodesTool.Tool,
         CopiedTool.Tool,
