@@ -66,6 +66,10 @@ internal sealed class Shell
             {
                 ShowWindow();
             }
+            else if (message == RunningKitbelt.QuitMessage)
+            {
+                Quit();
+            }
         };
 
         _shortcuts = new GlobalShortcuts(messages);

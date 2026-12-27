@@ -10,6 +10,9 @@ internal sealed class RunningKitbelt : IDisposable
     /// <summary>Sent to the Kitbelt that already runs, to show its window.</summary>
     public const uint ShowMessage = 0x8002;
 
+    /// <summary>Sent by the installer, after asking, before it replaces or removes the files of Kitbelt.</summary>
+    public const uint QuitMessage = 0x8003;
+
     private readonly Mutex _mutex;
 
     public RunningKitbelt(string settingsFolder)

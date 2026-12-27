@@ -25,6 +25,9 @@ public static class Program
             return;
         }
 
+        // The installer looks for this name, to know whether Kitbelt has to quit first.
+        using var installed = new Mutex(initiallyOwned: false, "Kitbelt-is-running");
+
         WinRT.ComWrappersSupport.InitializeComWrappers();
         Application.Start(start =>
         {
