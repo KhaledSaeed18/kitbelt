@@ -109,6 +109,9 @@ internal sealed class Shell
         var alerts = new AlertWatcher(App.Toolbox);
         alerts.Alerted += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
 
+        var snippets = new SnippetRunner(App.Toolbox);
+        snippets.Refused += reason => _tray.Tell("Snippets don't work", $"Windows doesn't allow it. {reason}");
+
         // What was typed, and what runs in the background, is worth more than a clean end.
         Application.Current.UnhandledException += (_, mistake) =>
         {
