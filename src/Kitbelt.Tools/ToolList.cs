@@ -49,6 +49,7 @@ using Kitbelt.Tools.ScreenText;
 using Kitbelt.Tools.Snippets;
 using Kitbelt.Tools.Sql;
 using Kitbelt.Tools.Start;
+using Kitbelt.Tools.Startup;
 using Kitbelt.Tools.Statistics;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.UrlParts;
@@ -125,5 +126,6 @@ public static class ToolList
         DiskSpaceTool.Tool,
         ToolVersionsTool.Tool,
         FileLocksTool.Tool,
+        StartupTool.Tool,
     ];
 }
