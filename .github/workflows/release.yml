@@ -1,0 +1,78 @@
+name: Release
+
+# A tag such as v0.4.0 makes a release. Started by hand, it only makes the files, to try them.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Check the version and write the text of the release
+        if: github.ref_type == 'tag'
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, but Directory.Build.props says $version." }
+          New-Item -ItemType Directory artifacts/notes -Force | Out-Null
+          ./installer/notes.ps1 -Version $version | Out-File artifacts/notes/notes.md -Encoding utf8
+      - name: Test
+        run: dotnet test -c Release
+      - name: Make the installer and the zip
+        run: ./installer/build.ps1
+      - name: Install, update and remove it
+        run: ./installer/test.ps1
+      - name: Prove where the files were built
+        if: github.ref_type == 'tag'
+        uses: actions/attest@v4
+        with:
+          subject-path: artifacts/release/Kitbelt-*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: artifacts/release
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag'
+        with:
+          name: notes
+          path: artifacts/notes
+
+  # Only this part may write to the repository, and it runs nothing of what was built.
+  publish:
+    name: Publish
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd files/release && sha256sum --check SHA256SUMS.txt)
+          kind=--latest
+          case "$TAG" in *-*) kind=--prerelease ;; esac
+          gh release create "$TAG" files/release/* --title "Kitbelt ${TAG#v}" --notes-file files/notes/notes.md --verify-tag "$kind"
