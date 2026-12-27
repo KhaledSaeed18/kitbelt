@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Kitbelt.Pages.RenamePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Kitbelt.Controls"
+    xmlns:core="using:Kitbelt.Core"
+    xmlns:local="using:Kitbelt.Pages"
+    Loaded="Page_Loaded"
+    NavigationCacheMode="Required"
+    Unloaded="Page_Unloaded">
+    <Page.Resources>
+        <DataTemplate x:Key="NameTemplate" x:DataType="core:NewName">
+            <Grid MinHeight="40" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind OldName}"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="NoWrap"
+                    ToolTipService.ToolTip="{x:Bind Path}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock
+                        Style="{StaticResource StrongStyle}"
+                        Text="{x:Bind Name}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap"
+                        Visibility="{x:Bind local:RenamePage.ShownIf(IsChanged)}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Style="{StaticResource CaptionStyle}"
+                        Text="{x:Bind Problem}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind local:RenamePage.ShownIfAny(Problem)}" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid
+        x:Name="Body"
+        Padding="{ThemeResource PagePadding}"
+        AllowDrop="True"
+        Background="Transparent"
+        DragOver="Body_DragOver"
+        Drop="Body_Drop"
+        KeyboardAcceleratorPlacementMode="Hidden"
+        RowSpacing="16">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator
+                Key="V"
+                Invoked="Paste_Invoked"
+                Modifiers="Control" />
+        </Grid.KeyboardAccelerators>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <controls:ToolHeader x:Name="Header" />
+
+        <StackPanel Grid.Row="1" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="FilesButton"
+                    Click="Files_Click"
+                    Content="Choose files" />
+                <Button Click="Folder_Click" Content="Choose folder" />
+            </StackPanel>
+            <TextBlock
+                x:Name="Chosen"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel
+            x:Name="Boxes"
+            Grid.Row="2"
+            Spacing="8">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="Find"
+                    IsSpellCheckEnabled="False"
+                    Paste="Box_Paste"
+                    TextChanged="Box_TextChanged" />
+                <TextBox
+                    x:Name="Replace"
+                    Grid.Column="1"
+                    IsSpellCheckEnabled="False"
+                    Paste="Box_Paste"
+                    TextChanged="Box_TextChanged" />
+                <controls:OptionsButton
+                    x:Name="Options"
+                    Grid.Column="2"
+                    VerticalAlignment="Bottom" />
+            </Grid>
+            <TextBlock
+                x:Name="About"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionStyle}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- The negative margin puts the names in line with everything else on the page. -->
+        <ListView
+            x:Name="Names"
+            Grid.Row="3"
+            Margin="-16,0,-12,0"
+            AutomationProperties.Name="Names now and after"
+            ItemTemplate="{StaticResource NameTemplate}"
+            SelectionMode="None">
+            <!-- The names follow what is typed, and shouldn't fly in again for each letter. -->
+            <ListView.ItemContainerTransitions>
+                <TransitionCollection />
+            </ListView.ItemContainerTransitions>
+            <ListView.ItemContainerStyle>
+                <Style BasedOn="{StaticResource DefaultListViewItemStyle}" TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+
+        <Grid
+            x:Name="Doing"
+            Grid.Row="4"
+            ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                x:Name="Status"
+                VerticalAlignment="Center"
+                AutomationProperties.LiveSetting="Polite"
+                TextWrapping="Wrap" />
+            <Button
+                x:Name="UndoButton"
+                Grid.Column="1"
+                Click="Undo_Click"
+                Content="Undo" />
+            <Button
+                x:Name="RenameButton"
+                Grid.Column="2"
+                Click="Rename_Click"
+                Content="Rename"
+                Style="{ThemeResource AccentButtonStyle}" />
+        </Grid>
+    </Grid>
+</Page>

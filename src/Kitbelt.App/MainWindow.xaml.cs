@@ -111,6 +111,7 @@ public sealed partial class MainWindow : Window
         BackgroundTool => typeof(BackgroundPage),
         PictureTool => typeof(PicturePage),
         PictureSetTool => typeof(PictureSetPage),
+        RenameTool => typeof(RenamePage),
         _ => typeof(ToolPage),
     };
 
