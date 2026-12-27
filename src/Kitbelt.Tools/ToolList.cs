@@ -12,6 +12,7 @@ using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
+using Kitbelt.Tools.Html;
 using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Images;
 using Kitbelt.Tools.Json;
@@ -50,6 +51,7 @@ public static class ToolList
         JwtTool.Tool,
         Base64TextTool.Tool,
         UrlTool.Tool,
+        HtmlTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
         RegexTool.Tool,
