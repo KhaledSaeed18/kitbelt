@@ -66,8 +66,8 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 - **Tools of the same kind look and work the same.** A new tool uses one of the pages that exist.
 - **One page shows many tools, one after the other.** Nothing of one tool may show up at the next: no text,
   no result and no undo.
-- **What someone pastes stays theirs.** It is never saved, never logged and never sent anywhere. Kitbelt makes
-  no network requests.
+- **What someone pastes stays theirs.** It is never saved, never logged and never sent anywhere. Only a tool that is
+  for the web goes online, and only when someone presses **Run** or the like.
 - **Settings are never lost.** A settings file with a mistake in it is explained, and not overwritten.
 - **Nothing runs forever.** A tool copes with very large texts and with ones made to be slow.
 - **Mistakes are explained in plain words**, and say what to do.

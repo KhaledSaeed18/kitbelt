@@ -6,7 +6,7 @@ make Kitbelt do something its user didn't ask for, is taken seriously.
 ## Supported versions
 
 Only the [latest release](https://github.com/KhaledSaeed18/kitbelt/releases/latest) and the latest commit on `main` are
-supported. Kitbelt never goes online, so it can't tell you about a new version.
+supported. Kitbelt never goes online by itself, so it can't tell you about a new version.
 
 The downloads aren't signed yet, so Windows warns about them. GitHub builds them from the tagged commit and keeps a proof of
 that. The README says [how to check yours](README.md#the-warning-of-windows).
@@ -45,7 +45,10 @@ This is what it is meant to do. Anything beyond it is worth a report.
   of the PC, and a startup program of all users. Then Kitbelt starts itself once more for that one change, after a
   click, and Windows asks the user. That second Kitbelt can do these three things and nothing else, checks that what it
   changes is still what the user saw, and ends right after.
-- It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
+- It goes online only for these tools, and only to the address the user gave. **Requests** and **Host check** do it
+  after **Run** or Ctrl+Enter, or as a command. **Webhook catcher** does it after **Send it on**. Kitbelt itself never
+  asks for updates and sends nothing about its use. If you paste the path of a file on another PC, Windows fetches the
+  file.
 - What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and
   what you save in **Prompts**, **Notes** and **Snippets**. Those are normal text files in `prompts`, `notes` and
   `snippets`, in the folder with the settings, and they aren't encrypted. Deleting one moves it to the Recycle Bin.
@@ -68,6 +71,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
   of Windows show the name and the folder of a session.
 - For **Usage** it reads the logs of the same agents, and takes only times, folders, ids and numbers of tokens from them.
+- For **After a session** it reads the commands that Claude Code and Codex note in their logs, with their times and
+  whether they failed. It shows them as they were written, so a secret in a command shows up too. It never runs one
+  again, and keeps them only in memory.
 - For **Agent files** it reads the settings, instructions and skills of the same agents in the user's folder, in projects
   and in the folders above them. Settings can hold keys. Of an MCP server or a hook it shows only the name, the program
   it starts or the host it is at, and when a hook runs. It never shows or remembers arguments, environment variables,
@@ -99,6 +105,23 @@ This is what it is meant to do. Anything beyond it is worth a report.
   page is open or for the command.
 - **File locks** asks Windows which programs have a file open. It reads the names of open files, and never what is in them.
 - **Startup programs** changes only the switches that Task Manager uses too.
+- **Requests** sends exactly what is written, and adds only what HTTP needs, a type for JSON and `User-Agent: Kitbelt`.
+  It keeps no cookies, and checks certificates unless the user chose otherwise. The answer is shown as text, and nothing
+  in it runs.
+- **Host check** asks the DNS servers of Windows, and connects to the host once for its certificate and once for its
+  answer.
+- **Webhook catcher** listens only while it is on, and only on this PC. What it caught stays in memory, also keys in the
+  headers.
+- **Local HTTPS** listens on port 443, only on this PC and only while a name is on, and hands the connection to the port
+  that the user chose. For each name it makes one certificate, which can't sign others, and adds it to the trusted ones
+  of the user after Windows has asked. Its key stays with Windows. The names are in `https.json`, in the folder with the
+  settings, and only names that end with `.test` or `.localhost` count. A `.test` name also gets an entry in the hosts
+  file, after Windows has asked. **Delete** takes all of it back.
+- **Android devices**, **Device logs** and **Deep links** start the installed adb while their page is open, and adb goes
+  on running by itself. They change something on a device only after a click. Screenshots and recordings are saved to
+  Pictures and Videos. Logs and links stay in memory.
+- **Run recorder** runs the command that the user typed, in a window and with the rights of the user. It keeps the
+  names, command lines and times of the programs that it started, only in memory.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
@@ -130,8 +153,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   the box for a new shortcut has the focus, and while Snippets is on.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for `kitbelt git` what Git says
-  about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the
-  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes`,
+  about the repositories, and for `kitbelt sessions`, `kitbelt after-session`, `kitbelt usage` and `kitbelt agent-files`
+  the same files of the agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes`,
   `kitbelt links` and `kitbelt snippets` read the saved ones, and show their names and first words or addresses. Except
   for the scripts of the user, the command writes only to its output, doesn't touch the settings, and never ends a
   process.
@@ -153,6 +176,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A change to the whole PC that the user didn't choose, or that goes further than one entry, one variable or one switch.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
+- A request that is sent without **Run**, or to another address than the one that is written.
+- **Webhook catcher** or **Local HTTPS** answering another PC, and a certificate that is good for more than its name.
+- A page, an answer, a log or a device that makes Kitbelt do anything but show it.
 - A key that **Snippets** writes down, holds without need, or sees while it is off.
 - A snippet that ends up in a box for a password, although the app says that it is one.
 - Something from the clipboard that is saved, or pasted into another window than the one from before.
