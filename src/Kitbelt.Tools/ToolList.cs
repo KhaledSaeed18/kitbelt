@@ -112,6 +112,7 @@ public static class ToolList
         StartProjectTool.Tool,
         RunRecorderTool.Tool,
         SessionsTool.Tool,
+        AfterSessionTool.Tool,
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
