@@ -25,6 +25,7 @@ using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
 using Kitbelt.Tools.Lines;
+using Kitbelt.Tools.Links;
 using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Lorem;
 using Kitbelt.Tools.Loupe;
@@ -106,6 +107,7 @@ public static class ToolList
         PromptsTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
+        LinksTool.Tool,
         CalculatorTool.Tool,
         BreaksTool.Tool,
         BulkRenameTool.Tool,
