@@ -66,6 +66,7 @@ public static class ToolList
         LinesTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
+        Base64ImageTool.Tool,
         UrlTool.Tool,
         HtmlTool.Tool,
         EscapeTool.Tool,
