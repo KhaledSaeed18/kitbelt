@@ -77,7 +77,7 @@ internal sealed class Shell
             Menu = () =>
             [
                 new("Open Kitbelt", ShowWindow),
-                new(App.Toolbox.Shortcut is { } keys ? $"Search tools\t{keys}" : "Search tools", Search),
+                new(App.Toolbox.Shortcut is { } keys ? $"Search\t{keys}" : "Search", Search),
                 new(),
                 .. App.Toolbox.Background.On.Select(tool =>
                     new TrayEntry($"Turn off {NameOf(tool)}", () => App.Toolbox.Background.Stop(tool))),
@@ -94,6 +94,7 @@ internal sealed class Shell
         App.Toolbox.Arrangement.Changed += SaveArrangement;
         App.Toolbox.ShortcutChosen += SaveShortcut;
         App.Toolbox.LookChosen += SaveLook;
+        App.Toolbox.FindsEverythingChosen += SaveFindsEverything;
         App.Toolbox.ToolOpened += Open;
         App.Toolbox.SettingsOpened += ShowWindow;
         App.Toolbox.Background.Changed += ShowTip;
@@ -103,6 +104,7 @@ internal sealed class Shell
 
         KeepTexts();
         KeepOn();
+        App.Toolbox.Sources.RefreshSoon();
 
         var alerts = new AlertWatcher(App.Toolbox);
         alerts.Alerted += (tool, alert) => _tray.Tell(alert.Title, alert.Text, () => App.Toolbox.Open(tool));
@@ -297,6 +299,7 @@ internal sealed class Shell
         }
 
         UseLook();
+        App.Toolbox.Sources.IsOn = settings.FindEverything;
         App.Toolbox.Options.Restore(settings.Tools);
         App.Toolbox.Arrangement.Restore(settings.Hidden, settings.Names, settings.Groups, settings.Shortcuts);
         App.Toolbox.Home.Restore(settings.Pinned, _storage.Memory.Value.Recent);
@@ -327,6 +330,13 @@ internal sealed class Shell
     {
         _storage.Settings.Save(_storage.Settings.Value with { Shortcut = shortcut?.ToString() ?? "" });
         UseShortcuts();
+    }
+
+    private void SaveFindsEverything(bool isWanted)
+    {
+        _storage.Settings.Save(_storage.Settings.Value with { FindEverything = isWanted });
+        App.Toolbox.Sources.IsOn = isWanted;
+        ShowProblem();
     }
 
     private void UseLook()

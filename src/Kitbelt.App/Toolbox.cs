@@ -13,6 +13,8 @@ public sealed class Toolbox
         Home = new(tools);
         Arrangement = new(tools);
         Arrangement.Changed += UseArrangement;
+        Sources.Changed += UseSources;
+        Everything = CombineAll();
     }
 
     /// <summary>What the user chose to see, and under which name and in which group.</summary>
@@ -21,8 +23,14 @@ public sealed class Toolbox
     /// <summary>The tools that are shown.</summary>
     public ToolCatalog Catalog { get; private set; }
 
-    /// <inheritdoc cref="Catalog"/>
+    /// <summary>The tools that fit a text, whatever else search finds.</summary>
     public ToolSearch Search { get; private set; }
+
+    /// <summary>Tools, and what else the user wants to find.</summary>
+    public CombinedSearch Everything { get; private set; }
+
+    /// <summary>What search finds besides tools.</summary>
+    public SearchSources Sources { get; } = new();
 
     public HomeTools Home { get; }
 
@@ -68,6 +76,12 @@ public sealed class Toolbox
     /// <summary>Raised when the user wants another look.</summary>
     public event Action<LookSettings>? LookChosen;
 
+    /// <summary>Raised when search finds something else than before.</summary>
+    public event Action? SearchChanged;
+
+    /// <summary>Raised when the user wants to find only tools, or everything.</summary>
+    public event Action<bool>? FindsEverythingChosen;
+
     /// <summary>Raised when a tool should be shown, wherever the request came from.</summary>
     public event Action<Tool>? ToolOpened;
 
@@ -97,6 +111,8 @@ public sealed class Toolbox
 
     public void ChooseShortcut(Shortcut? shortcut) => ShortcutChosen?.Invoke(shortcut);
 
+    public void ChooseFindsEverything(bool isWanted) => FindsEverythingChosen?.Invoke(isWanted);
+
     public void ChooseLook(LookSettings look) => LookChosen?.Invoke(look);
 
     /// <summary>Why a tool, or search when there is none, can't have this shortcut. Null when it can.</summary>
@@ -106,11 +122,20 @@ public sealed class Toolbox
 
     private static ToolSearch SearchIn(IEnumerable<Tool> tools) => new([.. tools, SettingsEntry.Tool]);
 
+    private CombinedSearch CombineAll() => new([.. Arrangement.Shown, SettingsEntry.Tool], Sources.Others, Sources.Files);
+
+    private void UseSources()
+    {
+        Everything = CombineAll();
+        SearchChanged?.Invoke();
+    }
+
     private void UseArrangement()
     {
         Catalog = new(ToolGroups.All, Arrangement.Shown);
         Search = SearchIn(Arrangement.Shown);
         Home.Use(Arrangement.Shown);
+        Everything = CombineAll();
         Arranged?.Invoke();
     }
 }
