@@ -19,6 +19,7 @@ using Kitbelt.Tools.Disk;
 using Kitbelt.Tools.Escapes;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
+using Kitbelt.Tools.Hosts;
 using Kitbelt.Tools.Html;
 using Kitbelt.Tools.Ids;
 using Kitbelt.Tools.Images;
@@ -120,6 +121,7 @@ public static class ToolList
         WindowLayoutsTool.Tool,
         BulkRenameTool.Tool,
         EnvironmentTool.Tool,
+        HostsTool.Tool,
         DiskSpaceTool.Tool,
         ToolVersionsTool.Tool,
         FileLocksTool.Tool,
