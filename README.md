@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 40 so far. Open one to see all it can do. Twenty-six of them also work [in a terminal](#in-a-terminal).
+There are 48 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -98,6 +98,15 @@ you type. What you paste stays on your PC and is never saved.
   next to a tag nothing moves, because every space counts there.
 - When a tag isn't closed, it shows that tag, and not the place far below where it was noticed.
 - Put the path of an XSD above the boxes to check against it. Kitbelt never loads anything from the internet for it.
+
+</details>
+
+<details>
+<summary><b>SQL</b> puts a long query into a form that you can read.</summary>
+
+- It works for PostgreSQL, MySQL, SQL Server, SQLite and others, and for several queries at once.
+- What fits stays on one line. Only spaces, line breaks and the case of keywords change, never a name or a value.
+- Under Options you choose the indent, and whether keywords become capital letters.
 
 </details>
 
@@ -155,6 +164,14 @@ you type. What you paste stays on your PC and is never saved.
 </details>
 
 <details>
+<summary><b>Color formats</b> shows a color as HEX, RGB, HSL and OKLCH.</summary>
+
+- It reads all of them, also with a value for how much shines through, and the names of CSS such as `teal`.
+- Paste a list and choose one form under Options to convert all of its colors.
+
+</details>
+
+<details>
 <summary><b>JWT</b> shows what is in a JSON web token, with the times in a form you can read.</summary>
 
 - It says when a token has expired or isn't valid yet.
@@ -204,6 +221,15 @@ you type. What you paste stays on your PC and is never saved.
 </details>
 
 <details>
+<summary><b>Certificates</b> shows who a certificate is for, who signed it and how long it is valid.</summary>
+
+- Paste the PEM text, or the path of a `.pem`, `.crt` or `.cer` file. A chain with several certificates works too.
+- In a terminal, `kitbelt cert server.crt` ends with 1 when a certificate has expired, so a script can check it.
+- When you paste a private key by mistake, it says so and shows nothing of it.
+
+</details>
+
+<details>
 <summary><b>UUID and ULID</b> makes unique ids, and reads the ones you paste.</summary>
 
 - It shows a new random UUID as soon as it opens. **New** makes another, and a number makes that many.
@@ -224,6 +250,24 @@ you type. What you paste stays on your PC and is never saved.
 - Anything else in that box is taken as a key, and the result shows HMACs instead.
 - The text is hashed exactly as typed, as UTF-8, so a line break at the end changes the hash.
 - SHA-3 needs Windows 11 24H2 or later.
+
+</details>
+
+<details>
+<summary><b>Passwords and tokens</b> makes random passwords, keys for an API and PINs.</summary>
+
+- The first one is there right away, with 20 letters, digits and signs. **New** makes another one.
+- It leaves out signs that cause trouble in a terminal or a config file, such as quotes, `$` and backslashes.
+- **Easy to read out** has no letters that look alike. The note says how strong it is.
+- The random numbers come from Windows, as for its own keys. Nothing is saved, and what you copy stays out of the
+  clipboard history.
+
+</details>
+
+<details>
+<summary><b>Lorem ipsum</b> makes text without a meaning, to see how a page looks with one.</summary>
+
+- Type how many you need, and choose paragraphs, sentences or words. It can write them as HTML too.
 
 </details>
 
@@ -259,6 +303,30 @@ you type. What you paste stays on your PC and is never saved.
 - When only spaces or only capital letters differ, it says so.
 - Paste the path of a file into either box to compare what is in it.
 - Whether lines end with `\n` or `\r\n` makes no difference.
+
+</details>
+
+<details>
+<summary><b>Cron</b> says in words when a cron expression runs, and shows the next ten times.</summary>
+
+- `*/15 9-17 * * 1-5` is every 15 minutes from 09:00 to 17:59 on Monday to Friday.
+- Type `UTC` or a city above the boxes when it runs on a server there. You see both clocks.
+- It also reads seconds in front, `@daily` and the like, `?` as in Quartz, and a whole crontab.
+
+</details>
+
+<details>
+<summary><b>Text statistics</b> counts characters, words, sentences, lines and bytes.</summary>
+
+- An emoji is one character, as you see it. **Length in code** is what most programming languages say.
+
+</details>
+
+<details>
+<summary><b>URL parts</b> shows every part of a web address on its own, decoded.</summary>
+
+- Each parameter has its own line, so a long address with an address inside is easy to read.
+- For a host such as `xn--caf-dma.example` it shows the name that people see.
 
 </details>
 
@@ -669,6 +737,9 @@ kitbelt jwt token.txt --key public.pem
 kitbelt compare old.txt new.txt
 kitbelt case 'user profile id' --to snake
 kitbelt uuid 5 --kind 7
+kitbelt csv people.json --make semicolons
+kitbelt cron '0 9 * * 1-5' --zone UTC
+kitbelt password 3
 kitbelt calc '1.5 GB in MB'
 kitbelt ports 3000
 kitbelt git
@@ -687,8 +758,8 @@ script does. Only your own tools come from the folder with the settings.
 
 - **Input.** If there is a file with that name, it is read, and anything else is taken as the text itself. What is
   missing comes from the pipe, and `-` stands for it, as in `git show HEAD:a.txt | kitbelt compare - a.txt`.
-- **Line breaks.** One at the very end isn't part of the text, because `echo` adds it. Only `compare` and `hash` count
-  it, and `hash` takes every byte as it is, as `sha256sum` does.
+- **Line breaks.** One at the very end isn't part of the text, because `echo` adds it. Only `compare`, `hash` and `count`
+  look at it, and `hash` and `count` take every byte of a file as it is, as `sha256sum` and `wc` do.
 - **Output.** Only the result goes to the output, in UTF-8. Mistakes and notes go to the error output.
 - **Keys.** What you type stays in the history of your terminal, so give `--key` and `--with` a file with a secret in
   it, and not the secret itself.

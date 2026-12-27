@@ -19,20 +19,28 @@ body:
         - Building from source
         - JSON
         - XML
+        - SQL
         - JSON and YAML
         - JSON and CSV
         - Dates and Unix time
         - Letter case and lines
         - Number bases
+        - Color formats
         - JWT
         - Base64 text
         - URL encoding
         - HTML encoding
         - Escaped characters
+        - Certificates
         - UUID and ULID
         - Hashes
+        - Passwords and tokens
+        - Lorem ipsum
         - Regex
         - Compare texts
+        - Cron
+        - Text statistics
+        - URL parts
         - Projects
         - Ports and processes
         - Git overview
