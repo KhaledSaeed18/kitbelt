@@ -123,6 +123,16 @@ Get-FileHash Kitbelt-*-setup.exe
 There are 77 so far. Open one to see all it can do. Fifty-three of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
+| Group | What it is for |
+|---|---|
+| [Text and data](#text-and-data) | format, convert, check and compare JSON, SQL, dates, tokens, colors, regex and more |
+| [Projects and processes](#projects-and-processes) | see what runs, what holds a port and what isn't committed, and start a project at once |
+| [AI agents](#ai-agents) | follow the sessions, tokens, files and prompts of Claude Code, Codex and OpenCode |
+| [Web and mobile](#web-and-mobile) | send requests, catch webhooks, check a host, and work with Android devices |
+| [Screen and interfaces](#screen-and-interfaces) | pick colors, measure, take screenshots, copy text from the screen and convert images |
+| [Everyday](#everyday) | clipboard history, notes, snippets, a calculator, window layouts and more |
+| [System](#system) | environment variables, the hosts file, disk space, file locks and startup programs |
+
 ### Text and data
 
 Text tools all work the same way: paste on the left, and the result is on the right. It follows while
