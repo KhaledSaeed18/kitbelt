@@ -18,6 +18,7 @@ using Kitbelt.Tools.Csv;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Disk;
+using Kitbelt.Tools.Emoji;
 using Kitbelt.Tools.Escapes;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
@@ -139,6 +140,7 @@ public static class ToolList
         NotesTool.Tool,
         LinksTool.Tool,
         SnippetsTool.Tool,
+        EmojiTool.Tool,
         CalculatorTool.Tool,
         BreaksTool.Tool,
         WindowLayoutsTool.Tool,
