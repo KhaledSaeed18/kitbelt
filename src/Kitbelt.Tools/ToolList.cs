@@ -128,6 +128,7 @@ public static class ToolList
         HostCheckTool.Tool,
         StatusCodesTool.Tool,
         AndroidTool.Tool,
+        DeviceLogsTool.Tool,
         DeepLinksTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
