@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 53 so far. Open one to see all it can do. Thirty-seven of them also work [in a terminal](#in-a-terminal).
+There are 54 so far. Open one to see all it can do. Thirty-eight of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -687,6 +687,17 @@ are in where it is.
 </details>
 
 <details>
+<summary><b>Links</b> keeps your web pages, folders and files under a name.</summary>
+
+- **New link** asks for a name and an address or a path. `example.com/board`, `localhost:3000`, `C:\Work` and addresses that
+  open an app, such as `ms-settings:display`, all work.
+- Search finds your links too, by name and by address. So <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> and a few letters open
+  one from any app.
+- They are in one file, `%APPDATA%\Kitbelt\links.json`, that you can edit, copy and keep in Git.
+
+</details>
+
+<details>
 <summary><b>Calculator</b> works with percentages and units, and adds up a list.</summary>
 
 - Type `(1200 - 15%) / 12`, `15% of 80` or `0xff + 1`. The result is there while you type, and `0.1 + 0.2` is 0.3.
@@ -750,7 +761,7 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 
 | Key | What it does |
 |---|---|
-| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> | opens search from any app; type a few letters, then press Enter |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> | opens search from any app; type a few letters of a tool, an app or a file, then press Enter |
 | <kbd>Ctrl</kbd>+<kbd>K</kbd> | opens search inside Kitbelt |
 | <kbd>Alt</kbd>+<kbd>Left</kbd> | goes back |
 | Arrow keys | move between tools on a page |
@@ -761,6 +772,16 @@ again. Your settings stay. If you use [the command](#in-a-terminal), install it 
 | <kbd>Space</kbd> | marks the first corner of a screenshot, <kbd>Enter</kbd> the other one |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> | takes back what you drew last on a screenshot |
 | <kbd>Esc</kbd> | stops aiming at the screen |
+
+Search finds more than tools:
+
+- **Apps** of the start menu, also by their first letters, such as `vsc` for Visual Studio Code.
+- **Projects**, which open as a folder, and your own [links](#everyday).
+- **Files and folders** by name, in your user folder, in your projects and on other built-in drives. `shop readme` finds the
+  readme in the folder shop. What programs make, such as `node_modules`, is left out.
+- A script or a program among the files is shown in its folder, and never started.
+
+Under **Settings** you can make it find only tools.
 
 Closing the window keeps Kitbelt running, so the shortcut works everywhere. Its icon next to the
 clock opens it again, and a right-click on the icon quits it.

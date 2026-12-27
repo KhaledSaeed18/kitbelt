@@ -67,6 +67,7 @@ body:
         - Prompts
         - Clipboard history
         - Notes
+        - Links
         - Calculator
         - Break reminders
         - Bulk rename
