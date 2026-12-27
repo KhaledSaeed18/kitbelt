@@ -35,6 +35,7 @@ body:
         - UUID and ULID
         - Hashes
         - Passwords and tokens
+        - QR codes
         - Lorem ipsum
         - Regex
         - Compare texts

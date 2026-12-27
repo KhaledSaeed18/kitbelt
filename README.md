@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 50 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
+There are 51 so far. Open one to see all it can do. Thirty-five of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -261,6 +261,17 @@ you type. What you paste stays on your PC and is never saved.
 - **Easy to read out** has no letters that look alike. The note says how strong it is.
 - The random numbers come from Windows, as for its own keys. Nothing is saved, and what you copy stays out of the
   clipboard history.
+
+</details>
+
+<details>
+<summary><b>QR codes</b> turns a link or a text into a code for the camera of a phone.</summary>
+
+- **Copy** takes it as an image, and **Save** makes a PNG of up to 2048 pixels.
+- For the sign-in of a Wi-Fi, choose it under Options and type its name, and the password on the next line. A phone that
+  sees the code joins without typing.
+- A code still works when a part of it is damaged or covered. How much is up to you, and more makes the code larger.
+- `kitbelt qr` draws it in the terminal.
 
 </details>
 
