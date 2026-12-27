@@ -5,6 +5,7 @@ using Kitbelt.Tools.Bases;
 using Kitbelt.Tools.Calculate;
 using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
+using Kitbelt.Tools.Colors;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Copied;
@@ -50,6 +51,7 @@ public static class ToolList
         DateTool.Tool,
         JsonCsvTool.Tool,
         BaseTool.Tool,
+        ColorTool.Tool,
         LinesTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
