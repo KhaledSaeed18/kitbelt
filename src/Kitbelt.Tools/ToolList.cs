@@ -7,6 +7,7 @@ using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Copied;
+using Kitbelt.Tools.Csv;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
 using Kitbelt.Tools.Git;
@@ -42,6 +43,7 @@ public static class ToolList
         JsonTool.Tool,
         JsonYamlTool.Tool,
         DateTool.Tool,
+        JsonCsvTool.Tool,
         LinesTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
