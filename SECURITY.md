@@ -43,6 +43,12 @@ This is what it is meant to do. Anything beyond it is worth a report.
   you save in **Prompts** and **Notes**. Those are normal text files in `prompts` and `notes`, in the folder with the settings,
   and they aren't encrypted. Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you
   confirm it.
+- **Search** reads the names of the files and folders in the user's folder, in projects and on other built-in drives, a moment
+  after the start and when it opens. It never opens a file for that, and the names stay in memory. It also reads the names of
+  the apps in the start menu. A file opens only after Enter or a click, and a script or a program is shown in its folder
+  instead. Settings has a switch that turns all of this off.
+- What you save in **Links** is in `links.json`, in the folder with the settings. It isn't encrypted. Opening a link opens it in
+  the browser or the app that Windows uses for it.
 - For **Git overview** it starts the installed Git to ask about the repositories in the user's folder and close to the top of
   the drives, while the page is open. Git gets told to stay offline, to write nothing, and to start none of the programs that
   the settings of a repository name. It doesn't look inside submodules, because those have settings of their own.
@@ -94,8 +100,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for `kitbelt git` what Git says
   about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the
-  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts` and `kitbelt notes` read the
-  saved ones, and show their names and first words. Except for the scripts of the user, the command writes only to its output, doesn't
+  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes` and `kitbelt links` read
+  the saved ones, and show their names and first words or addresses. Except for the scripts of the user, the command writes only to its output, doesn't
   touch the settings, and never ends a process.
 
 ## In scope
@@ -108,6 +114,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
   name a command.
 - A text or an option that changes which command a script of the user runs, and a script that runs without being asked, or
   goes on after **Stop**.
+- A script or a program that **Search** starts because its file was chosen in the list.
 - A file that **Bulk rename** loses, replaces or moves to another folder.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
