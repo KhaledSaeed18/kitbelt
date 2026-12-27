@@ -5,7 +5,11 @@ make Kitbelt do something its user didn't ask for, is taken seriously.
 
 ## Supported versions
 
-There are no releases yet. Only the latest commit on `main` is supported.
+Only the [latest release](https://github.com/KhaledSaeed18/kitbelt/releases/latest) and the latest commit on `main` are
+supported. Kitbelt never goes online, so it can't tell you about a new version.
+
+The downloads aren't signed yet, so Windows warns about them. GitHub builds them from the tagged commit and keeps a proof of
+that. The README says [how to check yours](README.md#the-warning-of-windows).
 
 ## Report a vulnerability
 
@@ -19,7 +23,7 @@ It helps to include:
 
 - what an attacker needs, and what they gain
 - the steps, or a small text or file that shows it
-- the commit you tested (`git log -1 --format=%h`) and your version of Windows
+- the version or the commit you tested (`git log -1 --format=%h`), and your version of Windows
 
 Never send real tokens, keys or passwords. Made-up ones show the problem just as well.
 
@@ -104,7 +108,10 @@ This is what it is meant to do. Anything beyond it is worth a report.
   of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
   `kitbelt <name>`. One with `"live": true` in its file runs while its page is open and has a text. The text goes to the
   standard input of the script, and never into the command.
-- It writes to the registry only for **Start with Windows**, in the user's own part of it.
+- It writes to the registry only for **Start with Windows**, in the user's own part of it. The installer also adds Kitbelt to
+  the installed apps of Windows there. It installs for one user, never asks for an administrator, and goes online only when you
+  choose to see what changed. It closes a running Kitbelt after asking. Removing Kitbelt takes both entries out again, and
+  leaves the folder with the settings.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus, and while Snippets is on.
 - It ends a process only after asking.
@@ -116,6 +123,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 
 ## In scope
 
+- A download of a release that isn't what GitHub built from the tagged commit.
 - Pasted text that is saved without a click on Save, logged, sent, or shown to another app.
 - A text or a file that runs code, or that makes Kitbelt open or end something without a click.
 - A token, a signature or a hash shown as valid when it isn't, also by the exit code of the command.
