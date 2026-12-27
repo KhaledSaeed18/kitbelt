@@ -41,25 +41,28 @@ Please keep the problem private until it is fixed.
 
 This is what it is meant to do. Anything beyond it is worth a report.
 
-- It runs with the rights of the user, and never asks for those of an administrator.
+- It runs with the rights of the user. Only a change to the whole PC needs more: an entry in the hosts file, a variable
+  of the PC, and a startup program of all users. Then Kitbelt starts itself once more for that one change, after a
+  click, and Windows asks the user. That second Kitbelt can do these three things and nothing else, checks that what it
+  changes is still what the user saw, and ends right after.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
-- What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and what
-  you save in **Prompts**, **Notes** and **Snippets**. Those are normal text files in `prompts`, `notes` and `snippets`, in the folder with the settings,
-  and they aren't encrypted. Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you
-  confirm it.
-- **Search** reads the names of the files and folders in the user's folder, in projects and on other built-in drives, a moment
-  after the start and when it opens. It never opens a file for that, and the names stay in memory. It also reads the names of
-  the apps in the start menu. A file opens only after Enter or a click, and a script or a program is shown in its folder
-  instead. Settings has a switch that turns all of this off.
-- What you save in **Links** is in `links.json`, in the folder with the settings. It isn't encrypted. Opening a link opens it in
-  the browser or the app that Windows uses for it.
+- What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and
+  what you save in **Prompts**, **Notes** and **Snippets**. Those are normal text files in `prompts`, `notes` and
+  `snippets`, in the folder with the settings, and they aren't encrypted. Deleting one moves it to the Recycle Bin.
+  Where Windows has none, it is only deleted after you confirm it.
+- **Search** reads the names of the files and folders in the user's folder, in projects and on other built-in drives, a
+  moment after the start and when it opens. It never opens a file for that, and the names stay in memory. It also reads
+  the names of the apps in the start menu. A file opens only after Enter or a click, and a script or a program is shown
+  in its folder instead. Settings has a switch that turns all of this off.
+- What you save in **Links** is in `links.json`, in the folder with the settings. It isn't encrypted. Opening a link
+  opens it in the browser or the app that Windows uses for it.
 - For **Git overview** it starts the installed Git to ask about the repositories in the user's folder and close to the top of
   the drives, while the page is open. Git gets told to stay offline, to write nothing, and to start none of the programs that
   the settings of a repository name. It doesn't look inside submodules, because those have settings of their own.
-- **Start project** starts what the user wrote down for a project, after a click on **Start**. That is in `start.json`, in the
-  folder with the settings, and never in the project. For a project without an entry it suggests a line from the names in
-  the project's `package.json` and the like, and runs nothing of it before the user saved it. The commands run in a terminal
-  with the rights of the user.
+- **Start project** starts what the user wrote down for a project, after a click on **Start**. That is in `start.json`,
+  in the folder with the settings, and never in the project. For a project without an entry it suggests a line from the
+  names in the project's `package.json` and the like, and runs nothing of it before the user saved it. The commands run
+  in a terminal with the rights of the user.
 - For **Sessions** it reads what Claude Code, Codex and OpenCode keep about their sessions in the user's folder: names,
   folders, times and states. When a Codex session has no name, it shows the start of its first message. It never opens
   their keys or sign-ins, and changes nothing there. While alerts are on, it looks every 3 seconds, and the messages
@@ -72,20 +75,30 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - For **Clipboard history** it reads the history that Windows keeps, while the page is open. It stays in memory, and Kitbelt
   has no history of its own. **Paste** puts one entry back on the clipboard, goes to the window that was in front before
   and presses Ctrl+V there. Except for **Snippets**, Kitbelt never types anything else into another app.
-- **Snippets** is off until the user turns it on. While it is on, Windows shows Kitbelt every key that is pressed in apps with
-  the same rights. It looks only for `;` and the name of a snippet, and holds letters after a `;` in memory for as long as
-  they can still become one. Nothing about keys is written to disk or kept in any other way. When a snippet is complete, it
-  asks the app whether the box is for a password, and does nothing if it is. Otherwise it deletes the name, puts the text
-  on the clipboard, presses Ctrl+V, and puts back what was on the clipboard. Keys that are pressed in that moment wait in
-  memory, and go to the app right after. The texts are files in `snippets`, in the
+- **Snippets** is off until the user turns it on. While it is on, Windows shows Kitbelt every key that is pressed in
+  apps with the same rights. It looks only for `;` and the name of a snippet, and holds letters after a `;` in memory
+  for as long as they can still become one. Nothing about keys is written to disk or kept in any other way. When a
+  snippet is complete, it asks the app whether the box is for a password, and does nothing if it is. Otherwise it
+  deletes the name, puts the text on the clipboard, presses Ctrl+V, and puts back what was on the clipboard. Keys that
+  are pressed in that moment wait in memory, and go to the app right after. The texts are files in `snippets`, in the
   folder with the settings, and aren't encrypted.
 - **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
   screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
-- **Window layouts** reads the titles, the places and the program names of the open windows, while its page is open. It moves
-  a window or keeps it in front only after a click. **Save layout** writes titles, places and program names to `windows.json`,
-  in the folder with the settings.
+- **Window layouts** reads the titles, the places and the program names of the open windows, while its page is open. It
+  moves a window or keeps it in front only after a click. **Save layout** writes titles, places and program names to
+  `windows.json`, in the folder with the settings.
 - **Bulk rename** gives files new names, only after a click on **Rename**, and only inside the folder they are in. It never
   replaces another file and never opens one.
+- **Environment variables** reads the variables of the user and of the PC, and changes one only after a click. A value
+  whose name sounds like a secret isn't shown, also not by the command. **Copy** and **Edit** show it to you.
+- **Hosts file** changes only the line you chose, and only to an address with names.
+- **Disk space** reads names and sizes, and never opens a file. **Delete** asks first, and is only there for caches it
+  knows and for folders that a project makes again. It deletes nothing that a program uses or that Git keeps, and of a
+  link only the link. What it deletes is gone, and not in the Recycle Bin.
+- **Tool versions** starts the programs it knows from the folders of the PATH, only to ask for their version, while its
+  page is open or for the command.
+- **File locks** asks Windows which programs have a file open. It reads the names of open files, and never what is in them.
+- **Startup programs** changes only the switches that Task Manager uses too.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
@@ -102,24 +115,26 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
   makes a file only when you save one. What you hide is gone from everything you copy or save after that.
 - Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
-- It writes its settings, the list of the tools last used, whether Break reminders is on, and the places of guides and of a design to
-  `%APPDATA%\Kitbelt`, or to the folder it is started with. **New tool** makes a folder in `tools` there.
+- It writes its settings, the list of the tools last used, whether Break reminders is on, and the places of guides and
+  of a design to `%APPDATA%\Kitbelt`, or to the folder it is started with. **New tool** makes a folder in `tools` there.
 - It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights
   of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
   `kitbelt <name>`. One with `"live": true` in its file runs while its page is open and has a text. The text goes to the
   standard input of the script, and never into the command.
-- It writes to the registry only for **Start with Windows**, in the user's own part of it. The installer also adds Kitbelt to
-  the installed apps of Windows there. It installs for one user, never asks for an administrator, and goes online only when you
-  choose to see what changed. It closes a running Kitbelt after asking. Removing Kitbelt takes both entries out again, and
-  leaves the folder with the settings.
+- It writes to the registry only for **Start with Windows**, **Environment variables** and **Startup programs**, in the
+  user's own part of it, or as said above after Windows has asked. The installer also adds Kitbelt to the installed apps
+  of Windows there. It installs for one user, never asks for an administrator, and goes online only when you choose to
+  see what changed. It closes a running Kitbelt after asking. Removing Kitbelt takes both entries out again, and leaves
+  the folder with the settings.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
   the box for a new shortcut has the focus, and while Snippets is on.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for `kitbelt git` what Git says
   about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the
-  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes`, `kitbelt links` and
-  `kitbelt snippets` read the saved ones, and show their names and first words or addresses. Except for the scripts of the user, the command writes only to its output, doesn't
-  touch the settings, and never ends a process.
+  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes`,
+  `kitbelt links` and `kitbelt snippets` read the saved ones, and show their names and first words or addresses. Except
+  for the scripts of the user, the command writes only to its output, doesn't touch the settings, and never ends a
+  process.
 
 ## In scope
 
@@ -134,6 +149,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   goes on after **Stop**.
 - A script or a program that **Search** starts because its file was chosen in the list.
 - A file that **Bulk rename** loses, replaces or moves to another folder.
+- Anything that **Disk space** deletes although it isn't in the folder it asked about, a program uses it, or Git keeps it.
+- A change to the whole PC that the user didn't choose, or that goes further than one entry, one variable or one switch.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
 - A key that **Snippets** writes down, holds without need, or sees while it is off.
