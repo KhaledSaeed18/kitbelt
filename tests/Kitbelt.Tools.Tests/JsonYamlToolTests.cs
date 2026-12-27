@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Json;
+using Kitbelt.Tools.Toml;
 using Kitbelt.Tools.Yaml;
 
 namespace Kitbelt.Tools.Tests;
@@ -91,6 +92,59 @@ public class JsonYamlToolTests
         Assert.EndsWith(""""web":{"port":1,"tag":"x","image":"own"}}"""", OneLine(Convert(yaml).Text));
     }
 
+    [Theory]
+    [InlineData("a = 1", """{"a":1}""")]
+    [InlineData("a = 1.0\nb = \"x\"\nc = true", """{"a":1.0,"b":"x","c":true}""")]
+    [InlineData("# hi\n[package]\nname = \"kit\"\n\n[package.more]\nlist = [1, 2]", """{"package":{"name":"kit","more":{"list":[1,2]}}}""")]
+    [InlineData("[[bin]]\nname = \"a\"\n[[bin]]\nname = \"b\"", """{"bin":[{"name":"a"},{"name":"b"}]}""")]
+    [InlineData("day = 2026-12-27\ntime = 07:32:00", """{"day":"2026-12-27","time":"07:32:00"}""")]
+    public void Turns_toml_into_json(string toml, string json) => Assert.Equal(json, OneLine(Convert(toml).Text));
+
+    [Theory]
+    [InlineData("""{"a": 1, "b": "x", "c": [1, 2]}""", "a = 1\nb = \"x\"\nc = [1, 2]")]
+    [InlineData("""{"t": {"x": 1}, "a": 1}""", "a = 1\n\n[t]\nx = 1")]
+    [InlineData("""{"a": {"b": {"c": 1}}}""", "[a.b]\nc = 1")]
+    [InlineData("""{"bin": [{"n": 1}, {"n": 2}]}""", "[[bin]]\nn = 1\n\n[[bin]]\nn = 2")]
+    [InlineData("""{"two words": "C:\\x", "q": "a\"b"}""", "\"two words\" = 'C:\\x'\nq = \"a\\\"b\"")]
+    [InlineData("""{"m": [{"x": 1}, 2]}""", "m = [{ x = 1 }, 2]")]
+    [InlineData("""{"n": 123456789012345678901}""", "n = \"123456789012345678901\"")]
+    [InlineData("""{"t": "one\ntwo"}""", "t = \"\"\"\none\ntwo\"\"\"")]
+    public void Turns_json_into_toml(string json, string toml) => Assert.Equal(toml, Convert(json, ("make", "TOML")).Text);
+
+    [Theory]
+    [InlineData("a: 1\nb:\n  c: x", "TOML", "a = 1\n\n[b]\nc = \"x\"")]
+    [InlineData("a = 1\n\n[b]\nc = \"x\"", "YAML", "a: 1\nb:\n  c: x")]
+    public void Turns_yaml_and_toml_into_each_other(string input, string make, string expected) => Assert.Equal(expected, Convert(input, ("make", make)).Text);
+
+    [Fact]
+    public void Leaves_out_what_toml_does_not_have()
+    {
+        var result = Convert("""{"a": null, "b": 1}""", ("make", "TOML"));
+
+        Assert.Equal(("b = 1", "Values that are null left out"), (result.Text, result.Note));
+        Assert.Equal(0, Convert("[1]", ("make", "TOML")).Problem?.Position);
+    }
+
+    [Fact]
+    public void Says_where_toml_is_wrong()
+    {
+        var problem = Convert("a = 1\nb = [1, 2\nc = 3").Problem!;
+
+        Assert.InRange(problem.Position, 6, 21);
+        Assert.StartsWith("This isn't TOML.", problem.Message);
+    }
+
+    [Theory]
+    [InlineData("a = 1")]
+    [InlineData("[tool]\nname = \"x\"")]
+    public void Knows_toml_when_it_is_copied(string text) => Assert.True(JsonYamlTool.Tool.Fits!(text));
+
+    [Theory]
+    [InlineData("NAME=value")]
+    [InlineData("const a = b;")]
+    [InlineData("url: https://x.com/?a=1")]
+    public void Takes_nothing_else_for_toml(string text) => Assert.DoesNotContain("TOML", Convert(text).Note ?? "");
+
     [Fact]
     public void Gives_a_list_for_several_documents()
     {
@@ -104,6 +158,8 @@ public class JsonYamlToolTests
     [InlineData("{\"a\": 1}", "JSON to YAML")]
     [InlineData("// hi\n{\"a\": 1}", "Comments left out")]
     [InlineData("a: 1", "YAML to JSON")]
+    [InlineData("a = 1", "TOML to JSON")]
+    [InlineData("a = 1 # hi", "Comments left out")]
     [InlineData("a: 1 # hi", "Comments left out")]
     [InlineData("a: !Ref x", "Tags left out")]
     [InlineData("a: !Ref x # hi", "Comments, tags left out")]
@@ -190,6 +246,23 @@ public class JsonYamlToolTests
         }
     }
 
+    /// <summary>The same for TOML, which has no null and wants names at the start.</summary>
+    [Fact]
+    public void Gives_the_same_json_back_from_toml()
+    {
+        var random = new Random(9);
+
+        for (var round = 0; round < 3000; round++)
+        {
+            var first = Convert($$"""{"x": {{RandomJson(random, 3)}}, "y": {{RandomJson(random, 3)}}}""", ("make", "TOML")).Text;
+            // The first time, single values move in front of the tables.
+            var second = new TomlWriter().Write(TomlSource.Read(first).Root);
+            var third = new TomlWriter().Write(TomlSource.Read(second).Root);
+
+            Assert.Equal(second, third);
+        }
+    }
+
     [Theory]
     [InlineData("[{a: 1}, {b: 2}]")]
     [InlineData("{a: [{b: 1}]}")]
@@ -247,8 +320,9 @@ public class JsonYamlToolTests
     public void Reads_everything_around_half_an_emoji(string written, string expected) =>
         Assert.Equal(expected, JsonSource.Read($"\"{written}\"").Root.Text);
 
-    private static TextResult Convert(string text, string indent = "2 spaces") =>
-        JsonYamlTool.Tool.Run(new TextInput(text, "", new Dictionary<string, string> { ["indent"] = indent }));
+    private static TextResult Convert(string text, string indent = "2 spaces") => Convert(text, ("indent", indent));
+
+    private static TextResult Convert(string text, params (string Id, string Choice)[] chosen) => JsonYamlTool.Tool.With(text, chosen);
 
     private static string OneLine(string json) =>
         new JsonWriter(indent: null, sort: false).Write(JsonSource.Read(json));
