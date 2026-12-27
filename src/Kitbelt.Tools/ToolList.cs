@@ -10,6 +10,7 @@ using Kitbelt.Tools.Copied;
 using Kitbelt.Tools.Csv;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
+using Kitbelt.Tools.Escapes;
 using Kitbelt.Tools.Git;
 using Kitbelt.Tools.Hashes;
 using Kitbelt.Tools.Html;
@@ -52,6 +53,7 @@ public static class ToolList
         Base64TextTool.Tool,
         UrlTool.Tool,
         HtmlTool.Tool,
+        EscapeTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
         RegexTool.Tool,
