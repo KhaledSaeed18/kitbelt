@@ -43,6 +43,12 @@ public sealed record TextTool : Tool
     /// For tools that make something new each time, such as ids: the name of a button that runs it again.
     /// </summary>
     public string? Again { get; init; }
+
+    /// <summary>
+    /// Whether the result is a secret, such as a password. What is copied stays out of the clipboard history of
+    /// Windows then.
+    /// </summary>
+    public bool IsSecret { get; init; }
 }
 
 /// <param name="Id">A short name that never changes, for places without a page.</param>
