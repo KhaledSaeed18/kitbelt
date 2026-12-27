@@ -52,6 +52,7 @@ using Kitbelt.Tools.Sql;
 using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Startup;
 using Kitbelt.Tools.Statistics;
+using Kitbelt.Tools.StatusCodes;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.UrlParts;
 using Kitbelt.Tools.Variables;
@@ -116,6 +117,7 @@ public static class ToolList
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
+        StatusCodesTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
         LinksTool.Tool,
