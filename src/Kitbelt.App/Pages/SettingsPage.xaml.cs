@@ -19,17 +19,20 @@ public sealed partial class SettingsPage : Page
         InitializeComponent();
         ShowTools();
         ShowSearchKeys();
+        ShowFindEverything();
         SearchKeys.Changed += () => App.Toolbox.ChooseShortcut(SearchKeys.Value);
 
         Loaded += (_, _) =>
         {
             App.Toolbox.Arranged += ShowTools;
             App.Toolbox.ShortcutChanged += ShowSearchKeys;
+            App.Toolbox.SearchChanged += ShowFindEverything;
         };
         Unloaded += (_, _) =>
         {
             App.Toolbox.Arranged -= ShowTools;
             App.Toolbox.ShortcutChanged -= ShowSearchKeys;
+            App.Toolbox.SearchChanged -= ShowFindEverything;
         };
     }
 
@@ -52,6 +55,17 @@ public sealed partial class SettingsPage : Page
 
     private void ShowSearchKeys() =>
         SearchKeys.Show("Search, from any app", null, App.Toolbox.Shortcut);
+
+    private void ShowFindEverything() => FindEverything.IsOn = App.Toolbox.Sources.IsOn;
+
+    private void FindEverything_Toggled(object sender, RoutedEventArgs e)
+    {
+        // It is also raised when the page fills it in.
+        if (FindEverything.IsOn != App.Toolbox.Sources.IsOn)
+        {
+            App.Toolbox.ChooseFindsEverything(FindEverything.IsOn);
+        }
+    }
 
     private void ShowTools()
     {

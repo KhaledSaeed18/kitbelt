@@ -18,6 +18,13 @@
                 Width="360"
                 Margin="0,16,0,0"
                 HorizontalAlignment="Left" />
+            <ToggleSwitch
+                x:Name="FindEverything"
+                Margin="0,16,0,0"
+                Header="Also find apps, projects, links and files"
+                OffContent="Only tools"
+                OnContent="On"
+                Toggled="FindEverything_Toggled" />
             <TextBlock
                 Margin="0,24,0,8"
                 AutomationProperties.HeadingLevel="Level2"
