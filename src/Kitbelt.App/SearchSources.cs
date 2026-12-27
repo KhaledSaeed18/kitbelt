@@ -118,7 +118,11 @@ public sealed class SearchSources
         {
             if (result.IsOnlyShown)
             {
-                Process.Start("explorer.exe", $"/select,\"{result.Target}\"").Dispose();
+                ShowInFolder(result.Target);
+            }
+            else if (isPath && Directory.Exists(result.Target))
+            {
+                FolderWindow.OnThisScreen(() => Process.Start(new ProcessStartInfo(result.Target) { UseShellExecute = true })?.Dispose());
             }
             else
             {
@@ -130,7 +134,7 @@ public sealed class SearchSources
         catch (Win32Exception) when (isPath)
         {
             // No app opens this kind of file, so show where it is.
-            Process.Start("explorer.exe", $"/select,\"{result.Target}\"").Dispose();
+            ShowInFolder(result.Target);
             return null;
         }
         catch (Win32Exception problem)
@@ -138,6 +142,9 @@ public sealed class SearchSources
             return $"{result.Name} can't be opened. {problem.Message}";
         }
     }
+
+    private static void ShowInFolder(string file) =>
+        FolderWindow.OnThisScreen(() => Process.Start("explorer.exe", $"/select,\"{file}\"").Dispose());
 
     private static bool IsOlder(DateTime read, TimeSpan limit) => DateTime.UtcNow - read is var age && (age > limit || age < TimeSpan.Zero);
 

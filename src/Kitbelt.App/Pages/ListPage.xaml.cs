@@ -586,6 +586,11 @@ public sealed partial class ListPage : Page
 
     private static ActionResult? Open(string target)
     {
+        if (Directory.Exists(target))
+        {
+            return FolderWindow.Open(target) is { } wrong ? new(wrong, Worked: false) : null;
+        }
+
         try
         {
             Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
