@@ -51,6 +51,7 @@ using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Statistics;
 using Kitbelt.Tools.Url;
 using Kitbelt.Tools.UrlParts;
+using Kitbelt.Tools.Variables;
 using Kitbelt.Tools.Versions;
 using Kitbelt.Tools.Xml;
 using Kitbelt.Tools.Yaml;
@@ -118,6 +119,7 @@ public static class ToolList
         BreaksTool.Tool,
         WindowLayoutsTool.Tool,
         BulkRenameTool.Tool,
+        EnvironmentTool.Tool,
         DiskSpaceTool.Tool,
         ToolVersionsTool.Tool,
         FileLocksTool.Tool,
