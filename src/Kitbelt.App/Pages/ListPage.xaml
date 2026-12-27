@@ -160,11 +160,13 @@
             </ListView.ItemContainerTransitions>
         </ListView>
 
+        <!-- It lies over the list, and would take every click from it, also without a text. -->
         <TextBlock
             x:Name="Nothing"
             Grid.Row="2"
             AutomationProperties.LiveSetting="Polite"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            IsHitTestVisible="False"
             TextWrapping="Wrap" />
 
         <InfoBar
