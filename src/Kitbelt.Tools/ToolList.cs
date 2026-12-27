@@ -43,6 +43,7 @@ using Kitbelt.Tools.Rename;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
+using Kitbelt.Tools.Snippets;
 using Kitbelt.Tools.Sql;
 using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Statistics;
@@ -109,6 +110,7 @@ public static class ToolList
         CopiedTool.Tool,
         NotesTool.Tool,
         LinksTool.Tool,
+        SnippetsTool.Tool,
         CalculatorTool.Tool,
         BreaksTool.Tool,
         WindowLayoutsTool.Tool,

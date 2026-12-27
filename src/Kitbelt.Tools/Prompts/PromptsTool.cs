@@ -14,7 +14,7 @@ public static class PromptsTool
         Description = "Your saved prompts, ready to paste",
         Group = ToolGroups.Agents,
         Icon = "\uE8F2",
-        OtherWords = ["saved prompts", "prompt library", "prompt template", "new prompt", "snippets"],
+        OtherWords = ["saved prompts", "prompt library", "prompt template", "new prompt"],
         SearchHint = "Search by name, folder or first words",
         Read = _ => List(Files()),
         New = new EditAction("New prompt", () => TextRows.New("New prompt", Files())),
