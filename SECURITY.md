@@ -70,6 +70,9 @@ This is what it is meant to do. Anything beyond it is worth a report.
   and presses Ctrl+V there. Kitbelt never types anything else into another app.
 - **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
   screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
+- **Window layouts** reads the titles, the places and the program names of the open windows, while its page is open. It moves
+  a window or keeps it in front only after a click. **Save layout** writes titles, places and program names to `windows.json`,
+  in the folder with the settings.
 - **Bulk rename** gives files new names, only after a click on **Rename**, and only inside the folder they are in. It never
   replaces another file and never opens one.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or

@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 54 so far. Open one to see all it can do. Thirty-eight of them also work [in a terminal](#in-a-terminal).
+There are 55 so far. Open one to see all it can do. Thirty-eight of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -718,6 +718,19 @@ are in where it is.
 - Five minutes away from the PC count as a break, so it doesn't remind you right after lunch.
 - It waits while a presentation, a game or a video fills the screen.
 - It is on again when Kitbelt starts the next time, until you turn it off.
+
+</details>
+
+<details>
+<summary><b>Window layouts</b> moves windows, keeps one in front, and puts all of them back.</summary>
+
+- **Keep in front** holds a window above all others, such as a video, a log or a note. **Release** lets it go again.
+- The menu of a window moves it to a place on its screen, such as **Left half** or **Middle**, or to the next screen.
+- **Edit places** in the same menu changes them. Each line is a name and four numbers in percent, such as
+  `Wide: 0 0 70 100`: where it starts from the left and the top, and how wide and high it is.
+- **Save layout** remembers where all windows are, and **Restore** puts them back, also after a second screen was away. It
+  moves windows that are open, and names the apps that aren't.
+- Windows doesn't let Kitbelt change the window of an app that runs as administrator.
 
 </details>
 
