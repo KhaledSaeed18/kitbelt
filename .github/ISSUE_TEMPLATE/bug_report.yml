@@ -16,6 +16,7 @@ body:
         - Settings, shortcuts or the look
         - Starting, the tray icon or Start with Windows
         - The kitbelt command in a terminal
+        - Downloading, installing, updating or removing
         - Building from source
         - JSON
         - XML
@@ -108,9 +109,9 @@ body:
   - type: input
     id: commit
     attributes:
-      label: Commit
-      description: What `git log -1 --format=%h` shows in the folder of Kitbelt, or `kitbelt --version`.
-      placeholder: 31ccf1e
+      label: Version
+      description: What **Installed apps** in the settings of Windows says, or the name of the zip. If you built it yourself, what `git log -1 --format=%h` shows.
+      placeholder: 0.4.0
     validations:
       required: true
 

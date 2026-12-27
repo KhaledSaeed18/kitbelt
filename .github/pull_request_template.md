@@ -20,5 +20,6 @@
 ## Kept in sync
 
 - [ ] `README.md`: tools, keys, settings and options
+- [ ] `CHANGELOG.md`: a line under Unreleased, if people will notice the change
 - [ ] `OWN-TOOLS.md`, `CONTRIBUTING.md`, `SECURITY.md` and `ACCESSIBILITY.md`: what they say is still true
 - [ ] `.github/ISSUE_TEMPLATE`: the list of tools

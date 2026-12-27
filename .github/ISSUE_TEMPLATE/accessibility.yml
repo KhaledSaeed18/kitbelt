@@ -29,5 +29,5 @@ body:
   - type: input
     id: commit
     attributes:
-      label: Commit
-      description: What `git log -1 --format=%h` shows in the folder of Kitbelt.
+      label: Version
+      description: What **Installed apps** in the settings of Windows says, or the name of the zip. If you built it yourself, what `git log -1 --format=%h` shows.

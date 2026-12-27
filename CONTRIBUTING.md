@@ -56,7 +56,8 @@ A running Kitbelt locks its own files, so quit it before you build. The other op
 | `src/Kitbelt.App` | the windows, the pages, the tray icon and what talks to Windows |
 | `tests` | tests for the core, the tools and the command |
 | `examples` | a tool made from a script, to copy. A test runs it |
-| `design` | scripts that draw the icon and the pictures of the README |
+| `design` | scripts that draw the icon and the pictures of the README and the installer |
+| `installer` | the installer, its pictures, and the scripts that make and test a release |
 
 ## What Kitbelt holds on to
 
@@ -86,7 +87,7 @@ tools that come with Kitbelt.
 4. If the answer can be no, such as when nothing is found, set `IsNo`, so scripts get exit code 1. Messages have to
    make sense in a terminal too, so they don't mention boxes or buttons.
 5. Test the function: normal texts, empty ones, broken ones, and very large ones.
-6. Describe it in the README.
+6. Describe it in the README, and add a line under **Unreleased** in `CHANGELOG.md`.
 
 ## Style
 
@@ -94,6 +95,24 @@ tools that come with Kitbelt.
 - Texts in the app and in the documentation are in US spelling and sentence case, in short and plain sentences.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org), such as
   `feat(search): find a tool by its old name`. Each one is a single step that builds by itself.
+
+## Make a release
+
+Only the maintainer can do this. A tag does the rest: GitHub tests Kitbelt, makes the installer and the zip, installs and
+removes them once, and publishes them with what the changelog says.
+
+1. Set the version in `Directory.Build.props`. A name such as `0.5.0-beta.1` becomes a pre-release.
+2. Read **Unreleased** in `CHANGELOG.md` as somebody who uses Kitbelt, and make it clear. Then change
+   **Unreleased** to the version and the day, such as `## 0.5.0 (2027-01-31)`.
+3. Commit both, push, and wait until the build has passed.
+4. Push the tag, such as `git tag v0.5.0` and `git push origin v0.5.0`.
+
+To make the same files on your PC, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run this. They are in
+`artifacts/release` then.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer/build.ps1
+```
 
 ## Pull requests
 
