@@ -28,6 +28,7 @@ body:
         - Color formats
         - JWT
         - Base64 text
+        - Base64 images
         - URL encoding
         - HTML encoding
         - Escaped characters

@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 51 so far. Open one to see all it can do. Thirty-five of them also work [in a terminal](#in-a-terminal).
+There are 52 so far. Open one to see all it can do. Thirty-six of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -191,6 +191,17 @@ copying it in Explorer.
 - Packed with GZip, it is unpacked too. The options can pack text before it is encoded.
 - Text that Windows wrote with two bytes for each letter, such as PowerShell's `-EncodedCommand`, is
   read as well.
+
+</details>
+
+<details>
+<summary><b>Base64 images</b> turns an image into text for a web page, and back.</summary>
+
+- Drop an image, or paste its path. The result is an address such as `data:image/png;base64,...`, or a line of HTML, CSS
+  or Markdown that shows it.
+- Paste such an address, or code with one inside, to see the image. **Save** writes the same file that was turned into
+  text.
+- It knows PNG, JPEG, GIF, WebP, AVIF, ICO, BMP and SVG, and looks into the file, because its name can be wrong.
 
 </details>
 
