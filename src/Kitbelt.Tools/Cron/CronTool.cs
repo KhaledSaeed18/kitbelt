@@ -21,7 +21,6 @@ public static partial class CronTool
         OtherWords = ["crontab", "schedule", "cron expression", "recurring"],
         InputHint = "Type a cron expression, such as 0 9 * * 1-5",
         Field = new("zone", "Time zone", "The time zone where it runs, such as UTC. Yours without it"),
-        KeepLines = true,
         Fits = text => LooksLikeCron().IsMatch(text),
         Run = input =>
         {
