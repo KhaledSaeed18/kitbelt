@@ -44,6 +44,7 @@ using Kitbelt.Tools.Prompts;
 using Kitbelt.Tools.Qr;
 using Kitbelt.Tools.Recorder;
 using Kitbelt.Tools.Rename;
+using Kitbelt.Tools.Requests;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
@@ -117,6 +118,7 @@ public static class ToolList
         UsageTool.Tool,
         AgentFilesTool.Tool,
         PromptsTool.Tool,
+        RequestsTool.Tool,
         StatusCodesTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
