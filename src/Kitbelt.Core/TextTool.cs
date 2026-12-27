@@ -22,6 +22,11 @@ public sealed record TextTool : Tool
     public bool TakesBytes { get; init; }
 
     /// <summary>
+    /// Whether it opens a file when the input is its path. A file that is dropped on another tool is read as text.
+    /// </summary>
+    public bool OpensFiles { get; init; }
+
+    /// <summary>
     /// Whether it runs only when the user asks for it, because it may do more than show a result. It needs no
     /// input then.
     /// </summary>

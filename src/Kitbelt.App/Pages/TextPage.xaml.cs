@@ -100,6 +100,7 @@ public sealed partial class TextPage : Page
         Second.Visibility = hasSecond ? Visibility.Visible : Visibility.Collapsed;
         SecondInputRow.Height = new GridLength(hasSecond ? 1 : 0, GridUnitType.Star);
         Inputs.RowSpacing = hasSecond ? 16 : 0;
+        Input.WantsPaths = Second.WantsPaths = _tool.OpensFiles;
         Options.Show(_tool);
         AgainButton.Content = _tool.RunsWhenAsked ? "Run" : _tool.Again;
         AgainButton.Visibility = AgainButton.Content is null ? Visibility.Collapsed : Visibility.Visible;

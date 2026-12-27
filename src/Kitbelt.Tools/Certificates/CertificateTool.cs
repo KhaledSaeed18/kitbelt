@@ -26,6 +26,7 @@ public static class CertificateTool
         OtherWords = ["x509", "pem", "crt", "ssl", "cert", "public key"],
         InputHint = "Paste a certificate, or the path of its file",
         TakesBytes = true,
+        OpensFiles = true,
         KeepLines = true,
         Fits = text => text.AsSpan().TrimStart().StartsWith("-----BEGIN CERTIFICATE-----"),
         Run = input => Run(input, DateTimeOffset.UtcNow),

@@ -45,6 +45,7 @@ public static partial class HashTool
             new(Form, "Write hashes in", SmallHex, CapitalHex, Base64),
         ],
         TakesBytes = true,
+        OpensFiles = true,
         KeepLines = true,
         Fits = text => LooksLikePath().IsMatch(text),
         Run = Run,

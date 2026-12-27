@@ -3,7 +3,13 @@
     x:Class="Kitbelt.Controls.InputBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid RowSpacing="8">
+    <!-- Without a background, nothing could be dropped between the buttons. -->
+    <Grid
+        AllowDrop="True"
+        Background="Transparent"
+        DragOver="Files_DragOver"
+        Drop="Files_Drop"
+        RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

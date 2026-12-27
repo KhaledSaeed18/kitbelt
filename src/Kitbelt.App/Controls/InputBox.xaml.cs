@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace Kitbelt.Controls;
 
@@ -26,6 +27,9 @@ public sealed partial class InputBox : UserControl
     public event Action? TextChanged;
 
     public string Text => _text;
+
+    /// <summary>Whether a file that is dropped or pasted shows up as its path, and not as the text in it.</summary>
+    public bool WantsPaths { get; set; }
 
     public static string WithSimpleLines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
 
@@ -106,6 +110,12 @@ public sealed partial class InputBox : UserControl
             _text = Box.Text.Replace('\r', '\n');
         }
 
+        if (!_isCut)
+        {
+            // What was wrong with a file doesn't matter any more.
+            Note.Text = "";
+        }
+
         ClearButton.IsEnabled = _text.Length > 0;
         TextChanged?.Invoke();
     }
@@ -127,8 +137,23 @@ public sealed partial class InputBox : UserControl
     {
         var starts = _starts;
 
-        if (await ClipboardText.Get() is not { } copied || starts != _starts)
+        var (copied, isFile) = (await ClipboardText.Get(), false);
+
+        // What was copied in Explorer.
+        if (copied is null && starts == _starts)
         {
+            (copied, isFile) = (await Read(TextFromFile.Copied()), true);
+        }
+
+        if (copied is null || starts != _starts)
+        {
+            return;
+        }
+
+        if (isFile)
+        {
+            SetText(WithSimpleLines(copied));
+            MoveToEnd();
             return;
         }
 
@@ -149,6 +174,50 @@ public sealed partial class InputBox : UserControl
 
         // Continues behind what was pasted, or shows the start when that is all there is room for.
         Box.Select(_isCut ? 0 : Box.SelectionStart + Box.SelectionLength, 0);
+    }
+
+    private void Files_DragOver(object sender, DragEventArgs e)
+    {
+        if (TextFromFile.IsIn(e.DataView))
+        {
+            e.AcceptedOperation = DataPackageOperation.Copy;
+            e.Handled = true;
+        }
+    }
+
+    private async void Files_Drop(object sender, DragEventArgs e)
+    {
+        // The app it comes from keeps it only until this is over.
+        var wait = e.GetDeferral();
+        var starts = _starts;
+
+        if (await Read(e.DataView) is { } text && starts == _starts)
+        {
+            SetText(WithSimpleLines(text));
+            FocusAll();
+            MoveToEnd();
+        }
+
+        wait.Complete();
+    }
+
+    /// <returns>Null when there is no text. The note then says why.</returns>
+    private async Task<string?> Read(DataPackageView? data)
+    {
+        if (data is null || !TextFromFile.IsIn(data))
+        {
+            return null;
+        }
+
+        var starts = _starts;
+        var (text, problem) = await TextFromFile.Read(data, WantsPaths);
+
+        if (problem is not null && starts == _starts)
+        {
+            Note.Text = problem;
+        }
+
+        return text;
     }
 
     private void Clear_Click(object sender, RoutedEventArgs e)
