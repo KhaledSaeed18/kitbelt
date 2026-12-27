@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 48 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
+There are 49 so far. Open one to see all it can do. Thirty-four of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -402,8 +402,8 @@ you type. What you paste stays on your PC and is never saved.
 
 </details>
 
-Keep awake, Loupe, Rulers and guides, and Design overlay go on while the window is closed. The icon next to the clock tells
-what is on, and its menu turns it off.
+Keep awake, Loupe, Rulers and guides, Design overlay and Break reminders go on while the window is closed. The icon next to
+the clock tells what is on, and its menu turns it off.
 
 ### AI agents
 
@@ -663,6 +663,16 @@ are in where it is.
 - A GB is a billion bytes and a GiB is 1,073,741,824. Next to the result is always the other one.
 - For more, there are `^`, `%` for what is left of a division, `pi`, `sqrt`, `round`, `floor`, `ceil`, `abs`, `ln`, `log2` and
   `log10`.
+
+</details>
+
+<details>
+<summary><b>Break reminders</b> reminds you to look away and stretch.</summary>
+
+- Turn it on, and choose the time between two breaks under Options. After that much work, a message of Windows tells you.
+- Five minutes away from the PC count as a break, so it doesn't remind you right after lunch.
+- It waits while a presentation, a game or a video fills the screen.
+- It is on again when Kitbelt starts the next time, until you turn it off.
 
 </details>
 

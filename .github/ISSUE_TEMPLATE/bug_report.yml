@@ -65,6 +65,7 @@ body:
         - Clipboard history
         - Notes
         - Calculator
+        - Break reminders
         - A tool of my own, from a script
         - Somewhere else
     validations:

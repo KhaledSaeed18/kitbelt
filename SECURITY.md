@@ -62,6 +62,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - For **Clipboard history** it reads the history that Windows keeps, while the page is open. It stays in memory, and Kitbelt
   has no history of its own. **Paste** puts one entry back on the clipboard, goes to the window that was in front before
   and presses Ctrl+V there. Kitbelt never types anything else into another app.
+- **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
+  screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
 - The tools for the screen take a picture of it when they start. It stays in memory until they close, and is never saved or
   sent.
 - Loupe reads the pixels around the pointer while it is on, and keeps none of them.
@@ -78,7 +80,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
   makes a file only when you save one. What you hide is gone from everything you copy or save after that.
 - Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
-- It writes its settings, the list of the tools last used and the places of guides and of a design to
+- It writes its settings, the list of the tools last used, whether Break reminders is on, and the places of guides and of a design to
   `%APPDATA%\Kitbelt`, or to the folder it is started with. **New tool** makes a folder in `tools` there.
 - It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights
   of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
