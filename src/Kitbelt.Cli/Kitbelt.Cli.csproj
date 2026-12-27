@@ -4,7 +4,6 @@
     <AssemblyName>kitbelt</AssemblyName>
     <RootNamespace>Kitbelt.Cli</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
-    <Version>0.1.0</Version>
     <!-- .NET puts its tools in a folder that is on the PATH already. -->
     <PackAsTool>true</PackAsTool>
     <PackageId>Kitbelt.Cli</PackageId>
