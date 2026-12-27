@@ -11,7 +11,11 @@ public sealed class ToolSearch
 
     public ToolSearch(IEnumerable<Tool> tools)
     {
-        _entries = [.. tools.Select(Entry)];
+        _entries =
+        [
+            .. tools.Select(tool => new SearchEntry<Tool>(
+                tool, tool.Name, tool.OtherWords, $"{tool.Description} {tool.Section} {tool.Group.Name}")),
+        ];
         _textTools = [.. _entries.Select(entry => entry.Thing).OfType<TextTool>()];
     }
 
@@ -33,9 +37,6 @@ public sealed class ToolSearch
             return false;
         }
     }
-
-    internal static SearchEntry<Tool> Entry(Tool tool) =>
-        new(tool, tool.Name, tool.OtherWords, $"{tool.Description} {tool.Section} {tool.Group.Name}");
 
     /// <summary>The best matches. Equally good ones keep the order of the tool list.</summary>
     public IReadOnlyList<Tool> Find(string text) =>
