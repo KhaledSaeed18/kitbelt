@@ -44,14 +44,19 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel VerticalAlignment="Center">
-                    <Grid ColumnSpacing="12">
+                    <!--  At the left, so that the mark stays next to a short name, and a long name gives way to it.  -->
+                    <Grid HorizontalAlignment="Left" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{x:Bind Row.Name, Mode=OneWay}" />
+                        <TextBlock
+                            Text="{x:Bind Row.Name, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
                         <TextBlock
                             Grid.Column="1"
+                            MaxWidth="280"
                             Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                             Style="{StaticResource StrongStyle}"
                             Text="{x:Bind Row.Mark, Mode=OneWay}"
