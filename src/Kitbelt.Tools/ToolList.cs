@@ -1,5 +1,6 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Agents;
+using Kitbelt.Tools.Android;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.Bases;
 using Kitbelt.Tools.Breaks;
@@ -126,6 +127,7 @@ public static class ToolList
         LocalHttpsTool.Tool,
         HostCheckTool.Tool,
         StatusCodesTool.Tool,
+        AndroidTool.Tool,
         CopiedTool.Tool,
         NotesTool.Tool,
         LinksTool.Tool,
