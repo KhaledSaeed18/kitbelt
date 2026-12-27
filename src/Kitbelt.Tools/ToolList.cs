@@ -37,6 +37,7 @@ using Kitbelt.Tools.Prompts;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
+using Kitbelt.Tools.Sql;
 using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Statistics;
 using Kitbelt.Tools.Url;
@@ -53,6 +54,7 @@ public static class ToolList
     [
         JsonTool.Tool,
         XmlTool.Tool,
+        SqlTool.Tool,
         JsonYamlTool.Tool,
         DateTool.Tool,
         JsonCsvTool.Tool,
