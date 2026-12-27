@@ -26,6 +26,7 @@ using Kitbelt.Tools.Inspect;
 using Kitbelt.Tools.Loupe;
 using Kitbelt.Tools.Measure;
 using Kitbelt.Tools.Notes;
+using Kitbelt.Tools.Passwords;
 using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
@@ -60,6 +61,7 @@ public static class ToolList
         EscapeTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
+        PasswordTool.Tool,
         RegexTool.Tool,
         CompareTool.Tool,
         ColorPickerTool.Tool,
