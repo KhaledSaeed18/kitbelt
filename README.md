@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 34 so far. Open one to see all it can do. Twenty of them also work [in a terminal](#in-a-terminal).
+There are 35 so far. Open one to see all it can do. Twenty-one of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -111,6 +111,17 @@ you type. What you paste stays on your PC and is never saved.
 - Paste a list of dates and choose one form under Options to convert them all at once.
 - 12 digits such as `202612201530` are read as milliseconds, and it says so. Write `20261220T1530` for the date.
 - The time zones come from Windows, so they are as up to date as your PC.
+
+</details>
+
+<details>
+<summary><b>Letter case and lines</b> writes a name in every case, and puts lists in order.</summary>
+
+- Type `user profile id` or `userProfileId` to see it as camelCase, snake_case, kebab-case, a slug for a
+  web address and more.
+- Under Options you choose one case for a whole list, sort its lines, turn them around, or remove duplicates
+  and empty lines.
+- `file 2` comes before `file 10`. Lines that only differ in spaces at the end are the same line.
 
 </details>
 
@@ -611,6 +622,7 @@ kitbelt hash setup.exe --with setup.exe.sha256
 git log -1 --format=%ct | kitbelt dates --zone Tokyo
 kitbelt jwt token.txt --key public.pem
 kitbelt compare old.txt new.txt
+kitbelt case 'user profile id' --to snake
 kitbelt uuid 5 --kind 7
 kitbelt calc '1.5 GB in MB'
 kitbelt ports 3000

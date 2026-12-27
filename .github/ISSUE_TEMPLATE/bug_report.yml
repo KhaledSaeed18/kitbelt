@@ -20,6 +20,7 @@ body:
         - JSON
         - JSON and YAML
         - Dates and Unix time
+        - Letter case and lines
         - JWT
         - Base64 text
         - URL encoding
