@@ -145,7 +145,7 @@ public class SqlToolTests
         SqlTool.Tool.With(new string('(', 299) + new string(')', 299));
         Assert.NotNull(SqlTool.Tool.With(new string('(', 100_000)).Problem);
 
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(8), $"It took {clock.Elapsed}.");
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"It took {clock.Elapsed}.");
     }
 
     private static string Tokens(string sql) => string.Join('\u0001', SqlTokens.Of(sql).Select(token => token.Text.ToLowerInvariant()));

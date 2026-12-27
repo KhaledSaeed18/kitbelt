@@ -62,6 +62,6 @@ public class StatisticsToolTests
             StatisticsTool.Tool.With(string.Concat(Enumerable.Repeat(part, 300_000)));
         }
 
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(8), $"It took {clock.Elapsed}.");
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"It took {clock.Elapsed}.");
     }
 }

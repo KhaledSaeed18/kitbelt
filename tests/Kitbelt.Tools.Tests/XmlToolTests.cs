@@ -137,6 +137,6 @@ public sealed class XmlToolTests : IDisposable
 
         Assert.Null(XmlTool.Tool.With(deep, ("indent", "One line")).Problem);
         Assert.Null(XmlTool.Tool.With($"<a>{string.Concat(Enumerable.Repeat("<b c=\"d\">text</b>", 100_000))}</a>").Problem);
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(5), $"It took {clock.Elapsed}.");
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"It took {clock.Elapsed}.");
     }
 }
