@@ -13,7 +13,7 @@ Press a shortcut, type a few letters, and you are in the tool.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/readme/hero-dark.png">
-  <img src="design/readme/hero-light.png" width="100%" alt="Kitbelt formatting an order in JSON. In front of it the search window lists the tools for the letters co, with Compare texts first.">
+  <img src="design/readme/hero-light.png" width="100%" alt="Kitbelt formatting an order in JSON. In front of it the search window lists the tools for the letters co, with Color formats first.">
 </picture>
 
 <sub>Windows 10 and 11 · C# and .NET 10 · WinUI 3 · <a href="LICENSE">MIT license</a> · <a href="https://github.com/KhaledSaeed18/kitbelt/actions/workflows/ci.yml">Builds and tests</a></sub>
@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 52 so far. Open one to see all it can do. Thirty-six of them also work [in a terminal](#in-a-terminal).
+There are 53 so far. Open one to see all it can do. Thirty-seven of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -335,6 +335,17 @@ copying it in Explorer.
 - `*/15 9-17 * * 1-5` is every 15 minutes from 09:00 to 17:59 on Monday to Friday.
 - Type `UTC` or a city above the boxes when it runs on a server there. You see both clocks.
 - It also reads seconds in front, `@daily` and the like, `?` as in Quartz, and a whole crontab.
+
+</details>
+
+<details>
+<summary><b>Markdown preview</b> shows Markdown as it will look, or as HTML.</summary>
+
+- Type on the left and see headings, lists, tasks, tables, quotes and code on the right.
+- **Copy** gives the HTML. Under Options you can see it too.
+- It follows the rules of CommonMark, with the tables, tasks and struck text of GitHub.
+- Nothing is loaded from the internet, so an image is shown as its words. Links to web and mail addresses open with a
+  click.
 
 </details>
 

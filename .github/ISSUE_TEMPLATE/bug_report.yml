@@ -41,6 +41,7 @@ body:
         - Regex
         - Compare texts
         - Cron
+        - Markdown preview
         - Text statistics
         - URL parts
         - Projects
