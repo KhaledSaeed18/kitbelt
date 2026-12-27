@@ -3,6 +3,7 @@ using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
 using Kitbelt.Tools.Bases;
 using Kitbelt.Tools.Calculate;
+using Kitbelt.Tools.Certificates;
 using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
 using Kitbelt.Tools.Colors;
@@ -63,6 +64,7 @@ public static class ToolList
         UrlTool.Tool,
         HtmlTool.Tool,
         EscapeTool.Tool,
+        CertificateTool.Tool,
         IdTool.Tool,
         HashTool.Tool,
         PasswordTool.Tool,
