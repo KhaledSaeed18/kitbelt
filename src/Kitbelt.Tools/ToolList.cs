@@ -9,6 +9,7 @@ using Kitbelt.Tools.Colors;
 using Kitbelt.Tools.Compare;
 using Kitbelt.Tools.ContrastCheck;
 using Kitbelt.Tools.Copied;
+using Kitbelt.Tools.Cron;
 using Kitbelt.Tools.Csv;
 using Kitbelt.Tools.Dates;
 using Kitbelt.Tools.Design;
@@ -68,6 +69,7 @@ public static class ToolList
         LoremTool.Tool,
         RegexTool.Tool,
         CompareTool.Tool,
+        CronTool.Tool,
         StatisticsTool.Tool,
         UrlPartsTool.Tool,
         ColorPickerTool.Tool,
