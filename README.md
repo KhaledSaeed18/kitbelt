@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 35 so far. Open one to see all it can do. Twenty-one of them also work [in a terminal](#in-a-terminal).
+There are 40 so far. Open one to see all it can do. Twenty-six of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -92,11 +92,32 @@ you type. What you paste stays on your PC and is never saved.
 </details>
 
 <details>
+<summary><b>XML</b> formats it and says what is wrong.</summary>
+
+- Every element gets a line of its own. Texts, quotes and entities stay as they were written, and where text stands
+  next to a tag nothing moves, because every space counts there.
+- When a tag isn't closed, it shows that tag, and not the place far below where it was noticed.
+- Put the path of an XSD above the boxes to check against it. Kitbelt never loads anything from the internet for it.
+
+</details>
+
+<details>
 <summary><b>JSON and YAML</b> turns one into the other. It sees by itself which one you pasted.</summary>
 
 - Numbers keep their digits, and a text gets quotes only where YAML would misread it.
 - Values that YAML repeats with `&`, `*` and `<<` are written out in JSON.
 - Comments are left out, and it says so.
+
+</details>
+
+<details>
+<summary><b>JSON and CSV</b> turns a list of objects into a table, and a table into JSON.</summary>
+
+- It sees by itself which one you pasted, and whether commas, semicolons, tabs or bars are between the values. Cells
+  copied from Excel work too.
+- Under Options you choose what a table looks like: CSV, tabs to paste into Excel, or a Markdown table.
+- Objects inside objects become columns such as `home.city`. In JSON, `007` and long numbers stay text, because they
+  are ids.
 
 </details>
 
@@ -122,6 +143,14 @@ you type. What you paste stays on your PC and is never saved.
 - Under Options you choose one case for a whole list, sort its lines, turn them around, or remove duplicates
   and empty lines.
 - `file 2` comes before `file 10`. Lines that only differ in spaces at the end are the same line.
+
+</details>
+
+<details>
+<summary><b>Number bases</b> shows a number in decimal, hex, binary and octal.</summary>
+
+- Type `255`, `0xFF`, `0b1010` or `ff`. A list works too, with one number on each line.
+- For a negative number it shows how it stands in memory, and for `0xFFFFFFFE` that it can also be -2.
 
 </details>
 
@@ -155,6 +184,22 @@ you type. What you paste stays on your PC and is never saved.
   instead, which keeps its `/`, `?` and `&` and what is encoded already.
 - When decoding, `+` becomes a space, except in the path of an address, as in `/c++/`.
 - Addresses from older pages that aren't UTF-8 are read as Latin-1.
+
+</details>
+
+<details>
+<summary><b>HTML encoding</b> writes text so that a page shows it as it is, and turns it back.</summary>
+
+- It sees by itself which way to go. `&lt;b&gt;` becomes `<b>`, and `<b>` becomes `&lt;b&gt;`.
+- Under Options, letters such as é can become numbers too, for pages that don't use UTF-8.
+
+</details>
+
+<details>
+<summary><b>Escaped characters</b> adds the backslashes that a text needs in code, or removes them.</summary>
+
+- `"{\"a\": 1}"` from a log becomes `{"a": 1}`, which JSON can read.
+- It knows the escapes of JSON, JavaScript, C#, Java, Python, C and Go, such as `\n`, `\u00e9` and `\x41`.
 
 </details>
 

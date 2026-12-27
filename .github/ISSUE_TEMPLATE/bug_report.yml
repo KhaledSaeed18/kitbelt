@@ -18,12 +18,17 @@ body:
         - The kitbelt command in a terminal
         - Building from source
         - JSON
+        - XML
         - JSON and YAML
+        - JSON and CSV
         - Dates and Unix time
         - Letter case and lines
+        - Number bases
         - JWT
         - Base64 text
         - URL encoding
+        - HTML encoding
+        - Escaped characters
         - UUID and ULID
         - Hashes
         - Regex
