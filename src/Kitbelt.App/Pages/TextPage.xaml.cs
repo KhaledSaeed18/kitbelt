@@ -105,7 +105,6 @@ public sealed partial class TextPage : Page
         AgainButton.Content = _tool.RunsWhenAsked ? "Run" : _tool.Again;
         AgainButton.Visibility = AgainButton.Content is null ? Visibility.Collapsed : Visibility.Visible;
         ToolTipService.SetToolTip(AgainButton, _tool.RunsWhenAsked ? "Run it with this text (Ctrl+Enter)" : null);
-        Field.Visibility = _tool.Field is null ? Visibility.Collapsed : Visibility.Visible;
         Field.PlaceholderText = _tool.Field?.Hint ?? "";
         AutomationProperties.SetName(Field, _tool.Field?.Name ?? "");
 
@@ -164,8 +163,16 @@ public sealed partial class TextPage : Page
     private void InputChanged()
     {
         Typed[_tool.Id] = (Input.Text, Second.Text, Field.Text);
+        ShowField();
         Update();
     }
+
+    /// <summary>A field that only some inputs need shows up for them, and when the tool asks for it.</summary>
+    private void ShowField() =>
+        Field.Visibility = _tool.Field is { } field
+            && (field.IsFor is null || Field.Text.Length > 0 || field.IsFor(Input.Text) || _result.Problem is { InField: true })
+                ? Visibility.Visible
+                : Visibility.Collapsed;
 
     /// <summary>Works in the background, and starts over when something changed in the meantime.</summary>
     private async void Update()
@@ -308,6 +315,8 @@ public sealed partial class TextPage : Page
         ShowPicture(result);
         ShowPage(result);
         Problem.Visibility = result.Problem is null ? Visibility.Collapsed : Visibility.Visible;
+
+        ShowField();
 
         if (result.Problem is { } problem)
         {

@@ -62,6 +62,9 @@ public sealed record TextField(string Id, string Name, string Hint)
 {
     /// <summary>Whether people have it in a file, such as a key.</summary>
     public bool IsOftenFile { get; init; }
+
+    /// <summary>For a field that only some inputs need. The page shows it when the input is one of them.</summary>
+    public Func<string, bool>? IsFor { get; init; }
 }
 
 /// <param name="Options">The choice for every option of the tool, by option id.</param>
