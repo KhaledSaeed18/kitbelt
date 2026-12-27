@@ -10,6 +10,10 @@ What changes for the people who use Kitbelt, newest first. It follows
 - **Requests**, **Webhook catcher**, **Local HTTPS**, **Host check**, **HTTP status codes**, **Android devices**,
   **Device logs** and **Deep links**, in the new group Web and mobile.
 - **Run recorder** shows what a command started, and **After a session** what an agent ran and left running.
+- **JSON to code**, **cURL to code**, **Docker run to Compose**, **File permissions** and **Emoji and symbols**.
+- JSON and YAML knows TOML too, and is now called **JSON, YAML and TOML**.
+- **Text from screen** reads QR codes.
+- The window opens where you left it, with the same size. A folder opens on the screen where Kitbelt is.
 - Requests and Host check are the first tools that go online. They do it only when you press **Run**.
 - In a list, a long name no longer pushes away the word next to it, such as "still running".
 - For a change to the whole PC, such as an entry in the hosts file, Windows now asks for an administrator. Kitbelt itself still

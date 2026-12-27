@@ -137,9 +137,10 @@ This is what it is meant to do. Anything beyond it is worth a report.
   part you click, until Kitbelt quits.
 - Screenshot keeps the part you take in memory until the next one or until Kitbelt quits, and copies it to the clipboard. It
   makes a file only when you save one. What you hide is gone from everything you copy or save after that.
-- Text from screen gives the part you mark to the text recognition of Windows, which works on your PC and offline.
-- It writes its settings, the list of the tools last used, whether Break reminders is on, and the places of guides and
-  of a design to `%APPDATA%\Kitbelt`, or to the folder it is started with. **New tool** makes a folder in `tools` there.
+- Text from screen looks for a QR code in the part you mark. Without one, it gives the part to the text recognition of
+  Windows. Both work on your PC and offline, and a link in a code is only copied, never opened.
+- It writes its settings, the list of the tools last used, whether Break reminders is on, and the places of its window,
+  of guides and of a design to `%APPDATA%\Kitbelt`, or to the folder it is started with. **New tool** makes a folder in `tools` there.
 - It runs the scripts of the user, and only those that a `tool.json` in that `tools` folder names. They run with the rights
   of the user, and can do whatever the user can, also go online. A script runs after a click on **Run**, Ctrl+Enter, or as
   `kitbelt <name>`. One with `"live": true` in its file runs while its page is open and has a text. The text goes to the

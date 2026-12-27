@@ -29,7 +29,7 @@ It is made to hold a lot of tools and still feel like a small app.
 > [!NOTE]
 > Kitbelt is in early development. Everything on this page works today, except for what is under
 > [Where it is heading](#where-it-is-heading). [Download it](#get-kitbelt), and see
-> [what changed](CHANGELOG.md) in each version.
+> [what changed](CHANGELOG.md) in each version. What is listed there under Unreleased isn't in the download yet.
 
 ## Highlights
 
@@ -72,7 +72,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 72 so far. Open one to see all it can do. Forty-eight of them also work [in a terminal](#in-a-terminal).
+There are 77 so far. Open one to see all it can do. Fifty-three of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -113,11 +113,12 @@ copying it in Explorer.
 </details>
 
 <details>
-<summary><b>JSON and YAML</b> turns one into the other. It sees by itself which one you pasted.</summary>
+<summary><b>JSON, YAML and TOML</b> turns one of them into another. It sees by itself which one you pasted.</summary>
 
+- JSON becomes YAML, and the other two become JSON. Under Options you choose another one, such as TOML from YAML.
 - Numbers keep their digits, and a text gets quotes only where YAML would misread it.
-- Values that YAML repeats with `&`, `*` and `<<` are written out in JSON.
-- Comments are left out, and it says so.
+- Values that YAML repeats with `&`, `*` and `<<` are written out.
+- Comments are left out, and it says so. TOML has no null, so those values are left out there too.
 
 </details>
 
@@ -243,6 +244,44 @@ copying it in Explorer.
 </details>
 
 <details>
+<summary><b>JSON to code</b> writes the types for a JSON in TypeScript, C# or Dart.</summary>
+
+- Paste an example, such as the answer of an API. Each object becomes a type of its own, and the same shape twice
+  becomes one type.
+- What isn't in every item of a list may be missing in the type too, and a value that is sometimes null can be null.
+- Type a name for the first type. The others get theirs from the JSON.
+- C# gets records for `System.Text.Json`, and Dart gets classes with `fromJson` and `toJson`.
+
+</details>
+
+<details>
+<summary><b>cURL to code</b> writes the same request in JavaScript, Python, C# or Dart.</summary>
+
+- In the network tools of a browser, a right-click on a request copies it as cURL. Paste it here.
+- It can make a `.http` file too, for your editor and for **Requests**.
+- Nothing is sent. Look for keys and cookies in the code before you share it.
+
+</details>
+
+<details>
+<summary><b>Docker run to Compose</b> makes a `compose.yaml` out of a `docker run` command.</summary>
+
+- Ports, volumes, variables, networks, limits and health checks become what Compose calls them. Volumes with a name get
+  their entry at the end.
+- `$(pwd)` becomes `.`, the folder of the file.
+- When it doesn't know an option, it says which one.
+
+</details>
+
+<details>
+<summary><b>File permissions</b> says what `chmod 755` and `rwxr-xr-x` mean.</summary>
+
+- Type the number, the letters, `u=rwx,go=rx`, or paste a line of `ls -l`. It shows all the others, and who may do what.
+- It knows setuid, setgid and the sticky bit, and says when everybody can change a file.
+
+</details>
+
+<details>
 <summary><b>UUID and ULID</b> makes unique ids, and reads the ones you paste.</summary>
 
 - It shows a new random UUID as soon as it opens. **New** makes another, and a number makes that many.
@@ -285,6 +324,7 @@ copying it in Explorer.
   sees the code joins without typing.
 - A code still works when a part of it is damaged or covered. How much is up to you, and more makes the code larger.
 - `kitbelt qr` draws it in the terminal.
+- To read a code that you see on your screen, use **Text from screen**.
 
 </details>
 
@@ -698,6 +738,7 @@ are in where it is.
 
 - Drag over the text, or click two corners around it. The text is copied, and the page shows all of it.
 - It uses the text recognition of Windows, which works offline, and reads the first of your Windows languages that it knows.
+- With a QR code in the frame, you get what is in the code, such as its link. The code can be turned or a little damaged.
 - The columns of a table have a tab between them, so you can paste it into a spreadsheet.
 - Under Options you choose whether it keeps the line breaks or makes one paragraph.
 - Check what it read. Normal text works well, but code often comes out with wrong or missing characters, and without its
@@ -815,6 +856,15 @@ are in where it is.
 - It leaves boxes for passwords alone, as far as the app says that it is one, and apps that run as administrator.
 - Each snippet is a text file in `%APPDATA%\Kitbelt\snippets`, so any editor and Git work with it too. The files are not
   encrypted.
+
+</details>
+
+<details>
+<summary><b>Emoji and symbols</b> finds an emoji, an arrow or a sign by its name.</summary>
+
+- Type `rocket`, `right arrow` or `euro`. **Copy** takes it, and its menu copies it for HTML or JavaScript.
+- Paste a sign to see what it is called and what number it has.
+- The names are those of Unicode, in English, with some everyday words such as `done` or `idea`.
 
 </details>
 

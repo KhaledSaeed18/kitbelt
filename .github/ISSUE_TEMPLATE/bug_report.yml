@@ -21,7 +21,7 @@ body:
         - JSON
         - XML
         - SQL
-        - JSON and YAML
+        - JSON, YAML and TOML
         - JSON and CSV
         - Dates and Unix time
         - Letter case and lines
@@ -34,6 +34,10 @@ body:
         - HTML encoding
         - Escaped characters
         - Certificates
+        - JSON to code
+        - cURL to code
+        - Docker run to Compose
+        - File permissions
         - UUID and ULID
         - Hashes
         - Passwords and tokens
@@ -80,6 +84,7 @@ body:
         - Notes
         - Links
         - Snippets
+        - Emoji and symbols
         - Calculator
         - Break reminders
         - Window layouts
