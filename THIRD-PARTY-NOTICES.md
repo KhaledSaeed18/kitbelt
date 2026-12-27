@@ -2,6 +2,9 @@
 
 Kitbelt contains the work of others. These are their licenses.
 
+The downloads also bring .NET, the Windows App SDK and WebView2 of Microsoft. Their licenses are in the folder `licenses` of
+the app.
+
 ## YamlDotNet
 
 https://github.com/aaubry/YamlDotNet
