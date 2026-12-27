@@ -77,7 +77,8 @@ What is missing can be [a script of yours](#your-own-tools).
 ### Text and data
 
 Text tools all work the same way: paste on the left, and the result is on the right. It follows while
-you type. What you paste stays on your PC and is never saved.
+you type. What you paste stays on your PC and is never saved. A text file can also be dropped on the box, or pasted after
+copying it in Explorer.
 
 <details>
 <summary><b>JSON</b> formats, checks and searches.</summary>
