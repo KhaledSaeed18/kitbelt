@@ -72,7 +72,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
   the same rights. It looks only for `;` and the name of a snippet, and holds letters after a `;` in memory for as long as
   they can still become one. Nothing about keys is written to disk or kept in any other way. When a snippet is complete, it
   asks the app whether the box is for a password, and does nothing if it is. Otherwise it deletes the name, puts the text
-  on the clipboard, presses Ctrl+V, and puts back what was on the clipboard. The texts are files in `snippets`, in the
+  on the clipboard, presses Ctrl+V, and puts back what was on the clipboard. Keys that are pressed in that moment wait in
+  memory, and go to the app right after. The texts are files in `snippets`, in the
   folder with the settings, and aren't encrypted.
 - **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
   screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
