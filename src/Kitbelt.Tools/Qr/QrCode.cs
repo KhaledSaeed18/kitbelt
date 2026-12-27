@@ -10,7 +10,7 @@ internal sealed class QrCode
     // The squares that are the same whatever the text is.
     private readonly bool[,] _isFixed;
 
-    private QrCode(int version, QrLevel level, byte[] bytes)
+    private QrCode(int version, QrLevel level)
     {
         Version = version;
         Level = level;
@@ -19,6 +19,11 @@ internal sealed class QrCode
         _isFixed = new bool[Size, Size];
 
         DrawFixed();
+    }
+
+    private QrCode(int version, QrLevel level, byte[] bytes)
+        : this(version, level)
+    {
         DrawBytes(bytes);
 
         // Of eight patterns laid over it, the one that makes it easiest to read.
@@ -65,6 +70,13 @@ internal sealed class QrCode
 
         return null;
     }
+
+    /// <summary>The squares that hold no text.</summary>
+    public static bool[,] FixedIn(int version) => new QrCode(version, QrLevel.Low)._isFixed;
+
+    /// <summary>The level and the mask with the bits that repair them, as they are drawn.</summary>
+    /// <param name="value">Two bits for the level, and three for the mask.</param>
+    public static int FormatBits(int value) => ((value << 10) | Rest(value, 10, 0x537)) ^ 0x5412;
 
     private void Fix(int x, int y, bool isDark)
     {
@@ -137,8 +149,7 @@ internal sealed class QrCode
     private void DrawFormat(int mask)
     {
         var level = Level switch { QrLevel.Low => 1, QrLevel.Medium => 0, QrLevel.Quartile => 3, _ => 2 };
-        var value = (level << 3) | mask;
-        var bits = ((value << 10) | Rest(value, 10, 0x537)) ^ 0x5412;
+        var bits = FormatBits((level << 3) | mask);
 
         for (var at = 0; at < 15; at++)
         {
