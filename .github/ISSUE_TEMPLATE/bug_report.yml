@@ -74,6 +74,12 @@ body:
         - Break reminders
         - Window layouts
         - Bulk rename
+        - Environment variables
+        - Hosts file
+        - Disk space
+        - Tool versions
+        - File locks
+        - Startup programs
         - A tool of my own, from a script
         - Somewhere else
     validations:

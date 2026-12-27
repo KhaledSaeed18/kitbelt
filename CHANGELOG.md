@@ -3,6 +3,13 @@
 What changes for the people who use Kitbelt, newest first. It follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the numbers follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **Environment variables**, **Hosts file**, **Disk space**, **Tool versions**, **File locks** and **Startup programs**, in the new
+  group System.
+- For a change to the whole PC, such as an entry in the hosts file, Windows now asks for an administrator. Kitbelt itself still
+  runs without.
+
 ## 0.4.0 (2026-12-27)
 
 The first version to download. Until now, Kitbelt had to be built from its source.

@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 56 so far. Open one to see all it can do. Thirty-nine of them also work [in a terminal](#in-a-terminal).
+There are 62 so far. Open one to see all it can do. Forty-four of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -762,6 +762,76 @@ are in where it is.
 
 </details>
 
+### System
+
+<details>
+<summary><b>Environment variables</b> changes them one by one, and shows what is wrong with your PATH.</summary>
+
+- Each folder of the PATH has a row of its own. One that is **missing** or **there twice** says so.
+- **Remove** takes a folder out of the PATH, and its menu edits it, moves it up or adds another one after it. **Undo**
+  brings back what was there.
+- **New variable** and **Edit** are for all the others. A value that looks like a secret, such as `API_TOKEN`, is hidden
+  until you copy it or edit it.
+- Programs see a change after their next start, also a terminal.
+- The variables of the whole PC are there too. For those, Windows asks for an administrator.
+
+</details>
+
+<details>
+<summary><b>Hosts file</b> leads a name to an address, on your PC only.</summary>
+
+- **New entry** asks for a name and an address, such as `shop.test` and `127.0.0.1`.
+- **Turn off** keeps an entry for later, and **Turn on** brings it back. The menu edits, copies or deletes it.
+- All other lines of the file stay exactly as they are, with their comments.
+- Windows asks for an administrator before each change.
+
+</details>
+
+<details>
+<summary><b>Disk space</b> finds caches and old dependencies, and gives you the space back.</summary>
+
+- It measures what npm, Yarn, pip, uv, NuGet, Gradle, Cargo, Go, Flutter, Playwright and Electron have downloaded.
+- It finds what was installed or built in your projects, such as `node_modules`, `.next`, `target`, `bin` and `obj`, and
+  says when each project was last used. Such a folder only counts next to the file it is made from, such as
+  `package.json`.
+- **Delete** asks first, and says how the content comes back. It doesn't go to the Recycle Bin, because that would free
+  nothing.
+- It deletes nothing while a program uses it, nothing that Git keeps, and never what a link leads to.
+- The menu of a drive opens the clean-up of Windows, for everything else.
+
+</details>
+
+<details>
+<summary><b>Tool versions</b> shows which Node, Python or .NET runs in a terminal.</summary>
+
+- It knows about 30 programs, from languages to package managers, Git, Docker and FFmpeg, and shows the ones you have.
+- When there are two of one, the first on the PATH runs. The other one is under **Also installed**, together with what
+  nvm, fnm, Volta and the installers of Python, Java and .NET keep.
+- It says when `python` only opens the Microsoft Store, although there is a real one.
+- It starts each program once to ask for its version, and tells it to stay offline.
+
+</details>
+
+<details>
+<summary><b>File locks</b> shows which program holds a file or folder that you can't delete.</summary>
+
+- Paste a path, also with the quotes of **Copy as path**, or drop a file or folder on the page.
+- For a folder it looks at everything in it, and says which file a program holds.
+- **End** ends the program after asking. What belongs to Windows or runs as administrator is listed, but can't be ended.
+- In a very large folder, programs that run as administrator can be missing. The page says so.
+
+</details>
+
+<details>
+<summary><b>Startup programs</b> shows what starts with Windows, with an off switch.</summary>
+
+- **Turn off** keeps a program from starting the next time, and **Turn on** brings it back. Nothing is deleted, and Task
+  Manager shows the same.
+- What starts for all users is marked. To switch that, Windows asks for an administrator.
+- For apps from the Microsoft Store, a row opens the settings of Windows, because only those can change them.
+
+</details>
+
 ## Get Kitbelt
 
 **[Download the latest version](https://github.com/KhaledSaeed18/kitbelt/releases/latest)**, for Windows 10 (version 2004)
@@ -852,9 +922,8 @@ Right-click a tool to pin it to the home page. There, drag the pinned tools into
 
 ## In a terminal
 
-The text tools, **Projects**, **Ports and processes**, **Git overview**, **Start project**, **Sessions**, **Usage**,
-**Agent files**, **Prompts** and **Notes** are also a command, and so are [your own tools](#your-own-tools). It doesn't come
-with the download yet. [Get the source and the .NET SDK](#build-it-yourself), and install it in the folder of Kitbelt:
+The text tools and most lists, such as **Ports and processes**, **Git overview** and **Tool versions**, are also a
+command, and so are [your own tools](#your-own-tools). It doesn't come with the download yet. [Get the source and the .NET SDK](#build-it-yourself), and install it in the folder of Kitbelt:
 
 ```powershell
 dotnet pack src/Kitbelt.Cli -c Release
@@ -889,6 +958,8 @@ kitbelt usage --period today
 kitbelt agent-files mcp
 kitbelt prompts review
 kitbelt notes printer
+kitbelt tool-versions node
+kitbelt file-locks build
 ```
 
 `kitbelt` alone lists the tools, and `kitbelt json --help` shows the options of one. They are the same as in the
