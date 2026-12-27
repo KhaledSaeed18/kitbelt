@@ -56,7 +56,7 @@ internal sealed class Shell
         _ownWatcher.Changed += UseOwn;
 
         _start = new WindowsStart(options.HasUsualSettings ? "Kitbelt" : name, options);
-        _window = new MainWindow();
+        _window = new MainWindow(_storage.Memory.Value.Window);
         _window.Closed += Window_Closed;
         _window.SettingsRequested += OpenSettings;
 
@@ -466,6 +466,7 @@ internal sealed class Shell
         }
 
         args.Handled = true;
+        SaveWindow();
         _window.AppWindow.Hide();
         FreeMemory();
 
@@ -512,9 +513,18 @@ internal sealed class Shell
         }
     }
 
+    private void SaveWindow()
+    {
+        if (_window.Spot is { } spot && spot != _storage.Memory.Value.Window)
+        {
+            _storage.Memory.Save(_storage.Memory.Value with { Window = spot });
+        }
+    }
+
     private void Quit()
     {
         _quitting = true;
+        SaveWindow();
         _tray.Remove();
         Application.Current.Exit();
     }

@@ -24,7 +24,10 @@ public sealed partial class MainWindow : Window
     private object? _shown;
     private Control? _focusedBeforeSearch;
 
-    public MainWindow()
+    private bool _maximize;
+
+    /// <param name="last">Where it was the last time.</param>
+    public MainWindow(WindowSpot? last)
     {
         InitializeComponent();
         _handle = WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -34,7 +37,8 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.SetIcon(IconFile);
         MatchWindowButtons();
-        SetSize();
+        SetSize(last);
+        AppWindow.Changed += (_, _) => KeepSpot();
 
         App.Appearance.Add(Root);
         Root.ActualThemeChanged += (_, _) => MatchWindowButtons();
@@ -49,6 +53,9 @@ public sealed partial class MainWindow : Window
         BuildMenu();
         PageFrame.Navigate(typeof(HomePage));
     }
+
+    /// <summary>Where the user left it. Null when nobody has seen it yet.</summary>
+    public WindowSpot? Spot { get; private set; }
 
     /// <summary>Raised when the user wants to edit the settings.</summary>
     public event Action? SettingsRequested;
@@ -70,6 +77,13 @@ public sealed partial class MainWindow : Window
         if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
         {
             presenter.Restore();
+        }
+
+        if (_maximize)
+        {
+            // Not before, because Windows shows a window with it.
+            _maximize = false;
+            (AppWindow.Presenter as OverlappedPresenter)?.Maximize();
         }
 
         Activate();
@@ -272,9 +286,42 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredTheme =
             Root.ActualTheme == ElementTheme.Light ? TitleBarTheme.Light : TitleBarTheme.Dark;
 
-    /// <summary>Opens in the middle of the screen, at a size that shows the whole menu.</summary>
-    private void SetSize()
+    private void KeepSpot()
     {
+        if (!AppWindow.IsVisible || AppWindow.Presenter is not OverlappedPresenter presenter)
+        {
+            return;
+        }
+
+        if (presenter.State == OverlappedPresenterState.Restored)
+        {
+            var (at, size) = (AppWindow.Position, AppWindow.Size);
+            Spot = new(at.X, at.Y, size.Width, size.Height, GetDpiForWindow(_handle) / 96.0);
+        }
+        else if (presenter.State == OverlappedPresenterState.Maximized && Spot is { } spot)
+        {
+            Spot = spot with { IsMaximized = true };
+        }
+    }
+
+    /// <summary>
+    /// Opens where it was the last time, if that screen is still there. Otherwise in the middle, at a size that shows
+    /// the whole menu.
+    /// </summary>
+    private void SetSize(WindowSpot? last)
+    {
+        if (last is not null && DisplayArea.GetFromRect(new(last.Left, last.Top, last.Width, last.Height), DisplayAreaFallback.None) is { WorkArea: var there })
+        {
+            // Only once it is there, Windows says which scaling that screen has.
+            AppWindow.Move(new(there.X, there.Y));
+            var area = last.On(new(there.X, there.Y, there.Width, there.Height), GetDpiForWindow(_handle) / 96.0);
+            AppWindow.MoveAndResize(new(area.Left, area.Top, area.Width, area.Height));
+            Spot = last with { Left = area.Left, Top = area.Top, Width = area.Width, Height = area.Height, Scale = GetDpiForWindow(_handle) / 96.0 };
+            _maximize = last.IsMaximized;
+            SetSmallest();
+            return;
+        }
+
         var scale = GetDpiForWindow(_handle) / 96.0;
         var screen = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Nearest).WorkArea;
         var width = Math.Min((int)(1100 * scale), screen.Width);
@@ -285,6 +332,12 @@ public sealed partial class MainWindow : Window
             screen.Y + ((screen.Height - height) / 2),
             width,
             height));
+        SetSmallest();
+    }
+
+    private void SetSmallest()
+    {
+        var scale = GetDpiForWindow(_handle) / 96.0;
 
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
