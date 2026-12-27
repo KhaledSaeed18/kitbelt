@@ -37,6 +37,7 @@ using Kitbelt.Tools.ScreenPictures;
 using Kitbelt.Tools.ScreenText;
 using Kitbelt.Tools.Start;
 using Kitbelt.Tools.Url;
+using Kitbelt.Tools.UrlParts;
 using Kitbelt.Tools.Xml;
 using Kitbelt.Tools.Yaml;
 
@@ -66,6 +67,7 @@ public static class ToolList
         LoremTool.Tool,
         RegexTool.Tool,
         CompareTool.Tool,
+        UrlPartsTool.Tool,
         ColorPickerTool.Tool,
         MeasureTool.Tool,
         RulersTool.Tool,
