@@ -71,7 +71,7 @@ It is made to hold a lot of tools and still feel like a small app.
 
 ## Tools
 
-There are 55 so far. Open one to see all it can do. Thirty-eight of them also work [in a terminal](#in-a-terminal).
+There are 56 so far. Open one to see all it can do. Thirty-nine of them also work [in a terminal](#in-a-terminal).
 What is missing can be [a script of yours](#your-own-tools).
 
 ### Text and data
@@ -694,6 +694,21 @@ are in where it is.
 - Search finds your links too, by name and by address. So <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>K</kbd> and a few letters open
   one from any app.
 - They are in one file, `%APPDATA%\Kitbelt\links.json`, that you can edit, copy and keep in Git.
+
+</details>
+
+<details>
+<summary><b>Snippets</b> turns a short name into a long text, in any app.</summary>
+
+- **New snippet** asks for a name and a text. With the name `mail`, typing `;mail` in any app becomes that text.
+- It is off until you turn it on, because Kitbelt has to see the keys you press for it. It keeps none of them, except for
+  letters after a `;` that can still become one of your snippets.
+- `{date}`, `{time}` and `{clipboard}` are filled in, and `{cursor}` says where to go on typing. For another way to write
+  a date, there is `{date:yyyy-MM-dd}`.
+- What you copied before is on the clipboard again right after, and a snippet never gets into the clipboard history.
+- It leaves boxes for passwords alone, as far as the app says that it is one, and apps that run as administrator.
+- Each snippet is a text file in `%APPDATA%\Kitbelt\snippets`, so any editor and Git work with it too. The files are not
+  encrypted.
 
 </details>
 

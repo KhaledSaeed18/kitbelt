@@ -40,7 +40,7 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - It runs with the rights of the user, and never asks for those of an administrator.
 - It makes no network requests. If you paste the path of a file on another PC, Windows fetches the file.
 - What is typed or pasted into a tool is never written to disk, except for the places of guides and of a design, and what
-  you save in **Prompts** and **Notes**. Those are normal text files in `prompts` and `notes`, in the folder with the settings,
+  you save in **Prompts**, **Notes** and **Snippets**. Those are normal text files in `prompts`, `notes` and `snippets`, in the folder with the settings,
   and they aren't encrypted. Deleting one moves it to the Recycle Bin. Where Windows has none, it is only deleted after you
   confirm it.
 - **Search** reads the names of the files and folders in the user's folder, in projects and on other built-in drives, a moment
@@ -67,7 +67,13 @@ This is what it is meant to do. Anything beyond it is worth a report.
   headers or full addresses, starts nothing that is written there, and changes none of these files.
 - For **Clipboard history** it reads the history that Windows keeps, while the page is open. It stays in memory, and Kitbelt
   has no history of its own. **Paste** puts one entry back on the clipboard, goes to the window that was in front before
-  and presses Ctrl+V there. Kitbelt never types anything else into another app.
+  and presses Ctrl+V there. Except for **Snippets**, Kitbelt never types anything else into another app.
+- **Snippets** is off until the user turns it on. While it is on, Windows shows Kitbelt every key that is pressed in apps with
+  the same rights. It looks only for `;` and the name of a snippet, and holds letters after a `;` in memory for as long as
+  they can still become one. Nothing about keys is written to disk or kept in any other way. When a snippet is complete, it
+  asks the app whether the box is for a password, and does nothing if it is. Otherwise it deletes the name, puts the text
+  on the clipboard, presses Ctrl+V, and puts back what was on the clipboard. The texts are files in `snippets`, in the
+  folder with the settings, and aren't encrypted.
 - **Break reminders** asks Windows how long ago the last key or movement of the mouse was, and whether something fills the
   screen, only while it is on. Windows doesn't say which key or which app, and nothing about it is kept.
 - **Window layouts** reads the titles, the places and the program names of the open windows, while its page is open. It moves
@@ -99,12 +105,12 @@ This is what it is meant to do. Anything beyond it is worth a report.
   standard input of the script, and never into the command.
 - It writes to the registry only for **Start with Windows**, in the user's own part of it.
 - From other apps it gets only the shortcuts it has registered with Windows. It looks at every key only while
-  the box for a new shortcut has the focus.
+  the box for a new shortcut has the focus, and while Snippets is on.
 - It ends a process only after asking.
 - The `kitbelt` command reads the files and the pipe it is given, what runs on the PC, for `kitbelt git` what Git says
   about the repositories, and for `kitbelt sessions`, `kitbelt usage` and `kitbelt agent-files` the same files of the
-  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes` and `kitbelt links` read
-  the saved ones, and show their names and first words or addresses. Except for the scripts of the user, the command writes only to its output, doesn't
+  agents. `kitbelt start` shows what is in `start.json`, and starts nothing. `kitbelt prompts`, `kitbelt notes`, `kitbelt links` and
+  `kitbelt snippets` read the saved ones, and show their names and first words or addresses. Except for the scripts of the user, the command writes only to its output, doesn't
   touch the settings, and never ends a process.
 
 ## In scope
@@ -121,6 +127,8 @@ This is what it is meant to do. Anything beyond it is worth a report.
 - A file that **Bulk rename** loses, replaces or moves to another folder.
 - A repository that starts a program, or goes online, because **Git overview** looks at it.
 - A project that gets a program started which the user didn't choose, by **Start project**.
+- A key that **Snippets** writes down, holds without need, or sees while it is off.
+- A snippet that ends up in a box for a password, although the app says that it is one.
 - Something from the clipboard that is saved, or pasted into another window than the one from before.
 - A name or a file of an agent's session that makes Kitbelt do anything but show it.
 - A key, a password, an argument or a full address from the settings of an agent that shows up in **Agent files**.
