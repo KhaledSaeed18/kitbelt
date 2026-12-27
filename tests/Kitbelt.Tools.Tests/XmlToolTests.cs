@@ -48,7 +48,7 @@ public sealed class XmlToolTests : IDisposable
         XmlTool.Tool.With("<!DOCTYPE a [<!ENTITY x \"]>\">]><a>&x;</a>").Text);
 
     [Theory]
-    [InlineData("<a>\n  <b>\n</a>", "</a> doesn't fit <b>, which is still open.", 10)]
+    [InlineData("<a>\n  <b>\n</a>", "<b> isn't closed before </a> comes.", 6)]
     [InlineData(" <a><b></b>", "<a> is never closed.", 1)]
     [InlineData("<a/><b/>", "Only one element can stand at the top, and this is a second one.", 4)]
     [InlineData("<a></a><b/>", "Only one element can stand at the top, and this is a second one.", 7)]

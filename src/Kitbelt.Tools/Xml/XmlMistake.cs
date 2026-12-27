@@ -83,7 +83,7 @@ internal sealed partial class XmlMistake(string message, int position) : Excepti
 
                 if (open.Peek().Name != name)
                 {
-                    return new($"</{name}> doesn't fit <{open.Peek().Name}>, which is still open.", part.Position);
+                    return new($"<{open.Peek().Name}> isn't closed before </{name}> comes.", open.Peek().Position);
                 }
 
                 open.Pop();
