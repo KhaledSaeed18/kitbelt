@@ -53,6 +53,9 @@ public sealed record Memory
     /// <summary>Whether the user was told that a closed Kitbelt keeps running.</summary>
     public bool ToldItKeepsRunning { get; set; }
 
+    /// <summary>Where the window was last. Null before it was closed for the first time.</summary>
+    public WindowSpot? Window { get; set; }
+
     /// <summary>What background tools keep, by tool id.</summary>
     public Dictionary<string, string> Kept { get; set; } = [];
 
