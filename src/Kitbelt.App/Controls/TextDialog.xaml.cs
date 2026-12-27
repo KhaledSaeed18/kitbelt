@@ -75,16 +75,35 @@ public sealed partial class TextDialog : ContentDialog
         }
     }
 
-    private void Save_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private async void Save_Click(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
-        if (_draft.Save(TextName.Text, Written.Text) is { } problem)
+        // Windows may ask for an administrator first, and until then the window mustn't look frozen.
+        var wait = args.GetDeferral();
+        var (name, text) = (TextName.Text, Written.Text);
+        IsPrimaryButtonEnabled = false;
+
+        try
+        {
+            if (await Task.Run(() => _draft.Save(name, text)) is { } problem)
+            {
+                args.Cancel = true;
+                Tell(problem);
+            }
+            else
+            {
+                IsSaved = true;
+            }
+        }
+        catch (Exception problem)
         {
             args.Cancel = true;
-            Tell(problem);
-            return;
+            Tell($"That didn't work. {problem.Message}");
         }
-
-        IsSaved = true;
+        finally
+        {
+            IsPrimaryButtonEnabled = true;
+            wait.Complete();
+        }
     }
 
     /// <summary>Esc is pressed quickly, and a long text would be gone.</summary>
