@@ -35,6 +35,7 @@ using Kitbelt.Tools.Patterns;
 using Kitbelt.Tools.Ports;
 using Kitbelt.Tools.Projects;
 using Kitbelt.Tools.Prompts;
+using Kitbelt.Tools.Qr;
 using Kitbelt.Tools.Rename;
 using Kitbelt.Tools.Rulers;
 using Kitbelt.Tools.ScreenPictures;
@@ -72,6 +73,7 @@ public static class ToolList
         IdTool.Tool,
         HashTool.Tool,
         PasswordTool.Tool,
+        QrTool.Tool,
         LoremTool.Tool,
         RegexTool.Tool,
         CompareTool.Tool,
