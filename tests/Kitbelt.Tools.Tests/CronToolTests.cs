@@ -55,7 +55,7 @@ public class CronToolTests
     {
         var ran = Run("0 0 * * *", "UTC");
 
-        Assert.Contains("\nMon 2026-12-28 00:00   Mon 2026-12-28 01:00 your time\n", ran.Text);
+        Assert.Contains("\n\nThere                  Your time\nMon 2026-12-28 00:00   Mon 2026-12-28 01:00\n", ran.Text);
         Assert.Equal("In UTC", ran.Note);
         Assert.True(Run("0 0 * * *", "Nowhere").Problem?.InField);
     }

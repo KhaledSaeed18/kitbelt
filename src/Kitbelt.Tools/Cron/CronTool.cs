@@ -67,7 +67,10 @@ public static partial class CronTool
         {
             var times = Next(only, zone?.Info ?? local, now).Take(Shown).ToList();
 
-            return new($"{CronWords.Of(only)}\n\n{(times.Count == 0 ? "No month that it names has such a day." : string.Join('\n', times.Select(time => Write(time, only, zone, local))))}")
+            // Once above the times, because on every line it would take a second one.
+            var head = zone is null || times.Count == 0 ? "" : $"{"There".PadRight(Clock(times[0], only).Length)}   Your time\n";
+
+            return new($"{CronWords.Of(only)}\n\n{head}{(times.Count == 0 ? "No month that it names has such a day." : string.Join('\n', times.Select(time => Write(time, only, zone, local))))}")
             {
                 Note = times.Count == 0 ? "Never runs" : only.IsQuartz ? "Sunday is 1, as in Quartz" : zone is null ? "In your time" : $"In {zone.Name}",
                 IsNo = times.Count == 0,
@@ -77,7 +80,7 @@ public static partial class CronTool
         return plans.Count == 0 ? TextResult.Empty : new(string.Join("\n\n", plans.Select(plan =>
         {
             var next = Next(plan.Plan, zone?.Info ?? local, now).Cast<DateTimeOffset?>().FirstOrDefault();
-            return $"{plan.Line}\n  {CronWords.Of(plan.Plan)}\n  {(next is { } time ? $"Next: {Write(time, plan.Plan, zone, local)}" : "Never runs")}";
+            return $"{plan.Line}\n  {CronWords.Of(plan.Plan)}\n  {(next is { } time ? $"Next: {Write(time, plan.Plan, zone, local)}{(zone is null ? "" : " your time")}" : "Never runs")}";
         })))
         {
             Note = $"{plans.Count} lines",
@@ -93,11 +96,9 @@ public static partial class CronTool
             .Where(time => !zone.IsInvalidTime(time))
             .Select(time => new DateTimeOffset(time, zone.IsAmbiguousTime(time) ? zone.GetAmbiguousTimeOffsets(time).Max() : zone.GetUtcOffset(time)));
 
-    private static string Write(DateTimeOffset time, CronPlan plan, Zone? zone, TimeZoneInfo local)
-    {
-        var there = Clock(time);
-        return zone is null ? there : $"{there}   {Clock(TimeZoneInfo.ConvertTime(time, local))} your time";
+    private static string Write(DateTimeOffset time, CronPlan plan, Zone? zone, TimeZoneInfo local) =>
+        zone is null ? Clock(time, plan) : $"{Clock(time, plan)}   {Clock(TimeZoneInfo.ConvertTime(time, local), plan)}";
 
-        string Clock(DateTimeOffset at) => at.ToString(plan.HasSeconds ? "ddd yyyy-MM-dd HH:mm:ss" : "ddd yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-    }
+    private static string Clock(DateTimeOffset time, CronPlan plan) =>
+        time.ToString(plan.HasSeconds ? "ddd yyyy-MM-dd HH:mm:ss" : "ddd yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 }
