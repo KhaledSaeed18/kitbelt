@@ -73,5 +73,7 @@ public class SearchTests
     [InlineData("query", "sql")]
     [InlineData("clipboard", "clipboard")]
     [InlineData("snippets", "prompts")]
+    [InlineData("always on top", "window-layouts")]
+    [InlineData("bookmarks", "links")]
     public void Puts_the_tool_first(string typed, string id) => Assert.Equal(id, Search.Find(typed)[0].Id);
 }

@@ -24,6 +24,7 @@ using Kitbelt.Tools.Images;
 using Kitbelt.Tools.Json;
 using Kitbelt.Tools.Jwt;
 using Kitbelt.Tools.KeepAwake;
+using Kitbelt.Tools.Layouts;
 using Kitbelt.Tools.Lines;
 using Kitbelt.Tools.Links;
 using Kitbelt.Tools.Inspect;
@@ -110,6 +111,7 @@ public static class ToolList
         LinksTool.Tool,
         CalculatorTool.Tool,
         BreaksTool.Tool,
+        WindowLayoutsTool.Tool,
         BulkRenameTool.Tool,
     ];
 }
