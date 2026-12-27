@@ -37,6 +37,7 @@ public sealed class Snapshot(IReadOnlyList<RunningProcess> processes)
 
             return new RunningProcess(entry.Id, entry.Name, entry.Started)
             {
+                Parent = entry.Parent,
                 Memory = entry.Memory,
                 IsProtected = details is null,
                 Folder = details?.Folder,

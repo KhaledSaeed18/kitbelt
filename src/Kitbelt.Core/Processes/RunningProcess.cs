@@ -3,6 +3,9 @@ namespace Kitbelt.Core.Processes;
 /// <summary>A process, with its ports and the project it works in.</summary>
 public sealed record RunningProcess(int Id, string Name, DateTime Started)
 {
+    /// <summary>The number of the process that started it, which may have ended since.</summary>
+    public int Parent { get; init; }
+
     /// <summary>The memory only this process uses, in bytes.</summary>
     public long Memory { get; init; }
 
