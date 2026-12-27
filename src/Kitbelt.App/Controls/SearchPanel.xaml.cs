@@ -8,7 +8,7 @@ using Windows.System;
 
 namespace Kitbelt.Controls;
 
-/// <summary>Type a few letters, press Enter, and the tool opens. Used in the window and from anywhere.</summary>
+/// <summary>Type a few letters, press Enter, and the tool, app or file opens. Used in the window and from anywhere.</summary>
 public sealed partial class SearchPanel : UserControl
 {
     // What the results are for. The text box reports a new letter a moment after it was typed.
@@ -25,7 +25,12 @@ public sealed partial class SearchPanel : UserControl
     {
         InitializeComponent();
 
-        Loaded += (_, _) => FocusQuery();
+        Loaded += (_, _) =>
+        {
+            App.Toolbox.SearchChanged += ShowNews;
+            FocusQuery();
+        };
+        Unloaded += (_, _) => App.Toolbox.SearchChanged -= ShowNews;
     }
 
     /// <summary>Raised when the user is done, with or without opening a tool.</summary>
@@ -39,8 +44,10 @@ public sealed partial class SearchPanel : UserControl
     {
         Query.Text = "";
         _pasted = null;
+        Query.PlaceholderText = App.Toolbox.Sources.IsOn ? "Search tools, apps and files, or paste something" : "Search tools, or paste something";
         ShowResults();
         FocusQuery();
+        App.Toolbox.Sources.Refresh();
     }
 
     public void FocusQuery()
@@ -49,9 +56,23 @@ public sealed partial class SearchPanel : UserControl
         Query.SelectAll();
     }
 
-    private void OpenTool(Tool tool)
+    private void Open(SearchResult result)
     {
-        var isFitting = Results.Items.IndexOf(tool) < _fitting;
+        var isFitting = Results.Items.IndexOf(result) < _fitting;
+
+        if (result.Tool is not { } tool)
+        {
+            // Search stays when it doesn't work, to say why.
+            if (SearchSources.Open(result) is { } problem)
+            {
+                Tell(problem);
+                return;
+            }
+
+            Closed?.Invoke();
+            return;
+        }
+
         Closed?.Invoke();
 
         if (ReferenceEquals(tool, SettingsEntry.Tool))
@@ -68,7 +89,16 @@ public sealed partial class SearchPanel : UserControl
         App.Toolbox.Open(tool);
     }
 
-    private void ShowResults()
+    /// <summary>Something else can be found now. What is selected stays selected.</summary>
+    private void ShowNews()
+    {
+        if (Query.Text.Trim().Length > 0 && _pasted is null)
+        {
+            ShowResults(Results.SelectedItem as SearchResult);
+        }
+    }
+
+    private void ShowResults(SearchResult? selected = null)
     {
         _searched = Query.Text;
 
@@ -85,21 +115,44 @@ public sealed partial class SearchPanel : UserControl
         var fitting = App.Toolbox.Search.FindFor(_forTools);
         _fitting = fitting.Count;
 
-        IReadOnlyList<Tool> tools = typed.Length == 0
-            ? [.. home.Pinned.Concat(home.Recent).Take(ToolSearch.MaxResults)]
+        IReadOnlyList<SearchResult> results = typed.Length == 0
+            ? [.. home.Pinned.Concat(home.Recent).Take(ToolSearch.MaxResults).Select(SearchResult.Of)]
             : _pasted is null
-                ? [.. fitting.Concat(App.Toolbox.Search.Find(typed)).Distinct().Take(ToolSearch.MaxResults)]
-                : fitting;
+                ? WithFitting([.. fitting.Select(SearchResult.Of)], App.Toolbox.Everything.Find(typed))
+                : [.. fitting.Select(SearchResult.Of)];
 
-        Results.ItemsSource = tools;
-        Results.Visibility = tools.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        Message.Visibility = tools.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (selected is not null && Results.Items.Cast<SearchResult>().Select(KeyOf).SequenceEqual(results.Select(KeyOf)))
+        {
+            return;
+        }
+
+        Results.ItemsSource = results;
+        Results.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Message.Visibility = results.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         Message.Text = typed.Length == 0
             ? "Type a few letters of a name, or of what you want to do. Or paste something."
             : _pasted is not null ? "No tool fits what you pasted. Type a few letters of a name instead."
+            : App.Toolbox.Sources.IsOn ? $"Nothing found for \"{typed}\"."
             : $"No tool found for \"{typed}\".";
 
-        Select(0);
+        Select(selected is null ? 0 : Math.Max(0, results.Select(KeyOf).ToList().IndexOf(KeyOf(selected))));
+        ResultsChanged?.Invoke();
+    }
+
+    private static (Tool?, string) KeyOf(SearchResult result) => (result.Tool, result.Target);
+
+    /// <summary>The tools that can do something with the text come first, and none is there twice.</summary>
+    private static IReadOnlyList<SearchResult> WithFitting(IReadOnlyList<SearchResult> fitting, IReadOnlyList<SearchResult> found) =>
+        [.. fitting.Concat(found.Where(result => result.Tool is null || !fitting.Any(first => Equals(first.Tool, result.Tool)))).Take(CombinedSearch.MaxWithFiles)];
+
+    /// <summary>Shows a sentence in place of the results.</summary>
+    private void Tell(string message)
+    {
+        Results.ItemsSource = null;
+        Results.Visibility = Visibility.Collapsed;
+        Message.Text = message;
+        Message.Visibility = Visibility.Visible;
+        Announce(message);
         ResultsChanged?.Invoke();
     }
 
@@ -114,7 +167,8 @@ public sealed partial class SearchPanel : UserControl
 
         Results.SelectedIndex = (index + count) % count;
         Results.ScrollIntoView(Results.SelectedItem);
-        Announce(((Tool)Results.SelectedItem).Name);
+        var selected = (SearchResult)Results.SelectedItem;
+        Announce(selected.Tool is null ? $"{selected.Name}, {selected.Kind}" : selected.Name);
     }
 
     /// <summary>Tells screen readers what is selected, because the focus stays in the text box.</summary>
@@ -177,8 +231,8 @@ public sealed partial class SearchPanel : UserControl
             case VirtualKey.Up:
                 Select(Results.SelectedIndex - 1);
                 break;
-            case VirtualKey.Enter when Results.SelectedItem is Tool tool:
-                OpenTool(tool);
+            case VirtualKey.Enter when Results.SelectedItem is SearchResult result:
+                Open(result);
                 break;
             case VirtualKey.Escape:
                 Closed?.Invoke();
@@ -190,5 +244,5 @@ public sealed partial class SearchPanel : UserControl
         e.Handled = true;
     }
 
-    private void Results_ItemClick(object sender, ItemClickEventArgs e) => OpenTool((Tool)e.ClickedItem);
+    private void Results_ItemClick(object sender, ItemClickEventArgs e) => Open((SearchResult)e.ClickedItem);
 }

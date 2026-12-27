@@ -43,7 +43,7 @@
                 Padding="12,5"
                 HorizontalContentAlignment="Stretch"
                 AutomationProperties.AcceleratorKey="Ctrl+K"
-                AutomationProperties.Name="Search tools"
+                AutomationProperties.Name="Search"
                 Click="Search_Click">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -56,7 +56,7 @@
                         x:Name="SearchText"
                         Grid.Column="1"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="Search tools"
+                        Text="Search"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
                         x:Name="SearchShortcut"

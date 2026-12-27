@@ -31,7 +31,7 @@
                 x:Name="Query"
                 Grid.Column="1"
                 VerticalAlignment="Center"
-                AutomationProperties.Name="Search tools"
+                AutomationProperties.Name="Search for"
                 Background="Transparent"
                 BorderThickness="0"
                 FontSize="16"
@@ -69,7 +69,7 @@
                     </Style>
                 </ListView.ItemContainerStyle>
                 <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="core:Tool">
+                    <DataTemplate x:DataType="core:SearchResult">
                         <Grid Padding="0,8" ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -82,7 +82,7 @@
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionStyle}"
-                                    Text="{x:Bind Description}"
+                                    Text="{x:Bind Detail}"
                                     TextTrimming="CharacterEllipsis"
                                     TextWrapping="NoWrap" />
                             </StackPanel>
@@ -91,7 +91,7 @@
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource CaptionStyle}"
-                                Text="{x:Bind Group.Name}" />
+                                Text="{x:Bind Kind}" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
