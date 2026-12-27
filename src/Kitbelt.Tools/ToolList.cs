@@ -1,6 +1,7 @@
 using Kitbelt.Core;
 using Kitbelt.Tools.Agents;
 using Kitbelt.Tools.Base64;
+using Kitbelt.Tools.Bases;
 using Kitbelt.Tools.Calculate;
 using Kitbelt.Tools.ColorBlind;
 using Kitbelt.Tools.ColorPicker;
@@ -48,6 +49,7 @@ public static class ToolList
         JsonYamlTool.Tool,
         DateTool.Tool,
         JsonCsvTool.Tool,
+        BaseTool.Tool,
         LinesTool.Tool,
         JwtTool.Tool,
         Base64TextTool.Tool,
